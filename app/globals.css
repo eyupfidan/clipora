@@ -39,6 +39,36 @@ textarea {
   margin-bottom: 16px;
 }
 
+@media (min-width: 768px) {
+  html[data-keep-sidebar-collapsed="true"] .keep-sidebar {
+    width: 5rem;
+    border-color: transparent;
+    transform: translateX(0);
+  }
+
+  html[data-keep-sidebar-collapsed="true"] .keep-main {
+    margin-left: 5rem;
+  }
+
+  html[data-keep-sidebar-collapsed="true"] .keep-sidebar-nav {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+
+  html[data-keep-sidebar-collapsed="true"] .keep-sidebar-link {
+    justify-content: center;
+    gap: 0;
+    border-radius: 9999px;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  html[data-keep-sidebar-collapsed="true"] .keep-sidebar-label,
+  html[data-keep-sidebar-collapsed="true"] .keep-sidebar-section {
+    display: none;
+  }
+}
+
 @keyframes fade-in {
   from {
     opacity: 0;

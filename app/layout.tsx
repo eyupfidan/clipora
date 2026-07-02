@@ -20,15 +20,32 @@ export default async function RootLayout({
 }>) {
   const cookieStore = await cookies();
   const storedLanguage = cookieStore.get("keep-notes-language")?.value;
+  const initialSidebarCollapsed =
+    cookieStore.get("keep-notes-sidebar-collapsed")?.value === "true";
   const initialLanguage: LanguageCode = LANGUAGES.some((language) => language.code === storedLanguage)
     ? (storedLanguage as LanguageCode)
     : DEFAULT_LANGUAGE;
   const labels = await getLabels();
 
   return (
-    <html lang={initialLanguage}>
+    <html
+      lang={initialLanguage}
+      data-keep-sidebar-collapsed={String(initialSidebarCollapsed)}
+      suppressHydrationWarning
+    >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var k="keep-notes-sidebar-collapsed";var v=localStorage.getItem(k);if(v==="true"||v==="false"){document.documentElement.dataset.keepSidebarCollapsed=v;document.cookie=k+"="+v+"; path=/; max-age=31536000; samesite=lax";}}catch(e){}`
+          }}
+        />
+      </head>
       <body className={inter.className}>
-        <AppShell labels={labels} initialLanguage={initialLanguage}>
+        <AppShell
+          labels={labels}
+          initialLanguage={initialLanguage}
+          initialSidebarCollapsed={initialSidebarCollapsed}
+        >
           {children}
         </AppShell>
       </body>

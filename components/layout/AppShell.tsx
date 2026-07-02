@@ -1,7 +1,6 @@
 "use client";
 
-import { Suspense } from "react";
-import { useState } from "react";
+import { Suspense, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { Header } from "@/components/layout/Header";
 import { LanguageProvider } from "@/components/providers/LanguageProvider";
@@ -12,17 +11,54 @@ import type { LabelSummary } from "@/types/note";
 type AppShellProps = {
   labels: LabelSummary[];
   initialLanguage: LanguageCode;
+  initialSidebarCollapsed: boolean;
   children: React.ReactNode;
 };
 
-export function AppShell({ labels, initialLanguage, children }: AppShellProps) {
+const sidebarPreferenceKey = "keep-notes-sidebar-collapsed";
+const sidebarPreferenceEvent = "keep-notes-sidebar-preference";
+const sidebarPreferenceCookie = `${sidebarPreferenceKey}=`;
+
+function getSidebarPreferenceSnapshot() {
+  return window.localStorage.getItem(sidebarPreferenceKey) === "true";
+}
+
+function setSidebarPreference(value: boolean) {
+  const serializedValue = String(value);
+
+  window.localStorage.setItem(sidebarPreferenceKey, serializedValue);
+  document.cookie = `${sidebarPreferenceCookie}${serializedValue}; path=/; max-age=31536000; samesite=lax`;
+  document.documentElement.dataset.keepSidebarCollapsed = serializedValue;
+  window.dispatchEvent(new Event(sidebarPreferenceEvent));
+}
+
+function subscribeToSidebarPreference(onChange: () => void) {
+  window.addEventListener("storage", onChange);
+  window.addEventListener(sidebarPreferenceEvent, onChange);
+
+  return () => {
+    window.removeEventListener("storage", onChange);
+    window.removeEventListener(sidebarPreferenceEvent, onChange);
+  };
+}
+
+export function AppShell({
+  labels,
+  initialLanguage,
+  initialSidebarCollapsed,
+  children
+}: AppShellProps) {
   const pathname = usePathname();
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
-  const [isDesktopSidebarCollapsed, setIsDesktopSidebarCollapsed] = useState(false);
+  const isDesktopSidebarCollapsed = useSyncExternalStore(
+    subscribeToSidebarPreference,
+    getSidebarPreferenceSnapshot,
+    () => initialSidebarCollapsed
+  );
 
   function handleMenuClick() {
     if (window.matchMedia("(min-width: 768px)").matches) {
-      setIsDesktopSidebarCollapsed((value) => !value);
+      setSidebarPreference(!isDesktopSidebarCollapsed);
       return;
     }
     setIsMobileSidebarOpen((value) => !value);
@@ -56,8 +92,8 @@ export function AppShell({ labels, initialLanguage, children }: AppShellProps) {
           <main
             key={pathname}
             className={[
-              "min-w-0 flex-1 px-4 py-6 transition-[margin] duration-200 ease-out md:px-8",
-              isDesktopSidebarCollapsed ? "md:ml-0" : "md:ml-72",
+              "keep-main min-w-0 flex-1 px-4 py-6 transition-[margin] duration-200 ease-out md:px-8",
+              isDesktopSidebarCollapsed ? "md:ml-20" : "md:ml-72",
               "animate-page-in"
             ].join(" ")}
           >
