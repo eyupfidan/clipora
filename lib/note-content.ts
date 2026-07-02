@@ -55,7 +55,11 @@ export function extractUrls(text: string) {
     while (trailingUrlPunctuation.test(url)) {
       url = url.slice(0, -1);
     }
-    urls.add(url);
+    try {
+      urls.add(new URL(url).toString());
+    } catch {
+      urls.add(url);
+    }
   }
   return [...urls];
 }

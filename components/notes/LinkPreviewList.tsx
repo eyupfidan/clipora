@@ -2,16 +2,82 @@
 
 import { ExternalLink } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { getLinkPreviews } from "@/app/actions/link-preview-actions";
-import { extractUrls, getHostname, type LinkPreview } from "@/lib/note-content";
+import { extractUrls, type LinkPreview } from "@/lib/note-content";
 
 type LinkPreviewListProps = {
   content: string;
   compact?: boolean;
 };
 
-const previewCache = new Map<string, LinkPreview[]>();
+const previewCache = new Map<string, LinkPreview | null>();
 const previewRequests = new Map<string, Promise<LinkPreview[]>>();
+const previewStoragePrefix = "clipora-link-preview:";
+const previewStorageTtlMs = 1000 * 60 * 60 * 24;
+
+type StoredPreview = {
+  expiresAt: number;
+  preview: LinkPreview | null;
+};
+
+function getPreviewStorageKey(url: string) {
+  return `${previewStoragePrefix}${url}`;
+}
+
+function readStoredPreview(url: string) {
+  try {
+    const storedValue = window.sessionStorage.getItem(getPreviewStorageKey(url));
+    if (!storedValue) return undefined;
+
+    const storedPreview = JSON.parse(storedValue) as StoredPreview;
+    if (storedPreview.expiresAt <= Date.now()) {
+      window.sessionStorage.removeItem(getPreviewStorageKey(url));
+      return undefined;
+    }
+
+    previewCache.set(url, storedPreview.preview);
+    return storedPreview.preview;
+  } catch {
+    return undefined;
+  }
+}
+
+function writeStoredPreview(url: string, preview: LinkPreview | null) {
+  previewCache.set(url, preview);
+
+  try {
+    window.sessionStorage.setItem(
+      getPreviewStorageKey(url),
+      JSON.stringify({
+        expiresAt: Date.now() + previewStorageTtlMs,
+        preview
+      } satisfies StoredPreview)
+    );
+  } catch {
+    // Session storage can be unavailable in private or restricted contexts.
+  }
+}
+
+async function fetchLinkPreviews(urls: string[]) {
+  const params = new URLSearchParams();
+  for (const url of urls) {
+    params.append("url", url);
+  }
+
+  const response = await fetch(`/api/link-previews?${params.toString()}`, {
+    method: "GET",
+    cache: "force-cache"
+  });
+
+  if (!response.ok) return [];
+
+  return (await response.json()) as LinkPreview[];
+}
+
+function getCachedPreviews(urls: string[]) {
+  return urls
+    .map((url) => previewCache.get(url))
+    .filter((preview): preview is LinkPreview => Boolean(preview));
+}
 
 export function LinkPreviewList({ content, compact }: LinkPreviewListProps) {
   const urlKey = useMemo(
@@ -19,7 +85,7 @@ export function LinkPreviewList({ content, compact }: LinkPreviewListProps) {
     [content, compact]
   );
   const urls = useMemo(() => (urlKey ? urlKey.split("\n") : []), [urlKey]);
-  const [previews, setPreviews] = useState<LinkPreview[]>([]);
+  const [previews, setPreviews] = useState<LinkPreview[]>(() => getCachedPreviews(urls));
 
   useEffect(() => {
     if (!urlKey) {
@@ -27,23 +93,35 @@ export function LinkPreviewList({ content, compact }: LinkPreviewListProps) {
     }
 
     const requestUrls = urlKey.split("\n");
-    const cachedPreviews = previewCache.get(urlKey);
-    if (cachedPreviews) {
-      window.setTimeout(() => setPreviews(cachedPreviews), 0);
+    const missingUrls = requestUrls.filter((url) => {
+      if (previewCache.has(url)) return false;
+      return readStoredPreview(url) === undefined;
+    });
+
+    if (missingUrls.length === 0) {
+      window.setTimeout(() => setPreviews(getCachedPreviews(requestUrls)), 0);
       return;
     }
 
     let isCurrent = true;
+    window.setTimeout(() => {
+      if (isCurrent) setPreviews(getCachedPreviews(requestUrls));
+    }, 0);
+
+    const requestKey = missingUrls.join("\n");
     const request =
-      previewRequests.get(urlKey) ??
-      getLinkPreviews(requestUrls).finally(() => {
-        previewRequests.delete(urlKey);
+      previewRequests.get(requestKey) ??
+      fetchLinkPreviews(missingUrls).finally(() => {
+        previewRequests.delete(requestKey);
       });
-    previewRequests.set(urlKey, request);
+    previewRequests.set(requestKey, request);
 
     void request.then((nextPreviews) => {
-      previewCache.set(urlKey, nextPreviews);
-      if (isCurrent) setPreviews(nextPreviews);
+      const nextPreviewByUrl = new Map(nextPreviews.map((preview) => [preview.url, preview]));
+      for (const url of missingUrls) {
+        writeStoredPreview(url, nextPreviewByUrl.get(url) ?? null);
+      }
+      if (isCurrent) setPreviews(getCachedPreviews(requestUrls));
     });
 
     return () => {
@@ -54,15 +132,11 @@ export function LinkPreviewList({ content, compact }: LinkPreviewListProps) {
   if (urls.length === 0) return null;
 
   const currentPreviews = previews.filter((preview) => urls.includes(preview.url));
-  const hasCurrentPreviews = currentPreviews.length === urls.length;
-  const visiblePreviews: LinkPreview[] =
-    hasCurrentPreviews
-      ? currentPreviews
-      : urls.map((url) => ({
-          url,
-          title: getHostname(url),
-          siteName: getHostname(url)
-        }));
+  const visiblePreviews = urls
+    .map((url) => currentPreviews.find((preview) => preview.url === url))
+    .filter((preview): preview is LinkPreview => Boolean(preview));
+
+  if (visiblePreviews.length === 0) return null;
 
   return (
     <div className={compact ? "border-t border-[#e0e0e0]" : "mt-5 space-y-3"}>
