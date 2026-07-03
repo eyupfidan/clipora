@@ -59,7 +59,7 @@ export function Header({ onMenuClick }: HeaderProps) {
       </button>
       <div className="flex min-w-[48px] items-center gap-2 text-xl text-[#5f6368] sm:min-w-[132px]">
         <div className="grid h-9 w-9 place-items-center rounded bg-[#fbbc04] font-bold text-white">
-          K
+          C
         </div>
         <span className="hidden sm:inline">{t("appTitle")}</span>
       </div>

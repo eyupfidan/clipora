@@ -10,7 +10,12 @@ const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "Clipora",
-  description: "Google Keep'ten ilham alan gelismis lokal not uygulamasi"
+  description: "Google Keep'ten ilham alan gelismis lokal not uygulamasi",
+  icons: {
+    icon: "/icon.svg",
+    shortcut: "/icon.svg",
+    apple: "/icon.svg"
+  }
 };
 
 export default async function RootLayout({
