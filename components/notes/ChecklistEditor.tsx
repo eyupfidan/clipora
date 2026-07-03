@@ -15,6 +15,8 @@ export function ChecklistEditor({ items, onChange }: ChecklistEditorProps) {
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
   const inputRefs = useRef<Array<HTMLInputElement | null>>([]);
+  const rowRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const dragIndexRef = useRef<number | null>(null);
 
   function updateItem(index: number, nextItem: ChecklistItem) {
     onChange(items.map((item, itemIndex) => (itemIndex === index ? nextItem : item)));
@@ -43,41 +45,91 @@ export function ChecklistEditor({ items, onChange }: ChecklistEditorProps) {
     onChange(nextItems);
   }
 
+  function beginDrag(event: React.DragEvent<HTMLButtonElement>, index: number) {
+    const row = rowRefs.current[index];
+    dragIndexRef.current = index;
+    setDraggedIndex(index);
+    setDragOverIndex(index);
+    event.dataTransfer.effectAllowed = "move";
+    event.dataTransfer.setData("text/plain", String(index));
+
+    if (!row) return;
+
+    const ghost = row.cloneNode(true) as HTMLDivElement;
+    ghost.style.position = "fixed";
+    ghost.style.top = "-1000px";
+    ghost.style.left = "-1000px";
+    ghost.style.width = `${row.offsetWidth}px`;
+    ghost.style.border = "1px solid rgba(95, 99, 104, 0.22)";
+    ghost.style.borderRadius = "2px";
+    ghost.style.background = "white";
+    ghost.style.boxShadow = "0 8px 24px rgba(60, 64, 67, 0.22), 0 1px 6px rgba(60, 64, 67, 0.12)";
+    ghost.style.pointerEvents = "none";
+    document.body.appendChild(ghost);
+    event.dataTransfer.setDragImage(ghost, 24, Math.min(24, row.offsetHeight / 2));
+
+    window.setTimeout(() => {
+      ghost.remove();
+    }, 0);
+  }
+
+  function reorderWhileDragging(event: React.DragEvent<HTMLDivElement>, index: number) {
+    event.preventDefault();
+    const currentIndex = dragIndexRef.current;
+    if (currentIndex === null || currentIndex === index) {
+      setDragOverIndex(index);
+      return;
+    }
+
+    const row = event.currentTarget;
+    const midpoint = row.getBoundingClientRect().top + row.offsetHeight / 2;
+    const shouldMoveDown = currentIndex < index && event.clientY > midpoint;
+    const shouldMoveUp = currentIndex > index && event.clientY < midpoint;
+
+    setDragOverIndex(index);
+
+    if (!shouldMoveDown && !shouldMoveUp) return;
+
+    moveItem(currentIndex, index);
+    dragIndexRef.current = index;
+    setDraggedIndex(index);
+  }
+
+  function endDrag() {
+    dragIndexRef.current = null;
+    setDraggedIndex(null);
+    setDragOverIndex(null);
+  }
+
   return (
     <div className="-mx-5 mt-3 border-y border-black/10">
       {items.map((item, index) => (
         <div
           key={index}
-          className={[
-            "group flex min-h-12 items-center gap-2 border-b border-black/10 px-5 transition-all duration-150 animate-page-in last:border-b-0",
-            draggedIndex === index ? "scale-[0.99] opacity-50" : "scale-100 opacity-100",
-            dragOverIndex === index && draggedIndex !== index ? "bg-black/5" : ""
-          ].join(" ")}
-          onDragOver={(event) => {
-            event.preventDefault();
-            setDragOverIndex(index);
+          ref={(element) => {
+            rowRefs.current[index] = element;
           }}
+          className={[
+            "group relative flex min-h-12 items-center gap-2 border-b border-black/10 px-5 transition-[background,box-shadow,opacity,transform] duration-200 ease-out animate-page-in last:border-b-0",
+            draggedIndex === index ? "z-10 scale-[0.995] bg-white shadow-[0_2px_8px_rgba(60,64,67,0.16)]" : "scale-100 opacity-100",
+            dragOverIndex === index && draggedIndex !== index ? "bg-[#f1f3f4]" : ""
+          ].join(" ")}
+          onDragOver={(event) => reorderWhileDragging(event, index)}
           onDrop={(event) => {
             event.preventDefault();
-            if (draggedIndex !== null) moveItem(draggedIndex, index);
-            setDraggedIndex(null);
-            setDragOverIndex(null);
+            endDrag();
           }}
         >
-          <span
-            className="shrink-0 cursor-grab text-[#5f6368] opacity-70 active:cursor-grabbing"
+          <button
+            type="button"
+            aria-label={t("listItem")}
+            className="grid h-8 w-8 shrink-0 cursor-grab place-items-center rounded-full text-[#5f6368] opacity-60 transition hover:bg-black/10 hover:opacity-100 focus-visible:bg-black/10 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fbbc04] active:cursor-grabbing active:bg-black/10 md:opacity-35 md:group-hover:opacity-100"
             draggable
-            onDragStart={(event) => {
-              setDraggedIndex(index);
-              event.dataTransfer.effectAllowed = "move";
-            }}
-            onDragEnd={() => {
-              setDraggedIndex(null);
-              setDragOverIndex(null);
-            }}
+            onDragStart={(event) => beginDrag(event, index)}
+            onDragEnd={endDrag}
           >
             <GripVertical size={18} aria-hidden />
-          </span>
+          </button>
           <input
             type="checkbox"
             aria-label={t("toggleListItem")}
