@@ -16,6 +16,7 @@ type LoginPageProps = {
 export default async function LoginPage({ searchParams }: LoginPageProps) {
   const session = await getServerSession(authOptions);
   const params = await searchParams;
+  const isGoogleEnabled = isGoogleAuthConfigured();
 
   if (session?.user) {
     redirect("/");
@@ -40,12 +41,16 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         </p>
       ) : null}
       <div className="space-y-5">
-        <GoogleSignInButton configured={isGoogleAuthConfigured()} />
-        <div className="flex items-center gap-3 text-xs uppercase tracking-wide text-[#5f6368]">
-          <span className="h-px flex-1 bg-[#e0e0e0]" />
-          or
-          <span className="h-px flex-1 bg-[#e0e0e0]" />
-        </div>
+        {isGoogleEnabled ? (
+          <>
+            <GoogleSignInButton />
+            <div className="flex items-center gap-3 text-xs uppercase tracking-wide text-[#5f6368]">
+              <span className="h-px flex-1 bg-[#e0e0e0]" />
+              or
+              <span className="h-px flex-1 bg-[#e0e0e0]" />
+            </div>
+          </>
+        ) : null}
         <LoginForm />
         <Link href="/auth/forgot-password" className="block text-center text-sm font-semibold text-[#0b57d0]">
           Forgot password?

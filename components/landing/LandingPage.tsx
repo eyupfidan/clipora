@@ -25,18 +25,6 @@ export function LandingPage() {
             Clipora
           </Link>
           <nav className="flex items-center gap-2">
-            <select
-              aria-label="Language"
-              value={language}
-              className="hidden h-10 rounded-lg border border-[#dadce0] bg-white px-2 text-sm text-[#3c4043] outline-none transition focus:border-[#1a73e8] sm:block"
-              onChange={(event) => setLanguage(event.target.value as LanguageCode)}
-            >
-              {LANGUAGES.map((item) => (
-                <option key={item.code} value={item.code}>
-                  {item.name}
-                </option>
-              ))}
-            </select>
             <Link
               href="/auth/login"
               className="rounded-full px-4 py-2 text-sm font-semibold text-[#1a73e8] transition hover:bg-[#e8f0fe]"
@@ -49,6 +37,18 @@ export function LandingPage() {
             >
               {t("landingRegister")}
             </Link>
+            <select
+              aria-label="Language"
+              value={language}
+              className="h-10 rounded-lg border border-[#dadce0] bg-white px-2 text-sm text-[#3c4043] outline-none transition focus:border-[#1a73e8]"
+              onChange={(event) => setLanguage(event.target.value as LanguageCode)}
+            >
+              {LANGUAGES.map((item) => (
+                <option key={item.code} value={item.code}>
+                  {item.name}
+                </option>
+              ))}
+            </select>
           </nav>
         </div>
       </header>
