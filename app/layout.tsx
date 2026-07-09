@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { Inter } from "next/font/google";
+import { getServerSession } from "next-auth";
 import "./globals.css";
 import { AppShell } from "@/components/layout/AppShell";
+import { authOptions } from "@/lib/auth";
 import { DEFAULT_LANGUAGE, LANGUAGES, type LanguageCode } from "@/lib/i18n";
-import { getLabels } from "@/lib/notes";
+import { getLabelsForUser } from "@/lib/notes";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -30,7 +32,8 @@ export default async function RootLayout({
   const initialLanguage: LanguageCode = LANGUAGES.some((language) => language.code === storedLanguage)
     ? (storedLanguage as LanguageCode)
     : DEFAULT_LANGUAGE;
-  const labels = await getLabels();
+  const session = await getServerSession(authOptions);
+  const labels = session?.user?.id ? await getLabelsForUser(session.user.id) : [];
 
   return (
     <html
@@ -50,6 +53,7 @@ export default async function RootLayout({
           labels={labels}
           initialLanguage={initialLanguage}
           initialSidebarCollapsed={initialSidebarCollapsed}
+          user={session?.user ?? null}
         >
           {children}
         </AppShell>

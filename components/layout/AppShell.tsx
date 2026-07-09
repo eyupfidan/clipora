@@ -2,6 +2,7 @@
 
 import { Suspense, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
+import type { Session } from "next-auth";
 import { Header } from "@/components/layout/Header";
 import { LanguageProvider } from "@/components/providers/LanguageProvider";
 import { Sidebar } from "@/components/layout/Sidebar";
@@ -12,6 +13,7 @@ type AppShellProps = {
   labels: LabelSummary[];
   initialLanguage: LanguageCode;
   initialSidebarCollapsed: boolean;
+  user: Session["user"] | null;
   children: React.ReactNode;
 };
 
@@ -46,6 +48,7 @@ export function AppShell({
   labels,
   initialLanguage,
   initialSidebarCollapsed,
+  user,
   children
 }: AppShellProps) {
   const pathname = usePathname();
@@ -64,6 +67,14 @@ export function AppShell({
     setIsMobileSidebarOpen((value) => !value);
   }
 
+  if (pathname.startsWith("/auth") || (!user && pathname === "/")) {
+    return (
+      <LanguageProvider initialLanguage={initialLanguage}>
+        <div className="min-h-screen bg-[#f8fafd]">{children}</div>
+      </LanguageProvider>
+    );
+  }
+
   return (
     <LanguageProvider initialLanguage={initialLanguage}>
       <div className="min-h-screen bg-white">
@@ -72,7 +83,7 @@ export function AppShell({
             <div className="sticky top-0 z-40 h-16 border-b border-[#e0e0e0] bg-white" />
           }
         >
-          <Header onMenuClick={handleMenuClick} />
+          <Header onMenuClick={handleMenuClick} user={user} />
         </Suspense>
         <div className="flex">
           {isMobileSidebarOpen ? (

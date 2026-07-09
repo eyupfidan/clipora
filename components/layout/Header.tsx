@@ -1,7 +1,9 @@
 "use client";
 
-import { Grid2X2, List, Menu, Search } from "lucide-react";
+import { Grid2X2, List, LogOut, Menu, Search, UserCircle } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { signOut } from "next-auth/react";
+import type { Session } from "next-auth";
 import { useMemo, useState, useTransition } from "react";
 import { clsx } from "clsx";
 import { useLanguage } from "@/components/providers/LanguageProvider";
@@ -9,9 +11,10 @@ import { LANGUAGES, type LanguageCode } from "@/lib/i18n";
 
 type HeaderProps = {
   onMenuClick: () => void;
+  user: Session["user"] | null;
 };
 
-export function Header({ onMenuClick }: HeaderProps) {
+export function Header({ onMenuClick, user }: HeaderProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -109,6 +112,19 @@ export function Header({ onMenuClick }: HeaderProps) {
           onClick={() => updateParam("view", "list")}
         >
           <List size={20} />
+        </button>
+        <div className="hidden min-w-0 items-center gap-2 border-l border-[#e0e0e0] pl-3 text-sm text-[#3c4043] lg:flex">
+          <UserCircle size={20} className="shrink-0 text-[#5f6368]" />
+          <span className="max-w-36 truncate">{user?.name || user?.email}</span>
+        </div>
+        <button
+          type="button"
+          aria-label={t("signOut")}
+          title={t("signOut")}
+          className="rounded-full p-3 text-[#5f6368] hover:bg-[#f1f3f4]"
+          onClick={() => signOut({ callbackUrl: "/auth/login" })}
+        >
+          <LogOut size={20} />
         </button>
       </div>
     </header>
