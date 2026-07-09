@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { Prisma } from "@prisma/client";
 import { DEFAULT_NOTE_COLOR } from "@/lib/colors";
+import { requireUserId } from "@/lib/current-user";
 import { prisma } from "@/lib/prisma";
 import type { NoteMutationInput } from "@/types/note";
 
@@ -23,15 +24,15 @@ function normalizeLabels(labelNames?: string[]) {
     });
 }
 
-async function ensureLabels(labelNames?: string[]) {
+async function ensureLabels(userId: string, labelNames?: string[]) {
   const names = normalizeLabels(labelNames);
   const labels = [];
 
   for (const name of names) {
     const label = await prisma.label.upsert({
-      where: { name },
+      where: { userId_name: { userId, name } },
       update: {},
-      create: { name }
+      create: { name, userId }
     });
     labels.push(label);
   }
@@ -47,6 +48,7 @@ function revalidateAll() {
 }
 
 export async function createNote(input: NoteMutationInput) {
+  const userId = await requireUserId();
   const title = normalizeText(input.title);
   const content = normalizeText(input.content);
 
@@ -54,10 +56,11 @@ export async function createNote(input: NoteMutationInput) {
     return { ok: false, error: "Title or content is required." };
   }
 
-  const labels = await ensureLabels(input.labelNames);
+  const labels = await ensureLabels(userId, input.labelNames);
 
   const note = await prisma.note.create({
     data: {
+      userId,
       title,
       content,
       color: input.color || DEFAULT_NOTE_COLOR,
@@ -78,6 +81,7 @@ export async function createNote(input: NoteMutationInput) {
 }
 
 export async function updateNote(id: string, input: NoteMutationInput) {
+  const userId = await requireUserId();
   const title = normalizeText(input.title);
   const content = normalizeText(input.content);
 
@@ -85,7 +89,16 @@ export async function updateNote(id: string, input: NoteMutationInput) {
     return { ok: false, error: "Empty notes cannot be saved." };
   }
 
-  const labels = await ensureLabels(input.labelNames);
+  const note = await prisma.note.findFirst({
+    where: { id, userId },
+    select: { id: true }
+  });
+
+  if (!note) {
+    return { ok: false, error: "Note not found." };
+  }
+
+  const labels = await ensureLabels(userId, input.labelNames);
   const data: Prisma.NoteUpdateInput = {
     title,
     content,
@@ -113,6 +126,7 @@ export async function updateNote(id: string, input: NoteMutationInput) {
 }
 
 export async function createLabel(name: string) {
+  const userId = await requireUserId();
   const normalizedName = normalizeText(name);
 
   if (!normalizedName) {
@@ -121,7 +135,7 @@ export async function createLabel(name: string) {
 
   try {
     await prisma.label.create({
-      data: { name: normalizedName }
+      data: { name: normalizedName, userId }
     });
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
@@ -135,8 +149,10 @@ export async function createLabel(name: string) {
 }
 
 export async function setNoteDeleted(id: string, isDeleted: boolean) {
-  await prisma.note.update({
-    where: { id },
+  const userId = await requireUserId();
+
+  await prisma.note.updateMany({
+    where: { id, userId },
     data: {
       isDeleted,
       isArchived: isDeleted ? false : undefined
@@ -148,8 +164,10 @@ export async function setNoteDeleted(id: string, isDeleted: boolean) {
 }
 
 export async function hardDeleteNote(id: string) {
-  await prisma.note.delete({
-    where: { id }
+  const userId = await requireUserId();
+
+  await prisma.note.deleteMany({
+    where: { id, userId }
   });
 
   revalidateAll();
@@ -157,8 +175,10 @@ export async function hardDeleteNote(id: string) {
 }
 
 export async function setNoteArchived(id: string, isArchived: boolean) {
-  await prisma.note.update({
-    where: { id },
+  const userId = await requireUserId();
+
+  await prisma.note.updateMany({
+    where: { id, userId },
     data: {
       isArchived,
       isPinned: isArchived ? false : undefined
@@ -170,8 +190,10 @@ export async function setNoteArchived(id: string, isArchived: boolean) {
 }
 
 export async function setNotePinned(id: string, isPinned: boolean) {
-  await prisma.note.update({
-    where: { id },
+  const userId = await requireUserId();
+
+  await prisma.note.updateMany({
+    where: { id, userId },
     data: {
       isPinned,
       isArchived: isPinned ? false : undefined
@@ -183,12 +205,13 @@ export async function setNotePinned(id: string, isPinned: boolean) {
 }
 
 export async function setNoteContent(id: string, content: string) {
+  const userId = await requireUserId();
   const note = await prisma.note.findUnique({
     where: { id },
-    select: { title: true }
+    select: { title: true, userId: true }
   });
 
-  if (!note) {
+  if (!note || note.userId !== userId) {
     return { ok: false, error: "Note not found." };
   }
 

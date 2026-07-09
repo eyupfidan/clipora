@@ -1,4 +1,7 @@
+import { getServerSession } from "next-auth";
+import { LandingPage } from "@/components/landing/LandingPage";
 import { NotesBoard } from "@/components/notes/NotesBoard";
+import { authOptions } from "@/lib/auth";
 import { getLabels, getNotes } from "@/lib/notes";
 import type { NotesViewMode } from "@/types/note";
 
@@ -10,6 +13,12 @@ type HomePageProps = {
 };
 
 export default async function HomePage({ searchParams }: HomePageProps) {
+  const session = await getServerSession(authOptions);
+
+  if (!session?.user) {
+    return <LandingPage />;
+  }
+
   const params = await searchParams;
   const view: NotesViewMode = params?.view === "list" ? "list" : "grid";
   const [notes, labels] = await Promise.all([

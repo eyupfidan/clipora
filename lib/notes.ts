@@ -1,4 +1,5 @@
 import { Prisma } from "@prisma/client";
+import { requireUserId } from "@/lib/current-user";
 import { prisma } from "@/lib/prisma";
 import type { LabelSummary, NoteWithLabels } from "@/types/note";
 
@@ -22,10 +23,16 @@ function mapNote(note: Prisma.NoteGetPayload<{ include: typeof noteInclude }>): 
   };
 }
 
-export async function getLabels(): Promise<LabelSummary[]> {
+export async function getLabelsForUser(userId: string): Promise<LabelSummary[]> {
   return prisma.label.findMany({
+    where: { userId },
     orderBy: { name: "asc" }
   });
+}
+
+export async function getLabels(): Promise<LabelSummary[]> {
+  const userId = await requireUserId();
+  return getLabelsForUser(userId);
 }
 
 type GetNotesOptions = {
@@ -35,8 +42,9 @@ type GetNotesOptions = {
 };
 
 export async function getNotes({ mode, query, label }: GetNotesOptions): Promise<NoteWithLabels[]> {
+  const userId = await requireUserId();
   const trimmedQuery = query?.trim();
-  const where: Prisma.NoteWhereInput = {};
+  const where: Prisma.NoteWhereInput = { userId };
 
   if (mode === "active") {
     where.isDeleted = false;
