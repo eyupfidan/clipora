@@ -4,7 +4,7 @@
 
 **A local-first note-taking app inspired by Google Keep**
 
-[![Next.js](https://img.shields.io/badge/Next.js-15-black?logo=next.js&logoColor=white)](https://nextjs.org/)
+[![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js&logoColor=white)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 [![Prisma](https://img.shields.io/badge/Prisma-6-2D3748?logo=prisma&logoColor=white)](https://www.prisma.io/)
@@ -12,9 +12,9 @@
 [![pnpm](https://img.shields.io/badge/pnpm-9-F69220?logo=pnpm&logoColor=white)](https://pnpm.io/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-Create, organize, search, archive, and manage notes in a clean, responsive workspace — powered by Next.js App Router, Server Actions, and SQLite.
+Create, organize, search, archive, and manage private notes in a clean responsive workspace powered by Next.js App Router, Auth.js, Server Actions, Prisma, and SQLite.
 
-[Features](#features) · [Quick Start](#quick-start) · [Project Structure](#project-structure) · [License](#license)
+[Features](#features) · [Quick Start](#quick-start) · [Project Structure](#project-structure) · [Routes](#routes) · [License](#license)
 
 </div>
 
@@ -22,9 +22,9 @@ Create, organize, search, archive, and manage notes in a clean, responsive works
 
 ## Overview
 
-Clipora is a production-oriented, extensible note-taking application built for a single local user. Notes persist in SQLite through Prisma, while the architecture stays open for future multi-user or SaaS extensions.
+Clipora is a production-oriented, local-first note-taking application with account-based access. Notes persist in SQLite through Prisma and are scoped to the signed-in user.
 
-There is no authentication layer, user accounts, or remote sync — everything runs locally on your machine.
+The app includes email/password authentication, optional Google OAuth, sign-out, password reset tokens, and a public localized landing page for signed-out visitors. It does not include remote synchronization; everything runs against your local database.
 
 ## Features
 
@@ -32,16 +32,21 @@ There is no authentication layer, user accounts, or remote sync — everything r
 | --- | --- |
 | **Notes** | Create, edit, pin, archive, soft-delete, restore, and permanently delete |
 | **Organization** | Labels, label filtering, search across titles and content |
+| **Auth** | Email/password accounts, optional Google sign-in, sign-out, forgot/reset password flow |
+| **Landing** | Public localized landing page with login and registration links |
 | **Presentation** | Pastel Keep-style colors, grid and list layouts, pinned notes first |
 | **UI/UX** | Responsive header, collapsible sidebar, mobile drawer, modal editing |
-| **i18n** | 10 languages with English as default (EN, TR, ES, FR, DE, AR, HI, ZH, PT, RU) |
+| **i18n** | 10 languages with English as default across the app and landing page |
 | **Stack** | Server Actions, Prisma ORM, subtle animations with reduced-motion support |
+
+Supported languages: English, Turkish, Spanish, French, German, Arabic, Hindi, Chinese, Portuguese, and Russian.
 
 ## Tech Stack
 
-- **Framework:** Next.js 15 (App Router)
+- **Framework:** Next.js 16 App Router
 - **Language:** TypeScript
 - **UI:** React 19, Tailwind CSS, lucide-react
+- **Auth:** NextAuth/Auth.js, Prisma Adapter, bcryptjs, Google OAuth
 - **Data:** Prisma ORM, SQLite
 - **Mutations:** Server Actions
 - **Package manager:** pnpm 9
@@ -71,12 +76,25 @@ cp .env.example .env
 
 ```env
 DATABASE_URL="file:./dev.db"
+NEXTAUTH_URL="http://localhost:3000"
+NEXTAUTH_SECRET="change-this-dev-secret"
+GOOGLE_CLIENT_ID=""
+GOOGLE_CLIENT_SECRET=""
+```
+
+Google OAuth is optional. If `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are empty, the Google sign-in section is hidden and email/password auth remains available.
+
+For local Google OAuth development, add this callback URL in Google Cloud Console:
+
+```text
+http://localhost:3000/api/auth/callback/google
 ```
 
 ### 3. Set up the database
 
 ```bash
 pnpm prisma migrate dev
+pnpm prisma generate
 ```
 
 ### 4. Run the dev server
@@ -102,24 +120,35 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ```text
 app/
-  actions.ts                 Server Actions for note mutations
-  page.tsx                   Active notes
+  actions/
+    auth-actions.ts          Server Actions for registration and password reset
+    note-actions.ts          Server Actions for note mutations
+  api/auth/[...nextauth]/    Auth.js route handler
+  auth/                      Login, register, forgot password, reset password
+  page.tsx                   Landing page when signed out; active notes when signed in
   archive/page.tsx           Archived notes
   trash/page.tsx             Deleted notes
   labels/[label]/page.tsx    Label-filtered notes
 components/
+  auth/                      Auth forms and shared auth UI
+  landing/                   Public localized landing page
   layout/                    App shell, header, sidebar
   notes/                     Note cards, editor, modal, pickers, toolbar
-  ui/                        Empty state, masonry grid
   providers/                 Language context
+  ui/                        Empty state, masonry grid
 lib/
+  auth.ts                    Auth.js configuration and providers
+  current-user.ts            Session helpers for protected data access
+  legacy-data.ts             Existing local note transfer helper
   prisma.ts                  Prisma Client singleton
   notes.ts                   Query helpers
   colors.ts                  Note color palette
   i18n.ts                    Translations and language metadata
 prisma/
   schema.prisma              Database schema
+proxy.ts                     Protected route middleware
 types/
+  next-auth.d.ts             Auth session type augmentation
   note.ts                    Shared TypeScript types
 ```
 
@@ -127,16 +156,33 @@ types/
 
 | Route | Description |
 | --- | --- |
-| `/` | Active notes, creation, search, grid/list toggle |
+| `/` | Public landing page when signed out; active notes when signed in |
+| `/auth/login` | Email/password login and Google sign-in when configured |
+| `/auth/register` | Create an email/password account |
+| `/auth/forgot-password` | Prepare a password reset link |
+| `/auth/reset-password` | Set a new password with a reset token |
 | `/archive` | Archived notes with unarchive actions |
 | `/trash` | Deleted notes with restore and permanent delete |
 | `/labels/[label]` | Notes filtered by label |
 
+`/archive`, `/trash`, `/labels/[label]`, and link-preview API requests are protected. Signed-out users are redirected to `/auth/login`.
+
 ## Data Model
 
 ```prisma
+model User {
+  id           String
+  email        String?
+  passwordHash String?
+  accounts     Account[]
+  sessions     Session[]
+  notes        Note[]
+  labels       Label[]
+}
+
 model Note {
   id         String
+  userId     String
   title      String
   content    String
   color      String
@@ -150,6 +196,7 @@ model Note {
 
 model Label {
   id        String
+  userId    String
   name      String
   createdAt DateTime
   notes     NoteLabel[]
@@ -159,18 +206,38 @@ model NoteLabel {
   noteId  String
   labelId String
 }
+
+model PasswordResetToken {
+  token     String
+  userId    String
+  expiresAt DateTime
+}
 ```
+
+Existing notes from the pre-auth local database are assigned to a legacy local user by migration, then transferred to the first real account created through registration or Google sign-in.
 
 ## Validation Rules
 
-- Empty notes are not saved — a note must have a title or content
-- Empty label names are rejected; duplicate label names are blocked by the database
-- Deleted notes are hidden from active lists; archived notes are hidden from the home page
+- Empty notes are not saved; a note must have a title or content
+- Empty label names are rejected
+- Duplicate label names are blocked per user by the database
+- Deleted notes are hidden from active lists
+- Archived notes are hidden from the home page
 - Pinned notes always appear above other active notes
+- Note and label queries are scoped to the signed-in user
 
 ## Internationalization
 
 The default language is English. The language switcher persists the selection in both `localStorage` and the `keep-notes-language` cookie so server-rendered pages reflect the choice immediately after refresh.
+
+Landing page copy, navigation labels, note UI, empty states, and actions are translated for all supported languages.
+
+## Auth Notes
+
+- Email/password registration hashes passwords with bcrypt.
+- Google sign-in appears only when Google OAuth env values are configured.
+- Forgot password currently creates a local reset token and shows the reset link in the UI. No email provider is wired by default.
+- NextAuth sessions use JWT strategy while account data persists through Prisma.
 
 ## License
 
