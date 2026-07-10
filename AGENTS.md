@@ -4,9 +4,9 @@ This file provides instructions for AI coding agents working on this repository.
 
 ## Project Summary
 
-Keep Notes is a single-user Google Keep-style note application built with Next.js App Router, TypeScript, Prisma, SQLite, Tailwind CSS, and Server Actions.
+Clipora is a local-first Google Keep-style note application built with Next.js App Router, TypeScript, Prisma, SQLite, Tailwind CSS, Auth.js, and Server Actions.
 
-The application is intentionally local-first and does not include authentication, user accounts, or remote synchronization.
+The application uses account-based access with email/password authentication and optional Google OAuth. Notes and labels are scoped to the signed-in user. It does not include remote synchronization.
 
 ## Package Manager
 
@@ -36,11 +36,14 @@ Do not introduce `npm` or `yarn` lockfiles. Keep `pnpm-lock.yaml` as the only pa
 
 - Use Next.js App Router conventions.
 - Prefer Server Actions for mutations unless a route handler is clearly more appropriate.
-- Keep Prisma access inside `lib/` helpers or server-only actions.
-- Keep reusable UI in `components/`.
+- Keep Prisma access inside `lib/` helpers or server-only actions. The shared Prisma Client lives in `lib/database/prisma.ts`.
+- Keep reusable UI in `components/`, grouped by feature and responsibility.
+- Keep auth forms in `components/auth/forms/` and shared auth UI in `components/auth/ui/`.
+- Keep note components in the matching `components/notes/board/`, `cards/`, `controls/`, or `editor/` directory.
+- Keep auth helpers in `lib/auth/` and note helpers in `lib/notes/`.
 - Keep shared TypeScript types in `types/`.
 - Keep translation metadata and UI strings in `lib/i18n.ts`.
-- Do not add authentication or user models unless explicitly requested.
+- Do not add new authentication providers or change user-account behavior unless explicitly requested.
 
 ## Database Guidelines
 

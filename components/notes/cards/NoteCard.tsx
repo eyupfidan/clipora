@@ -3,10 +3,13 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { hardDeleteNote, setNoteArchived, setNoteContent, setNoteDeleted, setNotePinned } from "@/app/actions/note-actions";
-import { LinkPreviewList } from "@/components/notes/LinkPreviewList";
-import { NoteContentPreview } from "@/components/notes/NoteContentPreview";
-import { NoteToolbar } from "@/components/notes/NoteToolbar";
-import { parseChecklistItems, serializeChecklistItems } from "@/lib/note-content";
+import { LinkPreviewList } from "@/components/notes/cards/LinkPreviewList";
+import { NoteContentPreview } from "@/components/notes/cards/NoteContentPreview";
+import { NoteToolbar } from "@/components/notes/controls/NoteToolbar";
+import {
+  parseChecklistItems,
+  serializeChecklistItems
+} from "@/lib/notes/note-content";
 import type { NoteWithLabels } from "@/types/note";
 
 type NoteCardProps = {

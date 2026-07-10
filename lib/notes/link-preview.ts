@@ -1,4 +1,8 @@
-import { getHostname, getYouTubeThumbnail, type LinkPreview } from "@/lib/note-content";
+import {
+  getHostname,
+  getYouTubeThumbnail,
+  type LinkPreview
+} from "@/lib/notes/note-content";
 
 const previewCache = new Map<string, { expiresAt: number; preview: LinkPreview | null }>();
 const previewCacheTtlMs = 1000 * 60 * 60 * 24;

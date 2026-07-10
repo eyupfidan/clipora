@@ -1,6 +1,6 @@
 import { Prisma } from "@prisma/client";
-import { requireUserId } from "@/lib/current-user";
-import { prisma } from "@/lib/prisma";
+import { requireUserId } from "@/lib/auth/current-user";
+import { prisma } from "@/lib/database/prisma";
 import type { LabelSummary, NoteWithLabels } from "@/types/note";
 
 const noteInclude = {

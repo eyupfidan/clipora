@@ -2,9 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { Prisma } from "@prisma/client";
-import { DEFAULT_NOTE_COLOR } from "@/lib/colors";
-import { requireUserId } from "@/lib/current-user";
-import { prisma } from "@/lib/prisma";
+import { requireUserId } from "@/lib/auth/current-user";
+import { prisma } from "@/lib/database/prisma";
+import { DEFAULT_NOTE_COLOR } from "@/lib/notes/colors";
 import type { NoteMutationInput } from "@/types/note";
 
 function normalizeText(value?: string) {

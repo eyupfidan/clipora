@@ -1,8 +1,8 @@
 "use client";
 
-import { LinkedText } from "@/components/notes/LinkedText";
+import { LinkedText } from "@/components/notes/cards/LinkedText";
 import { useLanguage } from "@/components/providers/LanguageProvider";
-import { hasChecklistContent, parseChecklistItems } from "@/lib/note-content";
+import { hasChecklistContent, parseChecklistItems } from "@/lib/notes/note-content";
 
 const COMPACT_CHECKLIST_LIMIT = 10;
 

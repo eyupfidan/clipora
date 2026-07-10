@@ -2,7 +2,7 @@
 
 import { Check } from "lucide-react";
 import { clsx } from "clsx";
-import { NOTE_COLORS } from "@/lib/colors";
+import { NOTE_COLORS } from "@/lib/notes/colors";
 
 type ColorPickerProps = {
   value: string;

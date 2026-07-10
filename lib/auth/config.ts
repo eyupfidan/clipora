@@ -3,8 +3,8 @@ import bcrypt from "bcryptjs";
 import type { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import GoogleProvider from "next-auth/providers/google";
-import { transferLegacyDataToUser } from "@/lib/legacy-data";
-import { prisma } from "@/lib/prisma";
+import { transferLegacyDataToUser } from "@/lib/auth/legacy-data";
+import { prisma } from "@/lib/database/prisma";
 
 const googleClientId = process.env.GOOGLE_CLIENT_ID;
 const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET;

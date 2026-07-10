@@ -1,8 +1,8 @@
 import { redirect } from "next/navigation";
 import { getServerSession } from "next-auth";
-import { AuthPanel } from "@/components/auth/AuthPanel";
-import { ResetPasswordForm } from "@/components/auth/ResetPasswordForm";
-import { authOptions } from "@/lib/auth";
+import { ResetPasswordForm } from "@/components/auth/forms/ResetPasswordForm";
+import { AuthPanel } from "@/components/auth/ui/AuthPanel";
+import { authOptions } from "@/lib/auth/config";
 
 type ResetPasswordPageProps = {
   searchParams?: Promise<{

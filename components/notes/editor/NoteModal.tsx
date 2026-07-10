@@ -11,19 +11,19 @@ import {
   setNotePinned,
   updateNote
 } from "@/app/actions/note-actions";
-import { ChecklistEditor } from "@/components/notes/ChecklistEditor";
-import { ColorPicker } from "@/components/notes/ColorPicker";
-import { LinkPreviewList } from "@/components/notes/LinkPreviewList";
+import { LinkPreviewList } from "@/components/notes/cards/LinkPreviewList";
+import { ColorPicker } from "@/components/notes/controls/ColorPicker";
+import { LabelPicker } from "@/components/notes/controls/LabelPicker";
+import { NoteToolbar } from "@/components/notes/controls/NoteToolbar";
+import { ChecklistEditor } from "@/components/notes/editor/ChecklistEditor";
 import { useLanguage } from "@/components/providers/LanguageProvider";
-import { LabelPicker } from "@/components/notes/LabelPicker";
-import { NoteToolbar } from "@/components/notes/NoteToolbar";
 import {
   checklistItemsToText,
   hasChecklistContent,
   parseChecklistItems,
   serializeChecklistItems,
   textToChecklistItems
-} from "@/lib/note-content";
+} from "@/lib/notes/note-content";
 import type { LabelSummary, NoteWithLabels } from "@/types/note";
 
 type NoteModalProps = {

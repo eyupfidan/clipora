@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { registerUser } from "@/app/actions/auth-actions";
-import { AuthSubmitButton } from "@/components/auth/AuthSubmitButton";
+import { AuthSubmitButton } from "@/components/auth/ui/AuthSubmitButton";
 
 export function RegisterForm() {
   const [state, action] = useActionState(registerUser, {});

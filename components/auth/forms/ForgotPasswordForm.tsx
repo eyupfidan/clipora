@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { requestPasswordReset } from "@/app/actions/auth-actions";
-import { AuthSubmitButton } from "@/components/auth/AuthSubmitButton";
+import { AuthSubmitButton } from "@/components/auth/ui/AuthSubmitButton";
 
 export function ForgotPasswordForm() {
   const [state, action] = useActionState(requestPasswordReset, {});

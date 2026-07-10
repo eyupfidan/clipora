@@ -4,9 +4,9 @@ import { useState } from "react";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { MasonryGrid } from "@/components/ui/MasonryGrid";
-import { NoteCard } from "@/components/notes/NoteCard";
-import { NoteEditor } from "@/components/notes/NoteEditor";
-import { NoteModal } from "@/components/notes/NoteModal";
+import { NoteCard } from "@/components/notes/cards/NoteCard";
+import { NoteEditor } from "@/components/notes/editor/NoteEditor";
+import { NoteModal } from "@/components/notes/editor/NoteModal";
 import type { TranslationKey } from "@/lib/i18n";
 import type { LabelSummary, NotesViewMode, NoteWithLabels } from "@/types/note";
 

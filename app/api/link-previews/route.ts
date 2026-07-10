@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getSafeLinkPreviews } from "@/lib/link-preview";
+import { getSafeLinkPreviews } from "@/lib/notes/link-preview";
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);

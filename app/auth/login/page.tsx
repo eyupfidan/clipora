@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getServerSession } from "next-auth";
-import { AuthPanel } from "@/components/auth/AuthPanel";
-import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
-import { LoginForm } from "@/components/auth/LoginForm";
-import { authOptions, isGoogleAuthConfigured } from "@/lib/auth";
+import { LoginForm } from "@/components/auth/forms/LoginForm";
+import { AuthPanel } from "@/components/auth/ui/AuthPanel";
+import { GoogleSignInButton } from "@/components/auth/ui/GoogleSignInButton";
+import { authOptions, isGoogleAuthConfigured } from "@/lib/auth/config";
 
 type LoginPageProps = {
   searchParams?: Promise<{

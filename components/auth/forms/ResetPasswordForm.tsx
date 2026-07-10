@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { resetPassword } from "@/app/actions/auth-actions";
-import { AuthSubmitButton } from "@/components/auth/AuthSubmitButton";
+import { AuthSubmitButton } from "@/components/auth/ui/AuthSubmitButton";
 
 type ResetPasswordFormProps = {
   token: string;

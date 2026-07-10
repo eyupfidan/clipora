@@ -130,19 +130,30 @@ app/
   trash/page.tsx             Deleted notes
   labels/[label]/page.tsx    Label-filtered notes
 components/
-  auth/                      Auth forms and shared auth UI
+  auth/
+    forms/                   Login, registration, and password forms
+    ui/                      Shared auth panels and buttons
   landing/                   Public localized landing page
   layout/                    App shell, header, sidebar
-  notes/                     Note cards, editor, modal, pickers, toolbar
+  notes/
+    board/                   Notes board orchestration
+    cards/                   Note cards, previews, and linked content
+    controls/                Color, label, and note toolbar controls
+    editor/                  Note editor, modal, and checklist editor
   providers/                 Language context
   ui/                        Empty state, masonry grid
 lib/
-  auth.ts                    Auth.js configuration and providers
-  current-user.ts            Session helpers for protected data access
-  legacy-data.ts             Existing local note transfer helper
-  prisma.ts                  Prisma Client singleton
-  notes.ts                   Query helpers
-  colors.ts                  Note color palette
+  auth/
+    config.ts                Auth.js configuration and providers
+    current-user.ts          Session helpers for protected data access
+    legacy-data.ts           Existing local note transfer helper
+  database/
+    prisma.ts                Prisma Client singleton
+  notes/
+    colors.ts                Note color palette
+    link-preview.ts          Safe link metadata fetching
+    note-content.ts          Checklist and link content helpers
+    queries.ts               Note and label query helpers
   i18n.ts                    Translations and language metadata
 prisma/
   schema.prisma              Database schema

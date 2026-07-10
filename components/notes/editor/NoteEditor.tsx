@@ -4,17 +4,17 @@ import { useRouter } from "next/navigation";
 import { ListChecks } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { createNote } from "@/app/actions/note-actions";
-import { ChecklistEditor } from "@/components/notes/ChecklistEditor";
-import { ColorPicker } from "@/components/notes/ColorPicker";
+import { ColorPicker } from "@/components/notes/controls/ColorPicker";
+import { LabelPicker } from "@/components/notes/controls/LabelPicker";
+import { NoteToolbar } from "@/components/notes/controls/NoteToolbar";
+import { ChecklistEditor } from "@/components/notes/editor/ChecklistEditor";
 import { useLanguage } from "@/components/providers/LanguageProvider";
-import { LabelPicker } from "@/components/notes/LabelPicker";
-import { NoteToolbar } from "@/components/notes/NoteToolbar";
-import { DEFAULT_NOTE_COLOR } from "@/lib/colors";
+import { DEFAULT_NOTE_COLOR } from "@/lib/notes/colors";
 import {
   checklistItemsToText,
   serializeChecklistItems,
   textToChecklistItems
-} from "@/lib/note-content";
+} from "@/lib/notes/note-content";
 import type { LabelSummary } from "@/types/note";
 
 type NoteEditorProps = {

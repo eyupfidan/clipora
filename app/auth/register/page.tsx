@@ -1,8 +1,8 @@
 import { redirect } from "next/navigation";
 import { getServerSession } from "next-auth";
-import { AuthPanel } from "@/components/auth/AuthPanel";
-import { RegisterForm } from "@/components/auth/RegisterForm";
-import { authOptions } from "@/lib/auth";
+import { RegisterForm } from "@/components/auth/forms/RegisterForm";
+import { AuthPanel } from "@/components/auth/ui/AuthPanel";
+import { authOptions } from "@/lib/auth/config";
 
 export default async function RegisterPage() {
   const session = await getServerSession(authOptions);

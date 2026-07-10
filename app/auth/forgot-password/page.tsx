@@ -1,8 +1,8 @@
 import { redirect } from "next/navigation";
 import { getServerSession } from "next-auth";
-import { AuthPanel } from "@/components/auth/AuthPanel";
-import { ForgotPasswordForm } from "@/components/auth/ForgotPasswordForm";
-import { authOptions } from "@/lib/auth";
+import { ForgotPasswordForm } from "@/components/auth/forms/ForgotPasswordForm";
+import { AuthPanel } from "@/components/auth/ui/AuthPanel";
+import { authOptions } from "@/lib/auth/config";
 
 export default async function ForgotPasswordPage() {
   const session = await getServerSession(authOptions);

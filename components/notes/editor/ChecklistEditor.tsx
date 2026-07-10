@@ -3,7 +3,7 @@
 import { GripVertical, Plus, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
-import type { ChecklistItem } from "@/lib/note-content";
+import type { ChecklistItem } from "@/lib/notes/note-content";
 
 type ChecklistEditorProps = {
   items: ChecklistItem[];

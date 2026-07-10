@@ -2,7 +2,7 @@
 
 import { ExternalLink } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { extractUrls, type LinkPreview } from "@/lib/note-content";
+import { extractUrls, type LinkPreview } from "@/lib/notes/note-content";
 
 type LinkPreviewListProps = {
   content: string;

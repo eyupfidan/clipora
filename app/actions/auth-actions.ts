@@ -4,8 +4,8 @@ import bcrypt from "bcryptjs";
 import { randomBytes, createHash } from "crypto";
 import { redirect } from "next/navigation";
 import { Prisma } from "@prisma/client";
-import { transferLegacyDataToUser } from "@/lib/legacy-data";
-import { prisma } from "@/lib/prisma";
+import { transferLegacyDataToUser } from "@/lib/auth/legacy-data";
+import { prisma } from "@/lib/database/prisma";
 
 function normalizeEmail(value: FormDataEntryValue | null) {
   return String(value ?? "").trim().toLowerCase();

@@ -1,5 +1,5 @@
-import { NotesBoard } from "@/components/notes/NotesBoard";
-import { getLabels, getNotes } from "@/lib/notes";
+import { NotesBoard } from "@/components/notes/board/NotesBoard";
+import { getLabels, getNotes } from "@/lib/notes/queries";
 import type { NotesViewMode } from "@/types/note";
 
 type TrashPageProps = {

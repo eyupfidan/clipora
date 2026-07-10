@@ -4,9 +4,9 @@ import { Inter } from "next/font/google";
 import { getServerSession } from "next-auth";
 import "./globals.css";
 import { AppShell } from "@/components/layout/AppShell";
-import { authOptions } from "@/lib/auth";
+import { authOptions } from "@/lib/auth/config";
 import { DEFAULT_LANGUAGE, LANGUAGES, type LanguageCode } from "@/lib/i18n";
-import { getLabelsForUser } from "@/lib/notes";
+import { getLabelsForUser } from "@/lib/notes/queries";
 
 const inter = Inter({ subsets: ["latin"] });
 

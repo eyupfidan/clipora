@@ -1,6 +1,6 @@
 "use client";
 
-import { extractUrls } from "@/lib/note-content";
+import { extractUrls } from "@/lib/notes/note-content";
 
 type LinkedTextProps = {
   text: string;

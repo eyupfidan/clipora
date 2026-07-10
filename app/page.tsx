@@ -1,8 +1,8 @@
 import { getServerSession } from "next-auth";
 import { LandingPage } from "@/components/landing/LandingPage";
-import { NotesBoard } from "@/components/notes/NotesBoard";
-import { authOptions } from "@/lib/auth";
-import { getLabels, getNotes } from "@/lib/notes";
+import { NotesBoard } from "@/components/notes/board/NotesBoard";
+import { authOptions } from "@/lib/auth/config";
+import { getLabels, getNotes } from "@/lib/notes/queries";
 import type { NotesViewMode } from "@/types/note";
 
 type HomePageProps = {
