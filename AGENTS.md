@@ -42,7 +42,8 @@ Do not introduce `npm` or `yarn` lockfiles. Keep `pnpm-lock.yaml` as the only pa
 - Keep note components in the matching `components/notes/board/`, `cards/`, `controls/`, or `editor/` directory.
 - Keep auth helpers in `lib/auth/` and note helpers in `lib/notes/`.
 - Keep shared TypeScript types in `types/`.
-- Keep translation metadata and UI strings in `lib/i18n.ts`.
+- Keep language metadata and the translation registry in `lib/i18n/index.ts`.
+- Keep each language's UI strings in its own `lib/i18n/locales/<code>.ts` file.
 - Do not add new authentication providers or change user-account behavior unless explicitly requested.
 
 ## Database Guidelines
@@ -67,7 +68,7 @@ Do not introduce `npm` or `yarn` lockfiles. Keep `pnpm-lock.yaml` as the only pa
 
 - English is the default language.
 - The current language is stored in both `localStorage` and the `keep-notes-language` cookie.
-- When adding new UI text, add the key to every language in `lib/i18n.ts`.
+- When adding new UI text, define the source key in `lib/i18n/locales/en.ts` and add it to every locale. The `TranslationDictionary` contract must remain satisfied.
 - Turkish translations must use proper Turkish characters such as `ç`, `ğ`, `ı`, `İ`, `ö`, `ş`, and `ü`.
 
 ## Validation Rules

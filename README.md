@@ -154,7 +154,10 @@ lib/
     link-preview.ts          Safe link metadata fetching
     note-content.ts          Checklist and link content helpers
     queries.ts               Note and label query helpers
-  i18n.ts                    Translations and language metadata
+  i18n/
+    index.ts                 Language metadata and translation registry
+    types.ts                 Translation key and dictionary contracts
+    locales/                 One translation file per supported language
 prisma/
   schema.prisma              Database schema
 proxy.ts                     Protected route middleware
@@ -241,7 +244,7 @@ Existing notes from the pre-auth local database are assigned to a legacy local u
 
 The default language is English. The language switcher persists the selection in both `localStorage` and the `keep-notes-language` cookie so server-rendered pages reflect the choice immediately after refresh.
 
-Landing page copy, navigation labels, note UI, empty states, and actions are translated for all supported languages.
+Landing page copy, navigation labels, note UI, empty states, and actions are translated for all supported languages. Each language lives in `lib/i18n/locales/`; English defines the source key set and TypeScript requires every other locale to provide the same keys.
 
 ## Auth Notes
 
