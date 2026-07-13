@@ -105,6 +105,31 @@ pnpm dev
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
 
+## Docker / Dokploy
+
+The repository includes a production Docker setup that works with Dokploy's Docker Compose deployment flow. SQLite is stored in the named `clipora-data` volume at `/app/data/clipora.db`, and Prisma migrations run automatically when the container starts.
+
+For a local Docker run:
+
+```bash
+docker compose up --build
+```
+
+For Dokploy, deploy the repository with the included `docker-compose.yml` and set these environment variables:
+
+```env
+NEXTAUTH_URL="https://your-domain.example"
+NEXTAUTH_SECRET="replace-with-a-long-random-secret"
+GOOGLE_CLIENT_ID=""
+GOOGLE_CLIENT_SECRET=""
+```
+
+Google OAuth is optional. If enabled, add this callback URL in Google Cloud Console:
+
+```text
+https://your-domain.example/api/auth/callback/google
+```
+
 ## Scripts
 
 | Command | Description |
