@@ -91,28 +91,37 @@ export function Header({ onMenuClick, user }: HeaderProps) {
             </option>
           ))}
         </select>
-        <button
-          type="button"
-          aria-label={t("gridView")}
-          className={clsx(
-            "rounded-full p-3 text-[#5f6368] hover:bg-[#f1f3f4]",
-            view === "grid" && "bg-[#e8f0fe] text-[#1a73e8]"
-          )}
-          onClick={() => updateParam("view", "grid")}
-        >
-          <Grid2X2 size={20} />
-        </button>
-        <button
-          type="button"
-          aria-label={t("listView")}
-          className={clsx(
-            "rounded-full p-3 text-[#5f6368] hover:bg-[#f1f3f4]",
-            view === "list" && "bg-[#e8f0fe] text-[#1a73e8]"
-          )}
-          onClick={() => updateParam("view", "list")}
-        >
-          <List size={20} />
-        </button>
+        <div className="relative flex items-center rounded-full">
+          <span
+            aria-hidden="true"
+            className={clsx(
+              "absolute left-0 top-0 h-11 w-11 rounded-full bg-[#e8f0fe] transition-transform duration-200 ease-out",
+              view === "list" && "translate-x-[52px]"
+            )}
+          />
+          <button
+            type="button"
+            aria-label={t("gridView")}
+            className={clsx(
+              "relative z-10 rounded-full p-3 text-[#5f6368] transition-colors duration-150 hover:bg-[#f1f3f4]",
+              view === "grid" && "text-[#1a73e8]"
+            )}
+            onClick={() => updateParam("view", "grid")}
+          >
+            <Grid2X2 size={20} />
+          </button>
+          <button
+            type="button"
+            aria-label={t("listView")}
+            className={clsx(
+              "relative z-10 ml-2 rounded-full p-3 text-[#5f6368] transition-colors duration-150 hover:bg-[#f1f3f4]",
+              view === "list" && "text-[#1a73e8]"
+            )}
+            onClick={() => updateParam("view", "list")}
+          >
+            <List size={20} />
+          </button>
+        </div>
         <div className="hidden min-w-0 items-center gap-2 border-l border-[#e0e0e0] pl-3 text-sm text-[#3c4043] lg:flex">
           <UserCircle size={20} className="shrink-0 text-[#5f6368]" />
           <span className="max-w-36 truncate">{user?.name || user?.email}</span>

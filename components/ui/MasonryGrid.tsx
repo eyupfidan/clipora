@@ -10,13 +10,18 @@ type MasonryGridProps = {
 
 export function MasonryGrid({ view, children }: MasonryGridProps) {
   if (view === "list") {
-    return <div className="mx-auto grid max-w-2xl gap-4">{children}</div>;
+    return (
+      <div key={view} className="animate-note-view-in mx-auto grid max-w-2xl gap-4">
+        {children}
+      </div>
+    );
   }
 
   return (
     <div
+      key={view}
       className={clsx(
-        "masonry-grid mx-auto max-w-[820px]",
+        "masonry-grid animate-note-view-in mx-auto max-w-[820px]",
         "columns-1 sm:columns-2 xl:columns-3"
       )}
     >
