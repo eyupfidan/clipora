@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { ListChecks } from "lucide-react";
+import { ImageIcon, ListChecks } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { createNote } from "@/app/actions/note-actions";
 import { ColorPicker } from "@/components/notes/controls/ColorPicker";
@@ -9,7 +9,10 @@ import { LabelPicker } from "@/components/notes/controls/LabelPicker";
 import { NoteToolbar } from "@/components/notes/controls/NoteToolbar";
 import { AutoResizeTextarea } from "@/components/notes/editor/AutoResizeTextarea";
 import { ChecklistEditor } from "@/components/notes/editor/ChecklistEditor";
+import { NoteImageGrid } from "@/components/notes/images/NoteImageGrid";
+import { useNoteImageDraft, type NoteImageDraftError } from "@/components/notes/images/useNoteImageDraft";
 import { useLanguage } from "@/components/providers/LanguageProvider";
+import { NOTE_IMAGE_ACCEPT } from "@/lib/notes/image-constants";
 import { DEFAULT_NOTE_COLOR } from "@/lib/notes/colors";
 import {
   checklistItemsToText,
@@ -25,6 +28,7 @@ type NoteEditorProps = {
 export function NoteEditor({ labels }: NoteEditorProps) {
   const router = useRouter();
   const wrapperRef = useRef<HTMLDivElement>(null);
+  const imageInputRef = useRef<HTMLInputElement>(null);
   const closeTimerRef = useRef<number | null>(null);
   const [expanded, setExpanded] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
@@ -34,21 +38,47 @@ export function NoteEditor({ labels }: NoteEditorProps) {
   const [checklistItems, setChecklistItems] = useState([{ checked: false, text: "" }]);
   const [color, setColor] = useState<string>(DEFAULT_NOTE_COLOR);
   const [isPinned, setIsPinned] = useState(false);
+  const [isDraggingImages, setIsDraggingImages] = useState(false);
   const [labelNames, setLabelNames] = useState<string[]>([]);
   const [error, setError] = useState("");
   const [isPending, startTransition] = useTransition();
   const { t } = useLanguage();
+  const {
+    storedImages,
+    pendingImages,
+    addFiles,
+    removePendingImage,
+    resetImages,
+    createImageFormData
+  } = useNoteImageDraft();
 
-  function reset() {
+  const getImageErrorMessage = useCallback((imageError: NoteImageDraftError) => {
+    if (imageError === "count") return t("imageLimit");
+    if (imageError === "size") return t("imageTooLarge");
+    return t("unsupportedImage");
+  }, [t]);
+
+  const addImageFiles = useCallback((files: FileList | File[]) => {
+    const imageError = addFiles(files);
+    if (imageError) {
+      setError(getImageErrorMessage(imageError));
+      return;
+    }
+    setError("");
+    setExpanded(true);
+  }, [addFiles, getImageErrorMessage]);
+
+  const reset = useCallback(() => {
     setTitle("");
     setContent("");
     setIsChecklist(false);
     setChecklistItems([{ checked: false, text: "" }]);
     setColor(DEFAULT_NOTE_COLOR);
     setIsPinned(false);
+    resetImages();
     setLabelNames([]);
     setError("");
-  }
+  }, [resetImages]);
 
   const closeEditor = useCallback(() => {
     if (!expanded || isClosing) return;
@@ -61,7 +91,7 @@ export function NoteEditor({ labels }: NoteEditorProps) {
       setIsClosing(false);
       closeTimerRef.current = null;
     }, 180);
-  }, [expanded, isClosing]);
+  }, [expanded, isClosing, reset]);
 
   useEffect(() => {
     return () => {
@@ -70,6 +100,34 @@ export function NoteEditor({ labels }: NoteEditorProps) {
       }
     };
   }, []);
+
+  useEffect(() => {
+    function handleWindowDragOver(event: DragEvent) {
+      if (!Array.from(event.dataTransfer?.types ?? []).includes("Files")) return;
+      event.preventDefault();
+      setIsDraggingImages(true);
+    }
+
+    function handleWindowDragEnd() {
+      setIsDraggingImages(false);
+    }
+
+    function handleWindowDrop(event: DragEvent) {
+      if (event.defaultPrevented || !event.dataTransfer?.files.length) return;
+      event.preventDefault();
+      setIsDraggingImages(false);
+      addImageFiles(event.dataTransfer.files);
+    }
+
+    window.addEventListener("dragover", handleWindowDragOver);
+    window.addEventListener("dragleave", handleWindowDragEnd);
+    window.addEventListener("drop", handleWindowDrop);
+    return () => {
+      window.removeEventListener("dragover", handleWindowDragOver);
+      window.removeEventListener("dragleave", handleWindowDragEnd);
+      window.removeEventListener("drop", handleWindowDrop);
+    };
+  }, [addImageFiles]);
 
   useEffect(() => {
     if (!expanded) return;
@@ -95,7 +153,10 @@ export function NoteEditor({ labels }: NoteEditorProps) {
 
   function saveAndCollapse() {
     const nextContent = isChecklist ? serializeChecklistItems(checklistItems) : content;
-    const hasContent = title.trim() || (isChecklist ? checklistItems.some((item) => item.text.trim()) : content.trim());
+    const hasContent =
+      title.trim() ||
+      (isChecklist ? checklistItems.some((item) => item.text.trim()) : content.trim()) ||
+      pendingImages.length > 0;
 
     if (!hasContent) {
       setError("");
@@ -103,7 +164,10 @@ export function NoteEditor({ labels }: NoteEditorProps) {
     }
 
     startTransition(async () => {
-      const result = await createNote({ title, content: nextContent, color, isPinned, labelNames });
+      const result = await createNote(
+        { title, content: nextContent, color, isPinned, labelNames },
+        createImageFormData()
+      );
       if (!result.ok) {
         setError(result.error ?? t("saveError"));
         return;
@@ -124,22 +188,68 @@ export function NoteEditor({ labels }: NoteEditorProps) {
     setIsChecklist(true);
   }
 
-  const hasContent = title.trim() || (isChecklist ? checklistItems.some((item) => item.text.trim()) : content.trim());
+  const hasContent =
+    title.trim() ||
+    (isChecklist ? checklistItems.some((item) => item.text.trim()) : content.trim()) ||
+    storedImages.length + pendingImages.length > 0;
+
+  const imageItems = pendingImages.map((image) => ({
+    id: image.id,
+    src: image.src,
+    alt: image.file.name
+  }));
 
   return (
     <div
       ref={wrapperRef}
-      className="mx-auto mb-8 max-w-2xl rounded-lg border border-[#e0e0e0] bg-white shadow-keep transition-[background-color,box-shadow,transform] duration-200"
+      className={[
+        "mx-auto mb-8 max-w-2xl rounded-lg border bg-white shadow-keep transition-[background-color,border-color,box-shadow,transform] duration-200",
+        isDraggingImages ? "border-[#f9ab00] ring-4 ring-[#fbbc04]/20" : "border-[#e0e0e0]"
+      ].join(" ")}
       style={{ backgroundColor: color }}
     >
+      <input
+        ref={imageInputRef}
+        type="file"
+        accept={NOTE_IMAGE_ACCEPT}
+        multiple
+        className="hidden"
+        onChange={(event) => {
+          if (event.target.files) addImageFiles(event.target.files);
+          event.target.value = "";
+        }}
+      />
       {!expanded ? (
-        <button
-          type="button"
-          className="block w-full animate-note-editor-in px-4 py-3 text-left text-[#5f6368]"
-          onClick={openEditor}
-        >
-          {t("takeNote")}
-        </button>
+        <div className="flex animate-note-editor-in items-center px-1">
+          <button
+            type="button"
+            className="min-w-0 flex-1 px-3 py-3 text-left text-[#5f6368]"
+            onClick={openEditor}
+          >
+            {isDraggingImages ? t("dropImages") : t("takeNote")}
+          </button>
+          <button
+            type="button"
+            aria-label={t("checklist")}
+            title={t("checklist")}
+            className="grid h-10 w-10 place-items-center rounded-full text-[#5f6368] hover:bg-black/10"
+            onClick={() => {
+              setIsChecklist(true);
+              openEditor();
+            }}
+          >
+            <ListChecks size={20} />
+          </button>
+          <button
+            type="button"
+            aria-label={t("addImage")}
+            title={t("addImage")}
+            className="grid h-10 w-10 place-items-center rounded-full text-[#5f6368] hover:bg-black/10"
+            onClick={() => imageInputRef.current?.click()}
+          >
+            <ImageIcon size={20} />
+          </button>
+        </div>
       ) : (
         <div className={["space-y-2 p-4", isClosing ? "animate-note-editor-out" : "animate-note-editor-in"].join(" ")}>
           <div className="flex items-start gap-2">
@@ -152,6 +262,7 @@ export function NoteEditor({ labels }: NoteEditorProps) {
             />
             <NoteToolbar isPinned={isPinned} onPin={() => setIsPinned((value) => !value)} compact />
           </div>
+          <NoteImageGrid images={imageItems} onRemove={removePendingImage} className="rounded-lg" />
           {isChecklist ? (
             <ChecklistEditor items={checklistItems} onChange={setChecklistItems} />
           ) : (
@@ -168,6 +279,16 @@ export function NoteEditor({ labels }: NoteEditorProps) {
           <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
             <span className="text-xs text-[#5f6368]">{isPending ? t("saving") : ""}</span>
             <div className="flex items-center gap-1">
+              <button
+                type="button"
+                aria-label={t("addImage")}
+                title={t("addImage")}
+                className="grid h-9 w-9 place-items-center rounded-full text-[#5f6368] transition hover:bg-black/10 hover:text-[#202124]"
+                onClick={() => imageInputRef.current?.click()}
+                disabled={isPending}
+              >
+                <ImageIcon size={18} />
+              </button>
               <button
                 type="button"
                 aria-label={t("checklist")}

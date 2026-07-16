@@ -1,9 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { ListChecks } from "lucide-react";
+import { ImageIcon, ListChecks } from "lucide-react";
 import { createPortal } from "react-dom";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import {
   hardDeleteNote,
   setNoteArchived,
@@ -17,7 +17,10 @@ import { LabelPicker } from "@/components/notes/controls/LabelPicker";
 import { NoteToolbar } from "@/components/notes/controls/NoteToolbar";
 import { AutoResizeTextarea } from "@/components/notes/editor/AutoResizeTextarea";
 import { ChecklistEditor } from "@/components/notes/editor/ChecklistEditor";
+import { NoteImageGrid } from "@/components/notes/images/NoteImageGrid";
+import { useNoteImageDraft, type NoteImageDraftError } from "@/components/notes/images/useNoteImageDraft";
 import { useLanguage } from "@/components/providers/LanguageProvider";
+import { NOTE_IMAGE_ACCEPT } from "@/lib/notes/image-constants";
 import {
   checklistItemsToText,
   hasChecklistContent,
@@ -35,6 +38,7 @@ type NoteModalProps = {
 
 export function NoteModal({ note, labels, onClose }: NoteModalProps) {
   const router = useRouter();
+  const imageInputRef = useRef<HTMLInputElement>(null);
   const [title, setTitle] = useState(note.title);
   const [content, setContent] = useState(note.content);
   const [isChecklist, setIsChecklist] = useState(hasChecklistContent(note.content));
@@ -45,10 +49,34 @@ export function NoteModal({ note, labels, onClose }: NoteModalProps) {
   const [color, setColor] = useState(note.color);
   const [isPinned, setIsPinned] = useState(note.isPinned);
   const [isArchived, setIsArchived] = useState(note.isArchived);
+  const [isDraggingImages, setIsDraggingImages] = useState(false);
   const [labelNames, setLabelNames] = useState(note.labels.map((label) => label.name));
   const [error, setError] = useState("");
   const [isPending, startTransition] = useTransition();
   const { t } = useLanguage();
+  const {
+    storedImages,
+    pendingImages,
+    addFiles,
+    removeStoredImage,
+    removePendingImage,
+    createImageFormData
+  } = useNoteImageDraft(note.images);
+
+  function getImageErrorMessage(imageError: NoteImageDraftError) {
+    if (imageError === "count") return t("imageLimit");
+    if (imageError === "size") return t("imageTooLarge");
+    return t("unsupportedImage");
+  }
+
+  function addImageFiles(files: FileList | File[]) {
+    const imageError = addFiles(files);
+    if (imageError) {
+      setError(getImageErrorMessage(imageError));
+      return;
+    }
+    setError("");
+  }
 
   useEffect(() => {
     function handleEscape(event: KeyboardEvent) {
@@ -75,8 +103,9 @@ export function NoteModal({ note, labels, onClose }: NoteModalProps) {
         isPinned,
         isArchived,
         isDeleted: note.isDeleted,
-        labelNames
-      });
+        labelNames,
+        imageIds: storedImages.map((image) => image.id)
+      }, createImageFormData());
 
       if (!result.ok) {
         setError(result.error ?? t("updateError"));
@@ -110,7 +139,22 @@ export function NoteModal({ note, labels, onClose }: NoteModalProps) {
   if (typeof document === "undefined") return null;
 
   const editorContent = isChecklist ? serializeChecklistItems(checklistItems) : content;
-  const hasContent = title.trim() || (isChecklist ? checklistItems.some((item) => item.text.trim()) : content.trim());
+  const hasContent =
+    title.trim() ||
+    (isChecklist ? checklistItems.some((item) => item.text.trim()) : content.trim()) ||
+    storedImages.length + pendingImages.length > 0;
+  const imageItems = [
+    ...storedImages.map((image) => ({
+      id: image.id,
+      src: `/api/note-images/${image.id}`,
+      alt: image.originalName
+    })),
+    ...pendingImages.map((image) => ({
+      id: image.id,
+      src: image.src,
+      alt: image.file.name
+    }))
+  ];
 
   return createPortal(
     <div
@@ -118,10 +162,41 @@ export function NoteModal({ note, labels, onClose }: NoteModalProps) {
       onMouseDown={onClose}
     >
       <section
-        className="my-auto max-h-[calc(100vh-2rem)] w-full max-w-2xl animate-modal-panel-in overflow-y-auto rounded-lg border border-[#dadce0] p-5 shadow-keep"
+        className={[
+          "my-auto max-h-[calc(100vh-2rem)] w-full max-w-2xl animate-modal-panel-in overflow-y-auto rounded-lg border p-5 shadow-keep transition-[border-color,box-shadow]",
+          isDraggingImages ? "border-[#f9ab00] ring-4 ring-[#fbbc04]/20" : "border-[#dadce0]"
+        ].join(" ")}
         style={{ backgroundColor: color }}
         onMouseDown={(event) => event.stopPropagation()}
+        onDragOver={(event) => {
+          if (!Array.from(event.dataTransfer.types).includes("Files")) return;
+          event.preventDefault();
+          event.stopPropagation();
+          setIsDraggingImages(true);
+        }}
+        onDragLeave={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+            setIsDraggingImages(false);
+          }
+        }}
+        onDrop={(event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          setIsDraggingImages(false);
+          addImageFiles(event.dataTransfer.files);
+        }}
       >
+        <input
+          ref={imageInputRef}
+          type="file"
+          accept={NOTE_IMAGE_ACCEPT}
+          multiple
+          className="hidden"
+          onChange={(event) => {
+            if (event.target.files) addImageFiles(event.target.files);
+            event.target.value = "";
+          }}
+        />
         <div className="flex items-start gap-3">
           <input
             value={title}
@@ -139,6 +214,14 @@ export function NoteModal({ note, labels, onClose }: NoteModalProps) {
             }}
           />
         </div>
+        <NoteImageGrid
+          images={imageItems}
+          onRemove={(id) => {
+            if (storedImages.some((image) => image.id === id)) removeStoredImage(id);
+            else removePendingImage(id);
+          }}
+          className="mt-3 rounded-lg"
+        />
         {isChecklist ? (
           <ChecklistEditor items={checklistItems} onChange={setChecklistItems} />
         ) : (
@@ -168,6 +251,16 @@ export function NoteModal({ note, labels, onClose }: NoteModalProps) {
               onRestore={() => runAction(() => setNoteDeleted(note.id, false))}
               onHardDelete={() => runAction(() => hardDeleteNote(note.id))}
             />
+            <button
+              type="button"
+              aria-label={t("addImage")}
+              title={t("addImage")}
+              className="grid h-9 w-9 place-items-center rounded-full text-[#5f6368] transition hover:bg-black/10 hover:text-[#202124]"
+              onClick={() => imageInputRef.current?.click()}
+              disabled={isPending}
+            >
+              <ImageIcon size={18} />
+            </button>
             <button
               type="button"
               aria-label={t("checklist")}

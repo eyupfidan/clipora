@@ -4,6 +4,14 @@ export type LabelSummary = {
   createdAt: Date;
 };
 
+export type NoteImageSummary = {
+  id: string;
+  originalName: string;
+  mimeType: string;
+  size: number;
+  createdAt: Date;
+};
+
 export type NoteWithLabels = {
   id: string;
   title: string;
@@ -15,6 +23,7 @@ export type NoteWithLabels = {
   createdAt: Date;
   updatedAt: Date;
   labels: LabelSummary[];
+  images: NoteImageSummary[];
 };
 
 export type NoteMutationInput = {
@@ -25,6 +34,7 @@ export type NoteMutationInput = {
   isArchived?: boolean;
   isDeleted?: boolean;
   labelNames?: string[];
+  imageIds?: string[];
 };
 
 export type NotesViewMode = "grid" | "list";

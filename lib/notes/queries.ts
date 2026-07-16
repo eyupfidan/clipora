@@ -13,6 +13,11 @@ const noteInclude = {
         name: "asc"
       }
     }
+  },
+  images: {
+    orderBy: {
+      createdAt: "asc"
+    }
   }
 } satisfies Prisma.NoteInclude;
 

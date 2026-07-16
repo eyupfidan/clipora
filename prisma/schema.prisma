@@ -20,8 +20,22 @@ model Note {
   updatedAt  DateTime    @updatedAt
   user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
   labels     NoteLabel[]
+  images     NoteImage[]
 
   @@index([userId])
+}
+
+model NoteImage {
+  id           String   @id @default(cuid())
+  noteId       String
+  storageName  String   @unique
+  originalName String
+  mimeType     String
+  size         Int
+  createdAt    DateTime @default(now())
+  note         Note     @relation(fields: [noteId], references: [id], onDelete: Cascade)
+
+  @@index([noteId])
 }
 
 model Label {

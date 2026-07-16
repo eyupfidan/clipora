@@ -6,6 +6,7 @@ import { hardDeleteNote, setNoteArchived, setNoteContent, setNoteDeleted, setNot
 import { LinkPreviewList } from "@/components/notes/cards/LinkPreviewList";
 import { NoteContentPreview } from "@/components/notes/cards/NoteContentPreview";
 import { NoteToolbar } from "@/components/notes/controls/NoteToolbar";
+import { NoteImageGrid } from "@/components/notes/images/NoteImageGrid";
 import {
   parseChecklistItems,
   serializeChecklistItems
@@ -63,21 +64,30 @@ export function NoteCard({ note, onOpen }: NoteCardProps) {
         if (event.key === "Enter") onOpen(note);
       }}
     >
-      <div className="flex items-start gap-3 px-5 pb-4 pt-5">
-        <div className="min-w-0 flex-1">
-          {note.title ? (
-            <h3 className="whitespace-pre-wrap break-words text-xl font-normal leading-6 text-[#202124]">
-              {note.title}
-            </h3>
-          ) : null}
-          <NoteContentPreview
-            content={content}
-            compact
-            disabled={isPending}
-            onChecklistToggle={toggleChecklistItem}
-          />
+      <NoteImageGrid
+        images={note.images.map((image) => ({
+          id: image.id,
+          src: `/api/note-images/${image.id}`,
+          alt: image.originalName
+        }))}
+      />
+      {note.title || content ? (
+        <div className="flex items-start gap-3 px-5 pb-4 pt-5">
+          <div className="min-w-0 flex-1">
+            {note.title ? (
+              <h3 className="whitespace-pre-wrap break-words text-xl font-normal leading-6 text-[#202124]">
+                {note.title}
+              </h3>
+            ) : null}
+            <NoteContentPreview
+              content={content}
+              compact
+              disabled={isPending}
+              onChecklistToggle={toggleChecklistItem}
+            />
+          </div>
         </div>
-      </div>
+      ) : null}
       <LinkPreviewList content={content} compact />
       {note.labels.length > 0 ? (
         <div className="flex flex-wrap gap-2 px-5 pb-4 pt-3">

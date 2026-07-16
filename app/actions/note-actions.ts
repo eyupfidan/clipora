@@ -5,6 +5,12 @@ import { Prisma } from "@prisma/client";
 import { requireUserId } from "@/lib/auth/current-user";
 import { prisma } from "@/lib/database/prisma";
 import { DEFAULT_NOTE_COLOR } from "@/lib/notes/colors";
+import {
+  deleteStoredImages,
+  getImageFiles,
+  stageNoteImages,
+  validateImageFiles
+} from "@/lib/notes/images";
 import type { NoteMutationInput } from "@/types/note";
 
 function normalizeText(value?: string) {
@@ -47,58 +53,88 @@ function revalidateAll() {
   revalidatePath("/labels/[label]", "page");
 }
 
-export async function createNote(input: NoteMutationInput) {
+export async function createNote(input: NoteMutationInput, imageFormData?: FormData) {
   const userId = await requireUserId();
   const title = normalizeText(input.title);
   const content = normalizeText(input.content);
+  const imageFiles = getImageFiles(imageFormData);
+  const imageError = validateImageFiles(imageFiles);
 
-  if (!title && !content) {
+  if (imageError) return { ok: false, error: imageError };
+
+  if (!title && !content && imageFiles.length === 0) {
     return { ok: false, error: "Title or content is required." };
   }
 
   const labels = await ensureLabels(userId, input.labelNames);
+  let stagedImages = [] as Awaited<ReturnType<typeof stageNoteImages>>;
 
-  const note = await prisma.note.create({
-    data: {
-      userId,
-      title,
-      content,
-      color: input.color || DEFAULT_NOTE_COLOR,
-      isPinned: Boolean(input.isPinned),
-      isArchived: Boolean(input.isArchived),
-      labels: {
-        create: labels.map((label) => ({
-          label: {
-            connect: { id: label.id }
-          }
-        }))
+  try {
+    stagedImages = await stageNoteImages(imageFiles);
+    const note = await prisma.note.create({
+      data: {
+        userId,
+        title,
+        content,
+        color: input.color || DEFAULT_NOTE_COLOR,
+        isPinned: Boolean(input.isPinned),
+        isArchived: Boolean(input.isArchived),
+        labels: {
+          create: labels.map((label) => ({
+            label: {
+              connect: { id: label.id }
+            }
+          }))
+        },
+        images: {
+          create: stagedImages
+        }
       }
-    }
-  });
+    });
 
-  revalidateAll();
-  return { ok: true, noteId: note.id };
+    revalidateAll();
+    return { ok: true, noteId: note.id };
+  } catch {
+    await deleteStoredImages(stagedImages.map((image) => image.storageName));
+    return { ok: false, error: "Images could not be saved." };
+  }
 }
 
-export async function updateNote(id: string, input: NoteMutationInput) {
+export async function updateNote(id: string, input: NoteMutationInput, imageFormData?: FormData) {
   const userId = await requireUserId();
   const title = normalizeText(input.title);
   const content = normalizeText(input.content);
-
-  if (!title && !content) {
-    return { ok: false, error: "Empty notes cannot be saved." };
-  }
+  const imageFiles = getImageFiles(imageFormData);
 
   const note = await prisma.note.findFirst({
     where: { id, userId },
-    select: { id: true }
+    select: { id: true, images: { select: { id: true, storageName: true } } }
   });
 
   if (!note) {
     return { ok: false, error: "Note not found." };
   }
 
+  const requestedImageIds = input.imageIds ?? note.images.map((image) => image.id);
+  const retainedImageIds = note.images
+    .filter((image) => requestedImageIds.includes(image.id))
+    .map((image) => image.id);
+  const removedImages = note.images.filter((image) => !retainedImageIds.includes(image.id));
+  const imageError = validateImageFiles(imageFiles, retainedImageIds.length);
+
+  if (imageError) return { ok: false, error: imageError };
+
+  if (!title && !content && retainedImageIds.length + imageFiles.length === 0) {
+    return { ok: false, error: "Empty notes cannot be saved." };
+  }
+
   const labels = await ensureLabels(userId, input.labelNames);
+  let stagedImages = [] as Awaited<ReturnType<typeof stageNoteImages>>;
+  try {
+    stagedImages = await stageNoteImages(imageFiles);
+  } catch {
+    return { ok: false, error: "Images could not be saved." };
+  }
   const data: Prisma.NoteUpdateInput = {
     title,
     content,
@@ -113,13 +149,24 @@ export async function updateNote(id: string, input: NoteMutationInput) {
           connect: { id: label.id }
         }
       }))
+    },
+    images: {
+      deleteMany: removedImages.map((image) => ({ id: image.id })),
+      create: stagedImages
     }
   };
 
-  await prisma.note.update({
-    where: { id },
-    data
-  });
+  try {
+    await prisma.note.update({
+      where: { id },
+      data
+    });
+  } catch (error) {
+    await deleteStoredImages(stagedImages.map((image) => image.storageName));
+    throw error;
+  }
+
+  await deleteStoredImages(removedImages.map((image) => image.storageName));
 
   revalidateAll();
   return { ok: true };
@@ -166,9 +213,16 @@ export async function setNoteDeleted(id: string, isDeleted: boolean) {
 export async function hardDeleteNote(id: string) {
   const userId = await requireUserId();
 
+  const images = await prisma.noteImage.findMany({
+    where: { noteId: id, note: { userId } },
+    select: { storageName: true }
+  });
+
   await prisma.note.deleteMany({
     where: { id, userId }
   });
+
+  await deleteStoredImages(images.map((image) => image.storageName));
 
   revalidateAll();
   return { ok: true };
