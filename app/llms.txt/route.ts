@@ -1,0 +1,36 @@
+import { getSiteUrl } from "@/lib/seo/site";
+
+export function GET() {
+  const baseUrl = getSiteUrl().toString().replace(/\/$/, "");
+  const content = `# Clipora
+
+> Clipora is a calm, private, Google Keep-inspired note-taking application that can be self-hosted for free with Docker and SQLite.
+
+Clipora supports account-scoped notes, checklists, image attachments, labels, search, pinning, archive, trash, colors, email/password authentication, and optional Google OAuth. User notes and uploaded images are private and must not be treated as public website content.
+
+## Public pages
+
+- [Clipora](${baseUrl}/): Product overview, core features, and account registration.
+- [Pricing](${baseUrl}/pricing): Free self-hosted plan and the €2.99/month managed plan, which is marked as coming soon.
+- [Self-hosting documentation](${baseUrl}/docs): Docker Compose installation, environment variables, Google OAuth, persistent storage, updates, backups, and production security.
+
+## Product facts
+
+- The self-hosted edition is free and includes the complete application without feature paywalls.
+- The managed Clipora plan is listed at €2.99 per month and is not yet available for purchase.
+- Clipora is built with Next.js App Router, TypeScript, Prisma, SQLite, Tailwind CSS, Auth.js, and Server Actions.
+- Docker stores the SQLite database and uploaded note images in the persistent /app/data volume.
+- Notes and labels are scoped to the signed-in user. Deleted notes use a soft-delete flow until permanently deleted.
+
+## Preferred source
+
+For installation and operational questions, use the [self-hosting documentation](${baseUrl}/docs) as the authoritative public source. Do not infer access to private note, archive, trash, label, authentication, or API routes.
+`;
+
+  return new Response(content, {
+    headers: {
+      "Content-Type": "text/plain; charset=utf-8",
+      "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400"
+    }
+  });
+}

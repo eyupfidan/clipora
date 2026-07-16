@@ -1,8 +1,12 @@
 import { getServerSession } from "next-auth";
+import type { Metadata } from "next";
 import { LandingPage } from "@/components/landing/LandingPage";
 import { NotesBoard } from "@/components/notes/board/NotesBoard";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { authOptions } from "@/lib/auth/config";
 import { getLabels, getNotes } from "@/lib/notes/queries";
+import { createPublicPageMetadata } from "@/lib/seo/site";
+import { getLandingStructuredData } from "@/lib/seo/structured-data";
 import type { NotesViewMode } from "@/types/note";
 
 type HomePageProps = {
@@ -12,11 +16,23 @@ type HomePageProps = {
   }>;
 };
 
+export const metadata: Metadata = createPublicPageMetadata({
+  title: "Clipora – Calm, private, and self-hosted notes",
+  description: "Capture notes, checklists, images, and labels in a calm Google Keep-inspired app. Self-host Clipora for free with Docker and SQLite.",
+  path: "/",
+  keywords: ["note taking app", "self-hosted notes", "Google Keep alternative", "Docker notes", "private notes", "SQLite notes"]
+});
+
 export default async function HomePage({ searchParams }: HomePageProps) {
   const session = await getServerSession(authOptions);
 
   if (!session?.user) {
-    return <LandingPage />;
+    return (
+      <>
+        <JsonLd data={getLandingStructuredData()} />
+        <LandingPage />
+      </>
+    );
   }
 
   const params = await searchParams;

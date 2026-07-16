@@ -7,12 +7,27 @@ import { AppShell } from "@/components/layout/AppShell";
 import { authOptions } from "@/lib/auth/config";
 import { DEFAULT_LANGUAGE, LANGUAGES, type LanguageCode } from "@/lib/i18n";
 import { getLabelsForUser } from "@/lib/notes/queries";
+import { DEFAULT_DESCRIPTION, getSiteUrl, SITE_NAME } from "@/lib/seo/site";
 
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Clipora",
-  description: "Google Keep'ten ilham alan gelismis lokal not uygulamasi",
+  metadataBase: getSiteUrl(),
+  applicationName: SITE_NAME,
+  title: {
+    default: "Clipora – Private, self-hosted notes",
+    template: "%s | Clipora"
+  },
+  description: DEFAULT_DESCRIPTION,
+  authors: [{ name: SITE_NAME }],
+  creator: SITE_NAME,
+  publisher: SITE_NAME,
+  category: "productivity",
+  formatDetection: {
+    email: false,
+    address: false,
+    telephone: false
+  },
   icons: {
     icon: "/icon.svg",
     shortcut: "/icon.svg",
