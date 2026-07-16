@@ -67,7 +67,9 @@ export function AppShell({
     setIsMobileSidebarOpen((value) => !value);
   }
 
-  if (pathname.startsWith("/auth") || (!user && pathname === "/")) {
+  const isPublicPage = pathname === "/pricing" || pathname.startsWith("/docs");
+
+  if (pathname.startsWith("/auth") || isPublicPage || (!user && pathname === "/")) {
     return (
       <LanguageProvider initialLanguage={initialLanguage}>
         <div className="min-h-screen bg-[#f8fafd]">{children}</div>

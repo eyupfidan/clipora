@@ -58,6 +58,8 @@ export function LandingPage() {
             <Brand hideNameOnMobile />
           </Link>
           <nav className="flex items-center gap-1.5 sm:gap-2">
+            <Link href="/pricing" className="hidden rounded-full px-3 py-2 text-sm font-medium text-[#3c4043] hover:bg-[#f1f3f4] md:block">{t("navPricing")}</Link>
+            <Link href="/docs" className="hidden rounded-full px-3 py-2 text-sm font-medium text-[#3c4043] hover:bg-[#f1f3f4] md:block">{t("navDocs")}</Link>
             <Link
               href="/auth/login"
               className="hidden rounded-full px-4 py-2 text-sm font-semibold text-[#3c4043] transition hover:bg-[#f1f3f4] sm:block"

@@ -1,6 +1,8 @@
 import type { TranslationDictionary } from "../types";
+import { en } from "./en";
 
 export const ru = {
+  ...en,
   appTitle: "Clipora",
   search: "Поиск",
   loading: "Загрузка...",

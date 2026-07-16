@@ -1,6 +1,8 @@
 import type { TranslationDictionary } from "../types";
+import { en } from "./en";
 
 export const hi = {
+  ...en,
   appTitle: "Clipora",
   search: "खोजें",
   loading: "लोड हो रहा है...",

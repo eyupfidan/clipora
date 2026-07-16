@@ -1,6 +1,8 @@
 import type { TranslationDictionary } from "../types";
+import { en } from "./en";
 
 export const zh = {
+  ...en,
   appTitle: "Clipora",
   search: "搜索",
   loading: "加载中...",
