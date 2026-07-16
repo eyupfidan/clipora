@@ -3,8 +3,10 @@
 import { Archive, Lightbulb, Tag, Trash2 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useTransition } from "react";
 import { clsx } from "clsx";
+import { deleteLabel } from "@/app/actions/note-actions";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import type { TranslationKey } from "@/lib/i18n";
 import type { LabelSummary } from "@/types/note";
@@ -24,7 +26,24 @@ const navItems: Array<{ href: string; labelKey: TranslationKey; icon: LucideIcon
 
 export function Sidebar({ labels, isMobileOpen, isDesktopCollapsed, onNavigate }: SidebarProps) {
   const pathname = usePathname();
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
   const { t } = useLanguage();
+
+  function handleDeleteLabel(id: string, name: string, href: string) {
+    if (!window.confirm(t("deleteLabelConfirm").replace("{name}", name))) return;
+
+    startTransition(async () => {
+      const result = await deleteLabel(id);
+      if (!result.ok) return;
+
+      if (pathname === href) {
+        router.push("/");
+      } else {
+        router.refresh();
+      }
+    });
+  }
 
   return (
     <aside
@@ -91,27 +110,47 @@ export function Sidebar({ labels, isMobileOpen, isDesktopCollapsed, onNavigate }
             const href = `/labels/${encodeURIComponent(label.name)}`;
             const active = pathname === href;
             return (
-              <Link
+              <div
                 key={label.id}
-                href={href}
-                onClick={onNavigate}
-                title={label.name}
                 className={clsx(
-                  "keep-sidebar-link flex h-12 items-center gap-5 rounded-r-full px-6 text-sm font-medium transition",
-                  isDesktopCollapsed && "md:justify-center md:gap-0 md:rounded-full md:px-0",
+                  "keep-sidebar-link group/label flex h-12 items-center rounded-r-full text-sm font-medium transition",
+                  isDesktopCollapsed && "md:justify-center md:rounded-full",
                   active ? "bg-[#feefc3] text-[#202124]" : "text-[#3c4043] hover:bg-[#f1f3f4]"
                 )}
               >
-                <Tag size={20} />
-                <span
+                <Link
+                  href={href}
+                  onClick={onNavigate}
+                  title={label.name}
                   className={clsx(
-                    "keep-sidebar-label truncate",
-                    isDesktopCollapsed && "md:hidden"
+                    "flex h-full min-w-0 flex-1 items-center gap-5 pl-6",
+                    isDesktopCollapsed && "md:flex-none md:justify-center md:gap-0 md:pl-0"
                   )}
                 >
-                  {label.name}
-                </span>
-              </Link>
+                  <Tag size={20} className="shrink-0" />
+                  <span
+                    className={clsx(
+                      "keep-sidebar-label truncate",
+                      isDesktopCollapsed && "md:hidden"
+                    )}
+                  >
+                    {label.name}
+                  </span>
+                </Link>
+                <button
+                  type="button"
+                  aria-label={`${t("deleteLabel")}: ${label.name}`}
+                  title={t("deleteLabel")}
+                  disabled={isPending}
+                  className={clsx(
+                    "mr-2 grid h-9 w-9 shrink-0 place-items-center rounded-full text-[#5f6368] opacity-100 transition hover:bg-black/10 hover:text-[#d93025] disabled:opacity-40 md:opacity-0 md:group-hover/label:opacity-100 md:focus-visible:opacity-100",
+                    isDesktopCollapsed && "md:hidden"
+                  )}
+                  onClick={() => handleDeleteLabel(label.id, label.name, href)}
+                >
+                  <Trash2 size={17} />
+                </button>
+              </div>
             );
           })
         )}

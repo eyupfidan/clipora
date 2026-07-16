@@ -195,6 +195,20 @@ export async function createLabel(name: string) {
   return { ok: true };
 }
 
+export async function deleteLabel(id: string) {
+  const userId = await requireUserId();
+  const result = await prisma.label.deleteMany({
+    where: { id, userId }
+  });
+
+  if (result.count === 0) {
+    return { ok: false, error: "Label not found." };
+  }
+
+  revalidateAll();
+  return { ok: true };
+}
+
 export async function setNoteDeleted(id: string, isDeleted: boolean) {
   const userId = await requireUserId();
 
