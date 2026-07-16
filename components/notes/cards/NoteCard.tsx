@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useOptimistic, useState, useTransition } from "react";
 import { hardDeleteNote, setNoteArchived, setNoteContent, setNoteDeleted, setNotePinned } from "@/app/actions/note-actions";
 import { LinkPreviewList } from "@/components/notes/cards/LinkPreviewList";
 import { NoteContentPreview } from "@/components/notes/cards/NoteContentPreview";
@@ -21,7 +21,7 @@ export function NoteCard({ note, onOpen }: NoteCardProps) {
   const router = useRouter();
   const [hidden, setHidden] = useState(false);
   const [isRemoving, setIsRemoving] = useState(false);
-  const [content, setContent] = useState(note.content);
+  const [content, setOptimisticContent] = useOptimistic(note.content);
   const [isPending, startTransition] = useTransition();
 
   function runAction(action: () => Promise<unknown>, hide = true) {
@@ -39,9 +39,9 @@ export function NoteCard({ note, onOpen }: NoteCardProps) {
     const items = parseChecklistItems(content);
     const nextItems = items.map((item, itemIndex) => (itemIndex === index ? { ...item, checked } : item));
     const nextContent = serializeChecklistItems(nextItems);
-    setContent(nextContent);
 
     startTransition(async () => {
+      setOptimisticContent(nextContent);
       await setNoteContent(note.id, nextContent);
       router.refresh();
     });
