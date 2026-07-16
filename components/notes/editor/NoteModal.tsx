@@ -15,6 +15,7 @@ import { LinkPreviewList } from "@/components/notes/cards/LinkPreviewList";
 import { ColorPicker } from "@/components/notes/controls/ColorPicker";
 import { LabelPicker } from "@/components/notes/controls/LabelPicker";
 import { NoteToolbar } from "@/components/notes/controls/NoteToolbar";
+import { AutoResizeTextarea } from "@/components/notes/editor/AutoResizeTextarea";
 import { ChecklistEditor } from "@/components/notes/editor/ChecklistEditor";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import {
@@ -141,12 +142,11 @@ export function NoteModal({ note, labels, onClose }: NoteModalProps) {
         {isChecklist ? (
           <ChecklistEditor items={checklistItems} onChange={setChecklistItems} />
         ) : (
-          <textarea
+          <AutoResizeTextarea
             value={content}
             onChange={(event) => setContent(event.target.value)}
             placeholder={t("takeNote")}
-            rows={8}
-            className="mt-3 w-full resize-none bg-transparent text-sm leading-6 outline-none placeholder:text-[#5f6368]"
+            className="mt-3 w-full bg-transparent text-sm leading-6 outline-none placeholder:text-[#5f6368]"
           />
         )}
         <LinkPreviewList content={editorContent} />

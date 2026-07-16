@@ -7,6 +7,7 @@ import { createNote } from "@/app/actions/note-actions";
 import { ColorPicker } from "@/components/notes/controls/ColorPicker";
 import { LabelPicker } from "@/components/notes/controls/LabelPicker";
 import { NoteToolbar } from "@/components/notes/controls/NoteToolbar";
+import { AutoResizeTextarea } from "@/components/notes/editor/AutoResizeTextarea";
 import { ChecklistEditor } from "@/components/notes/editor/ChecklistEditor";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { DEFAULT_NOTE_COLOR } from "@/lib/notes/colors";
@@ -154,12 +155,11 @@ export function NoteEditor({ labels }: NoteEditorProps) {
           {isChecklist ? (
             <ChecklistEditor items={checklistItems} onChange={setChecklistItems} />
           ) : (
-            <textarea
+            <AutoResizeTextarea
               value={content}
               onChange={(event) => setContent(event.target.value)}
               placeholder={t("takeNote")}
-              rows={4}
-              className="w-full resize-none bg-transparent text-sm outline-none placeholder:text-[#5f6368]"
+              className="w-full bg-transparent text-sm leading-6 outline-none placeholder:text-[#5f6368]"
             />
           )}
           <LabelPicker availableLabels={labels} selectedNames={labelNames} onChange={setLabelNames} />

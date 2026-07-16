@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Brand } from "@/components/ui/Brand";
 
 type AuthPanelProps = {
   title: string;
@@ -22,10 +23,7 @@ export function AuthPanel({
       <section className="w-full max-w-md rounded-lg border border-[#dadce0] bg-white p-6 shadow-sm">
         <div className="mb-6">
           <Link href="/" className="mb-5 flex items-center gap-2 text-xl font-semibold text-[#3c4043]">
-            <span className="grid h-9 w-9 place-items-center rounded bg-[#fbbc04] font-bold text-white">
-              C
-            </span>
-            Clipora
+            <Brand />
           </Link>
           <h1 className="text-2xl font-semibold text-[#202124]">{title}</h1>
           <p className="mt-2 text-sm leading-6 text-[#5f6368]">{description}</p>

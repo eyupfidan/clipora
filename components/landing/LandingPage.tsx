@@ -3,6 +3,7 @@
 import { Archive, CheckCircle2, LockKeyhole, Sparkles, Tag } from "lucide-react";
 import Link from "next/link";
 import { useLanguage } from "@/components/providers/LanguageProvider";
+import { Brand } from "@/components/ui/Brand";
 import { LANGUAGES, type LanguageCode } from "@/lib/i18n";
 
 export function LandingPage() {
@@ -19,10 +20,7 @@ export function LandingPage() {
       <header className="fixed left-0 right-0 top-0 z-30 border-b border-white/70 bg-white/85 px-4 backdrop-blur md:px-8">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between">
           <Link href="/" className="flex items-center gap-2 text-xl font-semibold text-[#3c4043]">
-            <span className="grid h-9 w-9 place-items-center rounded bg-[#fbbc04] font-bold text-white">
-              C
-            </span>
-            Clipora
+            <Brand />
           </Link>
           <nav className="flex items-center gap-2">
             <Link

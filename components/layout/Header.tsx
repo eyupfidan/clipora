@@ -7,6 +7,7 @@ import type { Session } from "next-auth";
 import { useMemo, useState, useTransition } from "react";
 import { clsx } from "clsx";
 import { useLanguage } from "@/components/providers/LanguageProvider";
+import { Brand } from "@/components/ui/Brand";
 import { LANGUAGES, type LanguageCode } from "@/lib/i18n";
 
 type HeaderProps = {
@@ -60,12 +61,11 @@ export function Header({ onMenuClick, user }: HeaderProps) {
       >
         <Menu size={22} />
       </button>
-      <div className="flex min-w-[48px] items-center gap-2 text-xl text-[#5f6368] sm:min-w-[132px]">
-        <div className="grid h-9 w-9 place-items-center rounded bg-[#fbbc04] font-bold text-white">
-          C
-        </div>
-        <span className="hidden sm:inline">{t("appTitle")}</span>
-      </div>
+      <Brand
+        name={t("appTitle")}
+        hideNameOnMobile
+        className="min-w-[48px] text-xl font-medium text-[#3c4043] sm:min-w-[132px]"
+      />
       <div className="relative mx-auto flex max-w-3xl flex-1 items-center">
         <Search className="pointer-events-none absolute left-4 text-[#5f6368]" size={20} />
         <input
