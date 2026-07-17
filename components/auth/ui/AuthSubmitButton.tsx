@@ -14,7 +14,7 @@ export function AuthSubmitButton({ children, pendingText }: AuthSubmitButtonProp
     <button
       type="submit"
       disabled={pending}
-      className="h-11 w-full rounded-lg bg-[#1a73e8] px-4 text-sm font-semibold text-white transition hover:bg-[#1558b0] disabled:cursor-not-allowed disabled:opacity-70"
+      className="h-12 w-full rounded-xl bg-[#202124] px-4 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(32,33,36,0.16)] transition hover:-translate-y-0.5 hover:bg-[#3c4043] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f9ab00] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
     >
       {pending ? pendingText : children}
     </button>

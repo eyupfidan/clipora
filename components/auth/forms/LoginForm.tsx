@@ -34,32 +34,32 @@ export function LoginForm() {
   }
 
   return (
-    <form className="space-y-4" onSubmit={handleSubmit}>
-      <label className="block text-sm font-medium text-[#3c4043]">
+    <form className="space-y-5" onSubmit={handleSubmit}>
+      <label className="block text-sm font-semibold text-[#3c4043]">
         Email
         <input
           name="email"
           type="email"
           autoComplete="email"
           required
-          className="mt-2 h-11 w-full rounded-lg border border-[#dadce0] px-3 outline-none transition focus:border-[#1a73e8]"
+          className="mt-2 h-12 w-full rounded-xl border border-[#dadce0] bg-white px-4 text-[#202124] outline-none transition placeholder:text-[#9aa0a6] hover:border-[#bdc1c6] focus:border-[#f9ab00] focus:ring-4 focus:ring-[#fbbc04]/15"
         />
       </label>
-      <label className="block text-sm font-medium text-[#3c4043]">
+      <label className="block text-sm font-semibold text-[#3c4043]">
         Password
         <input
           name="password"
           type="password"
           autoComplete="current-password"
           required
-          className="mt-2 h-11 w-full rounded-lg border border-[#dadce0] px-3 outline-none transition focus:border-[#1a73e8]"
+          className="mt-2 h-12 w-full rounded-xl border border-[#dadce0] bg-white px-4 text-[#202124] outline-none transition hover:border-[#bdc1c6] focus:border-[#f9ab00] focus:ring-4 focus:ring-[#fbbc04]/15"
         />
       </label>
-      {error ? <p className="text-sm text-[#b3261e]">{error}</p> : null}
+      {error ? <p className="rounded-xl border border-[#f1c7c3] bg-[#fce8e6] px-3.5 py-3 text-sm text-[#b3261e]">{error}</p> : null}
       <button
         type="submit"
         disabled={isPending}
-        className="h-11 w-full rounded-lg bg-[#1a73e8] px-4 text-sm font-semibold text-white transition hover:bg-[#1558b0] disabled:cursor-not-allowed disabled:opacity-70"
+        className="h-12 w-full rounded-xl bg-[#202124] px-4 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(32,33,36,0.16)] transition hover:-translate-y-0.5 hover:bg-[#3c4043] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f9ab00] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
       >
         {isPending ? "Signing in..." : "Sign in"}
       </button>

@@ -31,12 +31,12 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
       footerLinkText="Create one"
     >
       {params?.registered ? (
-        <p className="mb-4 rounded-lg border border-[#cde7d8] bg-[#f1fbf5] p-3 text-sm text-[#137333]">
+        <p className="mb-5 rounded-xl border border-[#cde7d8] bg-[#f1fbf5] p-3.5 text-sm text-[#137333]">
           Account created. You can sign in now.
         </p>
       ) : null}
       {params?.reset ? (
-        <p className="mb-4 rounded-lg border border-[#cde7d8] bg-[#f1fbf5] p-3 text-sm text-[#137333]">
+        <p className="mb-5 rounded-xl border border-[#cde7d8] bg-[#f1fbf5] p-3.5 text-sm text-[#137333]">
           Password updated. You can sign in now.
         </p>
       ) : null}
@@ -44,7 +44,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         {isGoogleEnabled ? (
           <>
             <GoogleSignInButton />
-            <div className="flex items-center gap-3 text-xs uppercase tracking-wide text-[#5f6368]">
+            <div className="flex items-center gap-3 text-xs font-medium uppercase tracking-[0.14em] text-[#80868b]">
               <span className="h-px flex-1 bg-[#e0e0e0]" />
               or
               <span className="h-px flex-1 bg-[#e0e0e0]" />
@@ -52,7 +52,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
           </>
         ) : null}
         <LoginForm />
-        <Link href="/auth/forgot-password" className="block text-center text-sm font-semibold text-[#0b57d0]">
+        <Link href="/auth/forgot-password" className="block rounded text-center text-sm font-semibold text-[#5f6368] underline decoration-[#fbbc04] decoration-2 underline-offset-4 transition hover:text-[#202124] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f9ab00]">
           Forgot password?
         </Link>
       </div>
