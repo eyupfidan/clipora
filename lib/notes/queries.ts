@@ -1,6 +1,7 @@
 import { Prisma } from "@prisma/client";
 import { requireUserId } from "@/lib/auth/current-user";
 import { prisma } from "@/lib/database/prisma";
+import { initializeDefaultLabels } from "@/lib/notes/default-labels";
 import type { LabelSummary, NoteWithLabels } from "@/types/note";
 
 const noteInclude = {
@@ -29,6 +30,8 @@ function mapNote(note: Prisma.NoteGetPayload<{ include: typeof noteInclude }>): 
 }
 
 export async function getLabelsForUser(userId: string): Promise<LabelSummary[]> {
+  await initializeDefaultLabels(userId);
+
   return prisma.label.findMany({
     where: { userId },
     orderBy: { name: "asc" }

@@ -41,6 +41,7 @@ model NoteImage {
 model Label {
   id        String      @id @default(cuid())
   name      String
+  icon      String?
   userId    String
   createdAt DateTime    @default(now())
   user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -60,19 +61,20 @@ model NoteLabel {
 }
 
 model User {
-  id                  String               @id @default(cuid())
-  name                String?
-  email               String?              @unique
-  emailVerified       DateTime?
-  image               String?
-  passwordHash        String?
-  createdAt           DateTime             @default(now())
-  updatedAt           DateTime             @updatedAt
-  accounts            Account[]
-  sessions            Session[]
-  notes               Note[]
-  labels              Label[]
-  passwordResetTokens PasswordResetToken[]
+  id                       String               @id @default(cuid())
+  name                     String?
+  email                    String?              @unique
+  emailVerified            DateTime?
+  image                    String?
+  passwordHash             String?
+  defaultLabelsInitialized Boolean              @default(false)
+  createdAt                DateTime             @default(now())
+  updatedAt                DateTime             @updatedAt
+  accounts                 Account[]
+  sessions                 Session[]
+  notes                    Note[]
+  labels                   Label[]
+  passwordResetTokens      PasswordResetToken[]
 }
 
 model Account {

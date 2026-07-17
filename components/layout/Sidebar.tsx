@@ -1,6 +1,19 @@
 "use client";
 
-import { Archive, Lightbulb, Tag, Trash2 } from "lucide-react";
+import {
+  Archive,
+  FileText,
+  GraduationCap,
+  HeartPulse,
+  Lightbulb,
+  Palette,
+  Plane,
+  Quote,
+  Ruler,
+  Tag,
+  Trash2,
+  Trophy
+} from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -23,6 +36,17 @@ const navItems: Array<{ href: string; labelKey: TranslationKey; icon: LucideIcon
   { href: "/archive", labelKey: "archive", icon: Archive },
   { href: "/trash", labelKey: "trash", icon: Trash2 }
 ];
+
+const labelIconConfig: Record<string, { icon: LucideIcon; className: string }> = {
+  "heart-pulse": { icon: HeartPulse, className: "bg-[#fce8e6] text-[#d9305f]" },
+  ruler: { icon: Ruler, className: "bg-[#e6f4ea] text-[#18866b]" },
+  "graduation-cap": { icon: GraduationCap, className: "bg-[#f3e8fd] text-[#7e57c2]" },
+  trophy: { icon: Trophy, className: "bg-[#fff0e5] text-[#e8710a]" },
+  plane: { icon: Plane, className: "bg-[#e8f0fe] text-[#1a73e8]" },
+  palette: { icon: Palette, className: "bg-[#fce8f3] text-[#c2185b]" },
+  quote: { icon: Quote, className: "bg-[#fff8e1] text-[#d39b00]" },
+  "file-text": { icon: FileText, className: "bg-[#edf3f8] text-[#55758d]" }
+};
 
 export function Sidebar({ labels, isMobileOpen, isDesktopCollapsed, onNavigate }: SidebarProps) {
   const pathname = usePathname();
@@ -109,6 +133,8 @@ export function Sidebar({ labels, isMobileOpen, isDesktopCollapsed, onNavigate }
           labels.map((label) => {
             const href = `/labels/${encodeURIComponent(label.name)}`;
             const active = pathname === href;
+            const iconConfig = label.icon ? labelIconConfig[label.icon] : undefined;
+            const LabelIcon = iconConfig?.icon ?? Tag;
             return (
               <div
                 key={label.id}
@@ -127,7 +153,14 @@ export function Sidebar({ labels, isMobileOpen, isDesktopCollapsed, onNavigate }
                     isDesktopCollapsed && "md:flex-none md:justify-center md:gap-0 md:pl-0"
                   )}
                 >
-                  <Tag size={20} className="shrink-0" />
+                  <span
+                    className={clsx(
+                      "grid h-9 w-9 shrink-0 place-items-center rounded-full",
+                      iconConfig?.className
+                    )}
+                  >
+                    <LabelIcon size={20} />
+                  </span>
                   <span
                     className={clsx(
                       "keep-sidebar-label truncate",

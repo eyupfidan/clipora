@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { Prisma } from "@prisma/client";
 import { transferLegacyDataToUser } from "@/lib/auth/legacy-data";
 import { prisma } from "@/lib/database/prisma";
+import { initializeDefaultLabels } from "@/lib/notes/default-labels";
 
 function normalizeEmail(value: FormDataEntryValue | null) {
   return String(value ?? "").trim().toLowerCase();
@@ -52,6 +53,7 @@ export async function registerUser(
       }
     });
     await transferLegacyDataToUser(user.id);
+    await initializeDefaultLabels(user.id);
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
       return { error: "An account with this email already exists." };

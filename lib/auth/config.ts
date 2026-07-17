@@ -5,6 +5,7 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import GoogleProvider from "next-auth/providers/google";
 import { transferLegacyDataToUser } from "@/lib/auth/legacy-data";
 import { prisma } from "@/lib/database/prisma";
+import { initializeDefaultLabels } from "@/lib/notes/default-labels";
 
 const googleClientId = process.env.GOOGLE_CLIENT_ID;
 const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET;
@@ -82,6 +83,7 @@ export const authOptions: NextAuthOptions = {
     async createUser({ user }) {
       if (user.id) {
         await transferLegacyDataToUser(user.id);
+        await initializeDefaultLabels(user.id);
       }
     }
   }
