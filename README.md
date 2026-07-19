@@ -24,6 +24,8 @@ Create, organize, search, archive, and manage private notes and daily journal en
 
 - Email/password authentication with optional Google OAuth
 - Create, edit, pin, archive, restore, and permanently delete notes
+- Sortable note checklists with separate active and completed groups, collapsible completed items, and inline completion controls on note cards
+- Localized note timestamps that show the last edit time and expose the original creation date
 - Label management with per-label note counts and label-based filtering
 - Optional home-page visibility for labeled notes; removing the last label automatically returns a note to the home page
 - A personal journal grouped into monthly cards with one rich entry per calendar day
@@ -32,6 +34,7 @@ Create, organize, search, archive, and manage private notes and daily journal en
 - Search across note titles and content
 - Grid and list note layouts
 - Responsive desktop sidebar and mobile drawer
+- Light, dark, and system appearance preferences scoped to the authenticated workspace while public pages remain in light mode
 - Internationalized UI with multiple supported languages
 - PostgreSQL persistence through Prisma
 
