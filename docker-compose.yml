@@ -9,7 +9,7 @@ services:
     environment:
       NODE_ENV: production
       PORT: 3000
-      DATABASE_URL: "file:/app/data/clipora.db"
+      DATABASE_URL: "${DATABASE_URL:?DATABASE_URL is required}"
       NEXTAUTH_URL: "${NEXTAUTH_URL:-http://localhost:3000}"
       NEXTAUTH_SECRET: "${NEXTAUTH_SECRET:-change-this-dokploy-secret}"
       GOOGLE_CLIENT_ID: "${GOOGLE_CLIENT_ID:-}"

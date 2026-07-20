@@ -81,8 +81,8 @@ export async function getNotes({ mode, query, label }: GetNotesOptions): Promise
 
   if (trimmedQuery) {
     where.OR = [
-      { title: { contains: trimmedQuery } },
-      { content: { contains: trimmedQuery } }
+      { title: { contains: trimmedQuery, mode: "insensitive" } },
+      { content: { contains: trimmedQuery, mode: "insensitive" } }
     ];
   }
 

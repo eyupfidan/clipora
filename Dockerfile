@@ -27,7 +27,6 @@ RUN corepack enable && corepack prepare pnpm@9.15.4 --activate
 
 ENV NODE_ENV=production
 ENV PORT=3000
-ENV DATABASE_URL="file:/app/data/clipora.db"
 
 COPY --from=builder /app ./
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
