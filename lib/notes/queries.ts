@@ -91,6 +91,7 @@ export async function getNotes({ mode, query, label }: GetNotesOptions): Promise
     include: noteInclude,
     orderBy: [
       { isPinned: "desc" },
+      { position: "asc" },
       { updatedAt: "desc" }
     ]
   });

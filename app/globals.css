@@ -37,6 +37,8 @@ textarea {
 .masonry-grid > * {
   break-inside: avoid;
   margin-bottom: 16px;
+  touch-action: manipulation;
+  will-change: transform;
 }
 
 @media (min-width: 768px) {

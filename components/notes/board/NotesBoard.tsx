@@ -3,10 +3,9 @@
 import { useState } from "react";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { useLanguage } from "@/components/providers/LanguageProvider";
-import { MasonryGrid } from "@/components/ui/MasonryGrid";
-import { NoteCard } from "@/components/notes/cards/NoteCard";
 import { NoteEditor } from "@/components/notes/editor/NoteEditor";
 import { NoteModal } from "@/components/notes/editor/NoteModal";
+import { SortableNotesGrid } from "@/components/notes/board/SortableNotesGrid";
 import type { TranslationKey } from "@/lib/i18n";
 import type { LabelSummary, NotesViewMode, NoteWithLabels } from "@/types/note";
 
@@ -51,11 +50,7 @@ export function NotesBoard({
               <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-[#5f6368]">
                 {t("pinned")}
               </h2>
-              <MasonryGrid view={view}>
-                {pinnedNotes.map((note) => (
-                  <NoteCard key={note.id} note={note} onOpen={setSelectedNote} />
-                ))}
-              </MasonryGrid>
+              <SortableNotesGrid notes={pinnedNotes} view={view} onOpen={setSelectedNote} />
             </section>
           ) : null}
           {otherNotes.length > 0 ? (
@@ -65,11 +60,7 @@ export function NotesBoard({
                   {t("others")}
                 </h2>
               ) : null}
-              <MasonryGrid view={view}>
-                {otherNotes.map((note) => (
-                  <NoteCard key={note.id} note={note} onOpen={setSelectedNote} />
-                ))}
-              </MasonryGrid>
+              <SortableNotesGrid notes={otherNotes} view={view} onOpen={setSelectedNote} />
             </section>
           ) : null}
         </div>

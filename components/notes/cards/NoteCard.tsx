@@ -16,9 +16,10 @@ import type { NoteWithLabels } from "@/types/note";
 type NoteCardProps = {
   note: NoteWithLabels;
   onOpen: (note: NoteWithLabels) => void;
+  isDragging?: boolean;
 };
 
-export function NoteCard({ note, onOpen }: NoteCardProps) {
+export function NoteCard({ note, onOpen, isDragging = false }: NoteCardProps) {
   const router = useRouter();
   const [hidden, setHidden] = useState(false);
   const [isRemoving, setIsRemoving] = useState(false);
@@ -55,7 +56,10 @@ export function NoteCard({ note, onOpen }: NoteCardProps) {
       role="button"
       tabIndex={0}
       className={[
-        "group relative w-full cursor-pointer overflow-hidden rounded-lg border border-[#dadce0] transition duration-150 animate-page-in hover:-translate-y-0.5 hover:shadow-keep focus:outline-none focus:ring-2 focus:ring-[#1a73e8]",
+        "group relative w-full cursor-pointer overflow-hidden rounded-lg border border-[#dadce0] transition-[opacity,transform,box-shadow,border-color] duration-200 animate-page-in hover:-translate-y-0.5 hover:shadow-keep focus:outline-none focus:ring-2 focus:ring-[#1a73e8]",
+        isDragging
+          ? "scale-[1.015] rotate-[0.35deg] shadow-[0_14px_32px_rgba(60,64,67,0.28)] ring-1 ring-black/5"
+          : "",
         isRemoving ? "scale-95 opacity-0" : "scale-100 opacity-100"
       ].join(" ")}
       style={{ backgroundColor: note.color }}

@@ -295,3 +295,35 @@ export async function setNoteContent(id: string, content: string) {
   revalidateAll();
   return { ok: true };
 }
+
+export async function reorderNotes(noteIds: string[]) {
+  const userId = await requireUserId();
+  const orderedIds = [...new Set(noteIds)];
+
+  if (orderedIds.length !== noteIds.length) {
+    return { ok: false, error: "Invalid note order." };
+  }
+
+  const ownedNoteCount = await prisma.note.count({
+    where: {
+      id: { in: orderedIds },
+      userId
+    }
+  });
+
+  if (ownedNoteCount !== orderedIds.length) {
+    return { ok: false, error: "Note not found." };
+  }
+
+  await prisma.$transaction(
+    orderedIds.map((id, position) =>
+      prisma.note.updateMany({
+        where: { id, userId },
+        data: { position }
+      })
+    )
+  );
+
+  revalidateAll();
+  return { ok: true };
+}

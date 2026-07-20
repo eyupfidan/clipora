@@ -21,6 +21,7 @@ export type NoteWithLabels = {
   isPinned: boolean;
   isArchived: boolean;
   isDeleted: boolean;
+  position: number;
   createdAt: Date;
   updatedAt: Date;
   labels: LabelSummary[];

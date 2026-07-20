@@ -1,0 +1,134 @@
+"use client";
+
+import {
+  closestCenter,
+  DndContext,
+  KeyboardSensor,
+  MeasuringStrategy,
+  MouseSensor,
+  TouchSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent
+} from "@dnd-kit/core";
+import {
+  arrayMove,
+  rectSortingStrategy,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import { useRef, useState } from "react";
+import { reorderNotes } from "@/app/actions/note-actions";
+import { NoteCard } from "@/components/notes/cards/NoteCard";
+import { MasonryGrid } from "@/components/ui/MasonryGrid";
+import type { NotesViewMode, NoteWithLabels } from "@/types/note";
+
+type SortableNotesGridProps = {
+  notes: NoteWithLabels[];
+  view: NotesViewMode;
+  onOpen: (note: NoteWithLabels) => void;
+};
+
+function SortableNote({
+  note,
+  onOpen
+}: {
+  note: NoteWithLabels;
+  onOpen: (note: NoteWithLabels) => void;
+}) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging
+  } = useSortable({ id: note.id });
+
+  const dragTransform = transform
+    ? {
+        ...transform,
+        scaleX: 1,
+        scaleY: 1
+      }
+    : null;
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={{
+        position: "relative",
+        zIndex: isDragging ? 30 : undefined,
+        transform: CSS.Transform.toString(dragTransform),
+        transition: isDragging ? undefined : transition
+      }}
+      className={[
+        "rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-[#1a73e8] focus-visible:ring-offset-2",
+        isDragging ? "cursor-grabbing" : "cursor-grab"
+      ].join(" ")}
+      {...attributes}
+      {...listeners}
+    >
+      <NoteCard note={note} onOpen={onOpen} isDragging={isDragging} />
+    </div>
+  );
+}
+
+export function SortableNotesGrid({ notes, view, onOpen }: SortableNotesGridProps) {
+  const incomingIds = notes.map((note) => note.id);
+  const incomingMembership = [...incomingIds].sort().join(":");
+  const [orderedIds, setOrderedIds] = useState(incomingIds);
+  const [knownMembership, setKnownMembership] = useState(incomingMembership);
+  const saveQueue = useRef(Promise.resolve());
+  const sensors = useSensors(
+    useSensor(MouseSensor, { activationConstraint: { distance: 7 } }),
+    useSensor(TouchSensor, {
+      activationConstraint: { delay: 180, tolerance: 7 }
+    }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+  );
+
+  if (incomingMembership !== knownMembership) {
+    setKnownMembership(incomingMembership);
+    setOrderedIds(incomingIds);
+  }
+
+  const notesById = new Map(notes.map((note) => [note.id, note]));
+  const orderedNotes = orderedIds
+    .map((id) => notesById.get(id))
+    .filter((note): note is NoteWithLabels => Boolean(note));
+
+  function handleDragEnd({ active, over }: DragEndEvent) {
+    if (!over || active.id === over.id) return;
+
+    const oldIndex = orderedIds.indexOf(String(active.id));
+    const newIndex = orderedIds.indexOf(String(over.id));
+    if (oldIndex < 0 || newIndex < 0) return;
+
+    const nextIds = arrayMove(orderedIds, oldIndex, newIndex);
+    setOrderedIds(nextIds);
+
+    saveQueue.current = saveQueue.current.then(async () => {
+      await reorderNotes(nextIds);
+    });
+  }
+
+  return (
+    <DndContext
+      sensors={sensors}
+      collisionDetection={closestCenter}
+      measuring={{ droppable: { strategy: MeasuringStrategy.Always } }}
+      onDragEnd={handleDragEnd}
+    >
+      <SortableContext items={orderedIds} strategy={rectSortingStrategy}>
+        <MasonryGrid view={view}>
+          {orderedNotes.map((note) => (
+            <SortableNote key={note.id} note={note} onOpen={onOpen} />
+          ))}
+        </MasonryGrid>
+      </SortableContext>
+    </DndContext>
+  );
+}
