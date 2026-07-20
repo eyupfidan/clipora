@@ -4,7 +4,7 @@ This file provides instructions for AI coding agents working on this repository.
 
 ## Project Summary
 
-Clipora is a local-first Google Keep-style note application built with Next.js App Router, TypeScript, Prisma, SQLite, Tailwind CSS, Auth.js, and Server Actions.
+Clipora is a self-hosted Google Keep-style note application built with Next.js App Router, TypeScript, Prisma, PostgreSQL, Tailwind CSS, Auth.js, and Server Actions.
 
 The application uses account-based access with email/password authentication and optional Google OAuth. Notes and labels are scoped to the signed-in user. It does not include remote synchronization.
 
@@ -49,7 +49,7 @@ Do not introduce `npm` or `yarn` lockfiles. Keep `pnpm-lock.yaml` as the only pa
 ## Database Guidelines
 
 - Prisma schema lives in `prisma/schema.prisma`.
-- SQLite is configured through `DATABASE_URL`.
+- PostgreSQL is configured through `DATABASE_URL`.
 - Notes are soft-deleted with `isDeleted`; do not hard-delete except through the permanent delete flow.
 - Archived notes use `isArchived`.
 - Pinned notes use `isPinned`.
@@ -107,6 +107,6 @@ pnpm prisma migrate dev
 ## Development Notes
 
 - Do not commit generated `.next` output.
-- Do not commit local SQLite database files unless explicitly requested.
+- Do not commit database dumps or environment files containing credentials unless explicitly requested.
 - Keep changes focused and avoid unrelated refactors.
 - Prefer small, explicit components over broad abstractions.

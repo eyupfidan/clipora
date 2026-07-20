@@ -6,7 +6,7 @@ const featureList = [
   "Labels and search",
   "Pinning, archive, and trash",
   "Free Docker self-hosting",
-  "SQLite local storage"
+  "PostgreSQL data storage"
 ];
 
 export function getLandingStructuredData() {
@@ -102,7 +102,7 @@ export function getDocsStructuredData() {
     description: "Installation, configuration, storage, updates, backups, Google OAuth, and production security for Clipora.",
     url: docsUrl,
     mainEntityOfPage: docsUrl,
-    dateModified: "2026-07-16",
+    dateModified: "2026-07-20",
     author: {
       "@type": "Organization",
       name: SITE_NAME,
@@ -113,7 +113,7 @@ export function getDocsStructuredData() {
       name: SITE_NAME,
       url: siteUrl
     },
-    about: ["Docker", "Next.js", "SQLite", "Self-hosting", "Note-taking software"],
+    about: ["Docker", "Next.js", "PostgreSQL", "Self-hosting", "Note-taking software"],
     inLanguage: "en"
   };
 }

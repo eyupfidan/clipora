@@ -2,7 +2,7 @@
 
 # Clipora
 
-**A local-first note-taking app inspired by Google Keep**
+**A self-hosted note-taking app inspired by Google Keep**
 
 [![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js&logoColor=white)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
@@ -12,9 +12,9 @@
 [![pnpm](https://img.shields.io/badge/pnpm-9-F69220?logo=pnpm&logoColor=white)](https://pnpm.io/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-Create, organize, search, archive, and manage private notes in a clean responsive workspace powered by Next.js App Router, Auth.js, Server Actions, Prisma, and SQLite.
+Create, organize, search, archive, and manage private notes in a clean responsive workspace powered by Next.js App Router, Auth.js, Server Actions, Prisma, and PostgreSQL.
 
-[Features](#features) &middot; [Tech Stack](#tech-stack) &middot; [Local Development](#local-development) &middot; [Docker](#docker) &middot; [Dokploy Deployment](#dokploy-deployment)
+[Features](#features) &middot; [Tech Stack](#tech-stack) &middot; [Local Development](#local-development) &middot; [Docker](#docker)
 
 </div>
 
@@ -29,7 +29,7 @@ Create, organize, search, archive, and manage private notes in a clean responsiv
 - Grid and list note layouts
 - Responsive desktop sidebar and mobile drawer
 - Internationalized UI with multiple supported languages
-- SQLite persistence through Prisma
+- PostgreSQL persistence through Prisma
 
 ## Tech Stack
 
@@ -39,7 +39,7 @@ Create, organize, search, archive, and manage private notes in a clean responsiv
 - Tailwind CSS
 - Auth.js / NextAuth
 - Prisma ORM
-- SQLite
+- PostgreSQL
 - pnpm
 
 ## Requirements
@@ -56,7 +56,7 @@ cp .env.example .env
 ```
 
 ```env
-DATABASE_URL="file:./dev.db"
+DATABASE_URL="postgresql://clipora_user:change-me@localhost:5432/clipora"
 NEXTAUTH_URL="http://localhost:3000"
 NEXTAUTH_SECRET="change-this-secret"
 GOOGLE_CLIENT_ID=""
@@ -88,32 +88,7 @@ Build and run the application with Docker Compose:
 docker compose up --build
 ```
 
-The production container stores SQLite data in the `clipora-data` volume at:
-
-```text
-/app/data/clipora.db
-```
-
-Prisma migrations are applied automatically when the container starts.
-
-## Dokploy Deployment
-
-Deploy the repository using the included `docker-compose.yml`.
-
-Set these environment variables in Dokploy:
-
-```env
-NEXTAUTH_URL="https://your-domain.example"
-NEXTAUTH_SECRET="replace-with-a-long-random-secret"
-GOOGLE_CLIENT_ID=""
-GOOGLE_CLIENT_SECRET=""
-```
-
-If Google OAuth is enabled, configure this callback URL in Google Cloud Console:
-
-```text
-https://your-domain.example/api/auth/callback/google
-```
+Set `DATABASE_URL` to a PostgreSQL instance reachable from the container. Prisma migrations run automatically when the container starts.
 
 ## Scripts
 

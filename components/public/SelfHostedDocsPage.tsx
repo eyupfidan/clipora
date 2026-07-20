@@ -93,7 +93,7 @@ export function SelfHostedDocsPage() {
                 <table className="w-full min-w-[620px] text-left text-sm">
                   <thead className="bg-[#f8fafd] text-[#5f6368]"><tr><th className="px-4 py-3">Variable</th><th className="px-4 py-3">Required</th><th className="px-4 py-3">Description</th></tr></thead>
                   <tbody className="divide-y divide-[#e8eaed]">
-                    <EnvRow name="DATABASE_URL" required="Yes" description="SQLite database path; Docker default: file:/app/data/clipora.db" />
+                    <EnvRow name="DATABASE_URL" required="Yes" description="PostgreSQL connection URL reachable from the application container" />
                     <EnvRow name="NEXTAUTH_URL" required="Yes" description="Public application URL, including https:// in production" />
                     <EnvRow name="NEXTAUTH_SECRET" required="Yes" description="Long random secret used to sign authentication data" />
                     <EnvRow name="GOOGLE_CLIENT_ID" required="No" description="Optional Google OAuth client ID" />
