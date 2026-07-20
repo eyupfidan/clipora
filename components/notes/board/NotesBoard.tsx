@@ -50,7 +50,12 @@ export function NotesBoard({
               <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-[#5f6368]">
                 {t("pinned")}
               </h2>
-              <SortableNotesGrid notes={pinnedNotes} view={view} onOpen={setSelectedNote} />
+              <SortableNotesGrid
+                id={`notes-board-${page}-pinned`}
+                notes={pinnedNotes}
+                view={view}
+                onOpen={setSelectedNote}
+              />
             </section>
           ) : null}
           {otherNotes.length > 0 ? (
@@ -60,7 +65,12 @@ export function NotesBoard({
                   {t("others")}
                 </h2>
               ) : null}
-              <SortableNotesGrid notes={otherNotes} view={view} onOpen={setSelectedNote} />
+              <SortableNotesGrid
+                id={`notes-board-${page}-other`}
+                notes={otherNotes}
+                view={view}
+                onOpen={setSelectedNote}
+              />
             </section>
           ) : null}
         </div>

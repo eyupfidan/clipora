@@ -26,6 +26,7 @@ import { MasonryGrid } from "@/components/ui/MasonryGrid";
 import type { NotesViewMode, NoteWithLabels } from "@/types/note";
 
 type SortableNotesGridProps = {
+  id: string;
   notes: NoteWithLabels[];
   view: NotesViewMode;
   onOpen: (note: NoteWithLabels) => void;
@@ -76,7 +77,7 @@ function SortableNote({
   );
 }
 
-export function SortableNotesGrid({ notes, view, onOpen }: SortableNotesGridProps) {
+export function SortableNotesGrid({ id, notes, view, onOpen }: SortableNotesGridProps) {
   const incomingIds = notes.map((note) => note.id);
   const incomingMembership = [...incomingIds].sort().join(":");
   const [orderedIds, setOrderedIds] = useState(incomingIds);
@@ -117,6 +118,7 @@ export function SortableNotesGrid({ notes, view, onOpen }: SortableNotesGridProp
 
   return (
     <DndContext
+      id={id}
       sensors={sensors}
       collisionDetection={closestCenter}
       measuring={{ droppable: { strategy: MeasuringStrategy.Always } }}
