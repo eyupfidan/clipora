@@ -3,6 +3,8 @@ import type { TranslationDictionary } from "../types";
 export const tr = {
   appTitle: "Clipora",
   search: "Ara",
+  back: "Geri",
+  clearSearch: "Aramayı temizle",
   loading: "Yükleniyor...",
   menuOpen: "Menüyü aç",
   menuClose: "Menüyü kapat",

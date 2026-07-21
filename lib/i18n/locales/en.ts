@@ -1,6 +1,8 @@
 export const en = {
   appTitle: "Clipora",
   search: "Search",
+  back: "Back",
+  clearSearch: "Clear search",
   loading: "Loading...",
   menuOpen: "Open menu",
   menuClose: "Close menu",

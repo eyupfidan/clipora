@@ -5,6 +5,8 @@ export const ru = {
   ...en,
   appTitle: "Clipora",
   search: "Поиск",
+  back: "Назад",
+  clearSearch: "Очистить поиск",
   loading: "Загрузка...",
   menuOpen: "Открыть меню",
   menuClose: "Закрыть меню",

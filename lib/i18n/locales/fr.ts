@@ -5,6 +5,8 @@ export const fr = {
   ...en,
   appTitle: "Clipora",
   search: "Rechercher",
+  back: "Retour",
+  clearSearch: "Effacer la recherche",
   loading: "Chargement...",
   menuOpen: "Ouvrir le menu",
   menuClose: "Fermer le menu",

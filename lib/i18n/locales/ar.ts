@@ -5,6 +5,8 @@ export const ar = {
   ...en,
   appTitle: "Clipora",
   search: "بحث",
+  back: "رجوع",
+  clearSearch: "مسح البحث",
   loading: "جار التحميل...",
   menuOpen: "فتح القائمة",
   menuClose: "إغلاق القائمة",

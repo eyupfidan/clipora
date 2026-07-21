@@ -5,6 +5,8 @@ export const zh = {
   ...en,
   appTitle: "Clipora",
   search: "搜索",
+  back: "返回",
+  clearSearch: "清除搜索",
   loading: "加载中...",
   menuOpen: "打开菜单",
   menuClose: "关闭菜单",

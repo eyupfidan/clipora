@@ -5,6 +5,8 @@ export const hi = {
   ...en,
   appTitle: "Clipora",
   search: "खोजें",
+  back: "वापस",
+  clearSearch: "खोज साफ़ करें",
   loading: "लोड हो रहा है...",
   menuOpen: "मेनू खोलें",
   menuClose: "मेनू बंद करें",
