@@ -33,6 +33,7 @@ export const fr = {
   listItem: "Élément de liste",
   toggleListItem: "Basculer l'élément",
   removeListItem: "Retirer l'élément",
+  reorderListItem: "Réorganiser l'élément",
   addImage: "Ajouter une image",
   removeImage: "Supprimer l’image",
   dropImages: "Déposez les images ici",

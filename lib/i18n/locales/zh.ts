@@ -33,6 +33,7 @@ export const zh = {
   listItem: "列表项",
   toggleListItem: "切换列表项",
   removeListItem: "移除列表项",
+  reorderListItem: "重新排列列表项",
   addImage: "添加图片",
   removeImage: "移除图片",
   dropImages: "将图片拖放到此处",

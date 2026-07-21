@@ -33,6 +33,7 @@ export const ru = {
   listItem: "Элемент списка",
   toggleListItem: "Переключить элемент списка",
   removeListItem: "Удалить элемент списка",
+  reorderListItem: "Изменить порядок элемента списка",
   addImage: "Добавить изображение",
   removeImage: "Удалить изображение",
   dropImages: "Перетащите изображения сюда",

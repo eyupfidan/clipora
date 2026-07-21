@@ -33,6 +33,7 @@ export const de = {
   listItem: "Listenelement",
   toggleListItem: "Listenelement umschalten",
   removeListItem: "Listenelement entfernen",
+  reorderListItem: "Listenelement neu anordnen",
   addImage: "Bild hinzufügen",
   removeImage: "Bild entfernen",
   dropImages: "Bilder hier ablegen",

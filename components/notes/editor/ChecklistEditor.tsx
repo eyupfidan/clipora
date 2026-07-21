@@ -1,5 +1,23 @@
 "use client";
 
+import {
+  closestCenter,
+  DndContext,
+  KeyboardSensor,
+  MouseSensor,
+  TouchSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent
+} from "@dnd-kit/core";
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 import { GripVertical, Plus, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
@@ -10,13 +28,104 @@ type ChecklistEditorProps = {
   onChange: (items: ChecklistItem[]) => void;
 };
 
+type SortableChecklistItemProps = {
+  id: string;
+  item: ChecklistItem;
+  index: number;
+  inputRef: (element: HTMLInputElement | null) => void;
+  onUpdate: (index: number, item: ChecklistItem) => void;
+  onAdd: (index: number) => void;
+  onRemove: (index: number) => void;
+};
+
+function SortableChecklistItem({
+  id,
+  item,
+  index,
+  inputRef,
+  onUpdate,
+  onAdd,
+  onRemove
+}: SortableChecklistItemProps) {
+  const { t } = useLanguage();
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging
+  } = useSortable({ id });
+
+  return (
+    <div
+      ref={setNodeRef}
+      className={[
+        "group relative flex min-h-12 items-center gap-2 border-b border-black/10 px-5",
+        "transition-[background,box-shadow,opacity,transform] duration-200 ease-out last:border-b-0",
+        isDragging
+          ? "z-20 scale-[1.015] bg-white/95 opacity-90 shadow-[0_10px_28px_rgba(60,64,67,0.24)] ring-1 ring-black/10"
+          : "z-0 scale-100 bg-transparent opacity-100"
+      ].join(" ")}
+      style={{
+        transform: CSS.Transform.toString(transform),
+        transition
+      }}
+    >
+      <button
+        type="button"
+        aria-label={t("reorderListItem")}
+        className="grid h-8 w-8 shrink-0 touch-none cursor-grab select-none place-items-center rounded-full text-[#5f6368] opacity-70 transition hover:bg-black/10 hover:opacity-100 focus-visible:bg-black/10 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fbbc04] active:cursor-grabbing active:bg-black/10 md:opacity-35 md:group-hover:opacity-100"
+        {...attributes}
+        {...listeners}
+      >
+        <GripVertical size={18} aria-hidden />
+      </button>
+      <input
+        type="checkbox"
+        aria-label={t("toggleListItem")}
+        checked={item.checked}
+        className="h-4 w-4 shrink-0 accent-[#5f6368]"
+        onChange={(event) => onUpdate(index, { ...item, checked: event.target.checked })}
+      />
+      <input
+        ref={inputRef}
+        value={item.text}
+        onChange={(event) => onUpdate(index, { ...item, text: event.target.value })}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            onAdd(index);
+          }
+        }}
+        placeholder={t("listItem")}
+        className={[
+          "min-w-0 flex-1 bg-transparent py-3 text-sm outline-none placeholder:text-[#5f6368]",
+          item.checked ? "text-[#5f6368] line-through" : ""
+        ].join(" ")}
+      />
+      <button
+        type="button"
+        aria-label={t("removeListItem")}
+        className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-[#5f6368] opacity-100 hover:bg-black/10 md:opacity-0 md:group-hover:opacity-100"
+        onClick={() => onRemove(index)}
+      >
+        <X size={18} />
+      </button>
+    </div>
+  );
+}
+
 export function ChecklistEditor({ items, onChange }: ChecklistEditorProps) {
   const { t } = useLanguage();
-  const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
-  const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
+  const [activeId, setActiveId] = useState<string | null>(null);
   const inputRefs = useRef<Array<HTMLInputElement | null>>([]);
-  const rowRefs = useRef<Array<HTMLDivElement | null>>([]);
-  const dragIndexRef = useRef<number | null>(null);
+  const itemIds = items.map((_, index) => `checklist-item-${index}`);
+  const sensors = useSensors(
+    useSensor(MouseSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(TouchSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+  );
 
   function updateItem(index: number, nextItem: ChecklistItem) {
     onChange(items.map((item, itemIndex) => (itemIndex === index ? nextItem : item)));
@@ -36,143 +145,55 @@ export function ChecklistEditor({ items, onChange }: ChecklistEditorProps) {
     onChange(nextItems.length > 0 ? nextItems : [{ checked: false, text: "" }]);
   }
 
-  function moveItem(fromIndex: number, toIndex: number) {
-    if (fromIndex === toIndex) return;
+  function finishDrag({ active, over }: DragEndEvent) {
+    setActiveId(null);
+    if (!over || active.id === over.id) return;
 
-    const nextItems = [...items];
-    const [movedItem] = nextItems.splice(fromIndex, 1);
-    nextItems.splice(toIndex, 0, movedItem);
-    onChange(nextItems);
-  }
+    const oldIndex = itemIds.indexOf(String(active.id));
+    const newIndex = itemIds.indexOf(String(over.id));
+    if (oldIndex < 0 || newIndex < 0) return;
 
-  function beginDrag(event: React.DragEvent<HTMLButtonElement>, index: number) {
-    const row = rowRefs.current[index];
-    dragIndexRef.current = index;
-    setDraggedIndex(index);
-    setDragOverIndex(index);
-    event.dataTransfer.effectAllowed = "move";
-    event.dataTransfer.setData("text/plain", String(index));
-
-    if (!row) return;
-
-    const ghost = row.cloneNode(true) as HTMLDivElement;
-    ghost.style.position = "fixed";
-    ghost.style.top = "-1000px";
-    ghost.style.left = "-1000px";
-    ghost.style.width = `${row.offsetWidth}px`;
-    ghost.style.border = "1px solid rgba(95, 99, 104, 0.22)";
-    ghost.style.borderRadius = "2px";
-    ghost.style.background = "white";
-    ghost.style.boxShadow = "0 8px 24px rgba(60, 64, 67, 0.22), 0 1px 6px rgba(60, 64, 67, 0.12)";
-    ghost.style.pointerEvents = "none";
-    document.body.appendChild(ghost);
-    event.dataTransfer.setDragImage(ghost, 24, Math.min(24, row.offsetHeight / 2));
-
-    window.setTimeout(() => {
-      ghost.remove();
-    }, 0);
-  }
-
-  function reorderWhileDragging(event: React.DragEvent<HTMLDivElement>, index: number) {
-    event.preventDefault();
-    const currentIndex = dragIndexRef.current;
-    if (currentIndex === null || currentIndex === index) {
-      setDragOverIndex(index);
-      return;
-    }
-
-    const row = event.currentTarget;
-    const midpoint = row.getBoundingClientRect().top + row.offsetHeight / 2;
-    const shouldMoveDown = currentIndex < index && event.clientY > midpoint;
-    const shouldMoveUp = currentIndex > index && event.clientY < midpoint;
-
-    setDragOverIndex(index);
-
-    if (!shouldMoveDown && !shouldMoveUp) return;
-
-    moveItem(currentIndex, index);
-    dragIndexRef.current = index;
-    setDraggedIndex(index);
-  }
-
-  function endDrag() {
-    dragIndexRef.current = null;
-    setDraggedIndex(null);
-    setDragOverIndex(null);
+    onChange(arrayMove(items, oldIndex, newIndex));
   }
 
   return (
-    <div className="-mx-5 mt-3 border-y border-black/10">
-      {items.map((item, index) => (
-        <div
-          key={index}
-          ref={(element) => {
-            rowRefs.current[index] = element;
-          }}
-          className={[
-            "group relative flex min-h-12 items-center gap-2 border-b border-black/10 px-5 transition-[background,box-shadow,opacity,transform] duration-200 ease-out animate-page-in last:border-b-0",
-            draggedIndex === index ? "z-10 scale-[0.995] bg-white shadow-[0_2px_8px_rgba(60,64,67,0.16)]" : "scale-100 opacity-100",
-            dragOverIndex === index && draggedIndex !== index ? "bg-[#f1f3f4]" : ""
-          ].join(" ")}
-          onDragOver={(event) => reorderWhileDragging(event, index)}
-          onDrop={(event) => {
-            event.preventDefault();
-            endDrag();
-          }}
+    <DndContext
+      sensors={sensors}
+      collisionDetection={closestCenter}
+      autoScroll={{ acceleration: 12, threshold: { x: 0.1, y: 0.2 } }}
+      onDragStart={({ active }) => setActiveId(String(active.id))}
+      onDragCancel={() => setActiveId(null)}
+      onDragEnd={finishDrag}
+    >
+      <div className="-mx-5 mt-3 border-y border-black/10">
+        <SortableContext items={itemIds} strategy={verticalListSortingStrategy}>
+          {items.map((item, index) => (
+            <SortableChecklistItem
+              key={itemIds[index]}
+              id={itemIds[index]}
+              item={item}
+              index={index}
+              inputRef={(element) => {
+                inputRefs.current[index] = element;
+              }}
+              onUpdate={updateItem}
+              onAdd={addItem}
+              onRemove={removeItem}
+            />
+          ))}
+        </SortableContext>
+        <button
+          type="button"
+          className="flex min-h-12 w-full items-center gap-5 px-8 text-left text-sm text-[#5f6368] transition hover:bg-black/5"
+          onClick={() => addItem()}
         >
-          <button
-            type="button"
-            aria-label={t("listItem")}
-            className="grid h-8 w-8 shrink-0 cursor-grab place-items-center rounded-full text-[#5f6368] opacity-60 transition hover:bg-black/10 hover:opacity-100 focus-visible:bg-black/10 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fbbc04] active:cursor-grabbing active:bg-black/10 md:opacity-35 md:group-hover:opacity-100"
-            draggable
-            onDragStart={(event) => beginDrag(event, index)}
-            onDragEnd={endDrag}
-          >
-            <GripVertical size={18} aria-hidden />
-          </button>
-          <input
-            type="checkbox"
-            aria-label={t("toggleListItem")}
-            checked={item.checked}
-            className="h-4 w-4 shrink-0 accent-[#5f6368]"
-            onChange={(event) => updateItem(index, { ...item, checked: event.target.checked })}
-          />
-          <input
-            ref={(element) => {
-              inputRefs.current[index] = element;
-            }}
-            value={item.text}
-            onChange={(event) => updateItem(index, { ...item, text: event.target.value })}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") {
-                event.preventDefault();
-                addItem(index);
-              }
-            }}
-            placeholder={t("listItem")}
-            className={[
-              "min-w-0 flex-1 bg-transparent py-3 text-sm outline-none placeholder:text-[#5f6368]",
-              item.checked ? "text-[#5f6368] line-through" : ""
-            ].join(" ")}
-          />
-          <button
-            type="button"
-            aria-label={t("removeListItem")}
-            className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-[#5f6368] opacity-100 hover:bg-black/10 md:opacity-0 md:group-hover:opacity-100"
-            onClick={() => removeItem(index)}
-          >
-            <X size={18} />
-          </button>
-        </div>
-      ))}
-      <button
-        type="button"
-        className="flex min-h-12 w-full items-center gap-5 px-8 text-left text-sm text-[#5f6368] hover:bg-black/5"
-        onClick={() => addItem()}
-      >
-        <Plus size={18} />
-        <span>{t("listItem")}</span>
-      </button>
-    </div>
+          <Plus size={18} />
+          <span>{t("listItem")}</span>
+        </button>
+      </div>
+      <span className="sr-only" aria-live="polite">
+        {activeId ? t("reorderListItem") : ""}
+      </span>
+    </DndContext>
   );
 }
