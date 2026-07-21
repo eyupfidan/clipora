@@ -12,6 +12,8 @@ export const de = {
   menuClose: "Menü schließen",
   gridView: "Rasteransicht",
   listView: "Listenansicht",
+  settings: "Einstellungen",
+  language: "Sprache",
   signOut: "Abmelden",
   notes: "Notizen",
   archive: "Archiv",

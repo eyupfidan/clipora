@@ -30,7 +30,7 @@ export function PublicHeader() {
           <select
             aria-label="Language"
             value={language}
-            className="h-10 w-14 rounded-full border border-[#dadce0] bg-white px-2 text-sm outline-none focus:border-[#f9ab00] sm:w-auto"
+            className="h-10 w-14 rounded-full border border-[#dadce0] bg-white px-2 text-sm outline-none focus:border-[#f9ab00] sm:w-auto sm:[field-sizing:content]"
             onChange={(event) => setLanguage(event.target.value as LanguageCode)}
           >
             {LANGUAGES.map((item) => (

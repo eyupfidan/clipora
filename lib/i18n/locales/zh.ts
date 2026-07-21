@@ -12,6 +12,8 @@ export const zh = {
   menuClose: "关闭菜单",
   gridView: "网格视图",
   listView: "列表视图",
+  settings: "设置",
+  language: "语言",
   signOut: "登出",
   notes: "笔记",
   archive: "归档",

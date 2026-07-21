@@ -7,8 +7,8 @@ import type { Session } from "next-auth";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { clsx } from "clsx";
 import { useLanguage } from "@/components/providers/LanguageProvider";
+import { SettingsMenu } from "@/components/layout/SettingsMenu";
 import { Brand } from "@/components/ui/Brand";
-import { LANGUAGES, type LanguageCode } from "@/lib/i18n";
 
 type HeaderProps = {
   onMenuClick: () => void;
@@ -19,7 +19,7 @@ export function Header({ onMenuClick, user }: HeaderProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const { language, setLanguage, t } = useLanguage();
+  const { t } = useLanguage();
   const urlQuery = searchParams.get("q") ?? "";
   const [query, setQuery] = useState(urlQuery);
   const [prevUrlQuery, setPrevUrlQuery] = useState(urlQuery);
@@ -96,30 +96,7 @@ export function Header({ onMenuClick, user }: HeaderProps) {
         >
           <Search size={21} />
         </button>
-        <select
-          aria-label="Language"
-          value={language}
-          className="h-10 w-12 rounded-lg border border-[#dadce0] bg-white px-1 text-xs font-medium uppercase text-[#3c4043] outline-none transition focus:border-[#1a73e8] sm:hidden"
-          onChange={(event) => setLanguage(event.target.value as LanguageCode)}
-        >
-          {LANGUAGES.map((item) => (
-            <option key={item.code} value={item.code}>
-              {item.code}
-            </option>
-          ))}
-        </select>
-        <select
-          aria-label="Language"
-          value={language}
-          className="hidden h-10 rounded-lg border border-[#dadce0] bg-white px-2 text-sm text-[#3c4043] outline-none transition focus:border-[#1a73e8] sm:block md:mr-2"
-          onChange={(event) => setLanguage(event.target.value as LanguageCode)}
-        >
-          {LANGUAGES.map((item) => (
-            <option key={item.code} value={item.code}>
-              {item.name}
-            </option>
-          ))}
-        </select>
+        <SettingsMenu />
         <div className="relative flex items-center rounded-full">
           <span
             aria-hidden="true"

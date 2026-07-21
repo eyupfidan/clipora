@@ -75,7 +75,7 @@ export function LandingPage() {
             <select
               aria-label="Language"
               value={language}
-              className="h-10 w-16 rounded-full border border-[#dadce0] bg-white px-2 text-sm text-[#3c4043] outline-none transition focus:border-[#f9ab00] sm:w-auto sm:px-3"
+              className="h-10 w-16 rounded-full border border-[#dadce0] bg-white px-2 text-sm text-[#3c4043] outline-none transition focus:border-[#f9ab00] sm:w-auto sm:px-3 sm:[field-sizing:content]"
               onChange={(event) => setLanguage(event.target.value as LanguageCode)}
             >
               {LANGUAGES.map((item) => (

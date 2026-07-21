@@ -10,6 +10,8 @@ export const tr = {
   menuClose: "Menüyü kapat",
   gridView: "Izgara görünüm",
   listView: "Liste görünüm",
+  settings: "Ayarlar",
+  language: "Dil",
   signOut: "Oturumu kapat",
   notes: "Notlar",
   archive: "Arşiv",

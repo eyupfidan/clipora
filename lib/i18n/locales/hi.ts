@@ -12,6 +12,8 @@ export const hi = {
   menuClose: "मेनू बंद करें",
   gridView: "ग्रिड दृश्य",
   listView: "सूची दृश्य",
+  settings: "सेटिंग",
+  language: "भाषा",
   signOut: "साइन आउट",
   notes: "नोट्स",
   archive: "आर्काइव",

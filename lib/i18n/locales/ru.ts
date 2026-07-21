@@ -12,6 +12,8 @@ export const ru = {
   menuClose: "Закрыть меню",
   gridView: "Вид сеткой",
   listView: "Вид списком",
+  settings: "Настройки",
+  language: "Язык",
   signOut: "Выйти",
   notes: "Заметки",
   archive: "Архив",

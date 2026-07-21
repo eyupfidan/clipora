@@ -8,6 +8,8 @@ export const en = {
   menuClose: "Close menu",
   gridView: "Grid view",
   listView: "List view",
+  settings: "Settings",
+  language: "Language",
   signOut: "Sign out",
   notes: "Notes",
   archive: "Archive",

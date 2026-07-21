@@ -12,6 +12,8 @@ export const pt = {
   menuClose: "Fechar menu",
   gridView: "Visualização em grade",
   listView: "Visualização em lista",
+  settings: "Configurações",
+  language: "Idioma",
   signOut: "Sair",
   notes: "Notas",
   archive: "Arquivo",

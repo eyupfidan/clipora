@@ -12,6 +12,8 @@ export const ar = {
   menuClose: "إغلاق القائمة",
   gridView: "عرض شبكي",
   listView: "عرض قائمة",
+  settings: "الإعدادات",
+  language: "اللغة",
   signOut: "تسجيل الخروج",
   notes: "الملاحظات",
   archive: "الأرشيف",
