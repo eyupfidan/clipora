@@ -3,6 +3,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
+import sharp from "sharp";
 import {
   ACCEPTED_NOTE_IMAGE_TYPES,
   MAX_NOTE_IMAGES,
@@ -18,6 +19,37 @@ const extensionByMimeType: Record<string, string> = {
 };
 
 const uploadDirectory = path.join(process.cwd(), "data", "uploads");
+const thumbnailDirectory = path.join(uploadDirectory, "thumbnails");
+const thumbnailPromiseByStorageName = new Map<string, Promise<Buffer | null>>();
+
+function getStoredImagePath(storageName: string) {
+  return path.join(uploadDirectory, path.basename(storageName));
+}
+
+function getThumbnailPath(storageName: string) {
+  return path.join(thumbnailDirectory, `${path.basename(storageName)}.webp`);
+}
+
+async function createStoredImageThumbnail(storageName: string) {
+  try {
+    await mkdir(thumbnailDirectory, { recursive: true });
+    const thumbnail = await sharp(getStoredImagePath(storageName), { animated: false })
+      .rotate()
+      .resize({
+        width: 720,
+        height: 720,
+        fit: "inside",
+        withoutEnlargement: true
+      })
+      .webp({ quality: 78, effort: 4 })
+      .toBuffer();
+
+    await writeFile(getThumbnailPath(storageName), thumbnail);
+    return thumbnail;
+  } catch {
+    return null;
+  }
+}
 
 export type StagedNoteImage = {
   storageName: string;
@@ -60,7 +92,7 @@ export async function stageNoteImages(files: File[]): Promise<StagedNoteImage[]>
     for (const file of files) {
       const storageName = `${randomUUID()}${extensionByMimeType[file.type]}`;
       await writeFile(
-        path.join(uploadDirectory, storageName),
+        getStoredImagePath(storageName),
         Buffer.from(await file.arrayBuffer())
       );
       staged.push({
@@ -69,6 +101,7 @@ export async function stageNoteImages(files: File[]): Promise<StagedNoteImage[]>
         mimeType: file.type,
         size: file.size
       });
+      await createStoredImageThumbnail(storageName);
     }
   } catch (error) {
     await deleteStoredImages(staged.map((image) => image.storageName));
@@ -79,18 +112,34 @@ export async function stageNoteImages(files: File[]): Promise<StagedNoteImage[]>
 }
 
 export async function readStoredImage(storageName: string) {
-  return readFile(
-    path.join(uploadDirectory, path.basename(storageName))
-  );
+  return readFile(getStoredImagePath(storageName));
+}
+
+export async function readStoredImageThumbnail(storageName: string) {
+  try {
+    return await readFile(getThumbnailPath(storageName));
+  } catch {
+    const safeStorageName = path.basename(storageName);
+    const existingPromise = thumbnailPromiseByStorageName.get(safeStorageName);
+    if (existingPromise) return existingPromise;
+
+    const thumbnailPromise = createStoredImageThumbnail(safeStorageName).finally(() => {
+      thumbnailPromiseByStorageName.delete(safeStorageName);
+    });
+    thumbnailPromiseByStorageName.set(safeStorageName, thumbnailPromise);
+    return thumbnailPromise;
+  }
 }
 
 export async function deleteStoredImages(storageNames: string[]) {
   await Promise.all(
-    storageNames.map((storageName) =>
-      rm(
-        path.join(uploadDirectory, path.basename(storageName)),
-        { force: true }
-      ).catch(() => undefined)
-    )
+    storageNames.flatMap((storageName) => {
+      const safeStorageName = path.basename(storageName);
+      thumbnailPromiseByStorageName.delete(safeStorageName);
+      return [
+        rm(getStoredImagePath(safeStorageName), { force: true }).catch(() => undefined),
+        rm(getThumbnailPath(safeStorageName), { force: true }).catch(() => undefined)
+      ];
+    })
   );
 }

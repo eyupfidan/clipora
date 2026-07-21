@@ -72,7 +72,7 @@ export function NoteCard({ note, view, onOpen, isDragging = false }: NoteCardPro
       <NoteImageGrid
         images={note.images.map((image) => ({
           id: image.id,
-          src: `/api/note-images/${image.id}`,
+          src: `/api/note-images/${image.id}?variant=thumbnail`,
           alt: image.originalName
         }))}
       />

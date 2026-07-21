@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { X } from "lucide-react";
 import { clsx } from "clsx";
+import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 
 export type NoteImageItem = {
@@ -16,6 +17,53 @@ type NoteImageGridProps = {
   onRemove?: (id: string) => void;
   className?: string;
 };
+
+function DeferredNoteImage({ src, alt }: Pick<NoteImageItem, "src" | "alt">) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [shouldLoad, setShouldLoad] = useState(false);
+  const [isLoaded, setIsLoaded] = useState(false);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container || typeof IntersectionObserver === "undefined") {
+      setShouldLoad(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        setShouldLoad(true);
+        observer.disconnect();
+      },
+      { rootMargin: "240px 0px" }
+    );
+
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div ref={containerRef} className="absolute inset-0">
+      {shouldLoad ? (
+        <Image
+          src={src}
+          alt={alt}
+          fill
+          unoptimized
+          loading="lazy"
+          decoding="async"
+          sizes="(max-width: 639px) 50vw, (max-width: 1279px) 410px, 274px"
+          className={clsx(
+            "object-cover transition-opacity duration-200",
+            isLoaded ? "opacity-100" : "opacity-0"
+          )}
+          onLoad={() => setIsLoaded(true)}
+        />
+      ) : null}
+    </div>
+  );
+}
 
 export function NoteImageGrid({ images, onRemove, className }: NoteImageGridProps) {
   const { t } = useLanguage();
@@ -31,7 +79,7 @@ export function NoteImageGrid({ images, onRemove, className }: NoteImageGridProp
             images.length === 1 ? "aspect-[16/9]" : "aspect-square"
           )}
         >
-          <Image src={image.src} alt={image.alt} fill unoptimized sizes="(max-width: 768px) 100vw, 640px" className="object-cover" />
+          <DeferredNoteImage src={image.src} alt={image.alt} />
           {onRemove ? (
             <button
               type="button"

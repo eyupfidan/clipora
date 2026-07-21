@@ -146,7 +146,7 @@ export function NoteModal({ note, labels, onClose }: NoteModalProps) {
   const imageItems = [
     ...storedImages.map((image) => ({
       id: image.id,
-      src: `/api/note-images/${image.id}`,
+      src: `/api/note-images/${image.id}?variant=thumbnail`,
       alt: image.originalName
     })),
     ...pendingImages.map((image) => ({
