@@ -6,7 +6,7 @@ export function GET() {
 
 > Clipora is a calm, private, Google Keep-inspired note-taking application that can be self-hosted for free with Docker and PostgreSQL.
 
-Clipora supports account-scoped notes, checklists, image attachments, labels, search, pinning, archive, trash, colors, email/password authentication, and optional Google OAuth. User notes and uploaded images are private and must not be treated as public website content.
+Clipora supports account-scoped notes, checklists, image and file attachments, labels, search, pinning, archive, trash, colors, email/password authentication, and optional Google OAuth. User notes and uploaded attachments are private and must not be treated as public website content.
 
 ## Public pages
 
@@ -19,7 +19,7 @@ Clipora supports account-scoped notes, checklists, image attachments, labels, se
 - The self-hosted edition is free and includes the complete application without feature paywalls.
 - The managed Clipora plan is listed at €2.99 per month and is not yet available for purchase.
 - Clipora is built with Next.js App Router, TypeScript, Prisma, PostgreSQL, Tailwind CSS, Auth.js, and Server Actions.
-- PostgreSQL stores account and note data. Docker stores uploaded note images in the persistent /app/data volume.
+- PostgreSQL stores account and note data. Docker stores uploaded note images and files in the persistent /app/data volume.
 - Notes and labels are scoped to the signed-in user. Deleted notes use a soft-delete flow until permanently deleted.
 
 ## Preferred source

@@ -1,9 +1,11 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { ImageIcon, ListChecks } from "lucide-react";
+import { ImageIcon, ListChecks, LoaderCircle, Paperclip } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { createNote } from "@/app/actions/note-actions";
+import { NoteAttachmentList } from "@/components/notes/attachments/NoteAttachmentList";
+import { useNoteAttachmentDraft, type NoteAttachmentDraftError } from "@/components/notes/attachments/useNoteAttachmentDraft";
 import { ColorPicker } from "@/components/notes/controls/ColorPicker";
 import { LabelPicker } from "@/components/notes/controls/LabelPicker";
 import { NoteToolbar } from "@/components/notes/controls/NoteToolbar";
@@ -29,6 +31,7 @@ export function NoteEditor({ labels }: NoteEditorProps) {
   const router = useRouter();
   const wrapperRef = useRef<HTMLDivElement>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
+  const attachmentInputRef = useRef<HTMLInputElement>(null);
   const closeTimerRef = useRef<number | null>(null);
   const [expanded, setExpanded] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
@@ -51,6 +54,18 @@ export function NoteEditor({ labels }: NoteEditorProps) {
     resetImages,
     createImageFormData
   } = useNoteImageDraft();
+  const {
+    storedAttachments,
+    pendingAttachments,
+    uploadProgress,
+    addAttachmentFiles: addDraftAttachmentFiles,
+    removePendingAttachment,
+    resetAttachments,
+    startAttachmentUploadProgress,
+    completeAttachmentUploadProgress,
+    resetAttachmentUploadProgress,
+    createAttachmentFormData
+  } = useNoteAttachmentDraft();
 
   const getImageErrorMessage = useCallback((imageError: NoteImageDraftError) => {
     if (imageError === "count") return t("imageLimit");
@@ -68,6 +83,22 @@ export function NoteEditor({ labels }: NoteEditorProps) {
     setExpanded(true);
   }, [addFiles, getImageErrorMessage]);
 
+  const getAttachmentErrorMessage = useCallback((attachmentError: NoteAttachmentDraftError) => {
+    if (attachmentError === "count") return t("fileLimit");
+    if (attachmentError === "size") return t("fileTooLarge");
+    return t("unsupportedFile");
+  }, [t]);
+
+  const addAttachmentFiles = useCallback((files: FileList | File[]) => {
+    const attachmentError = addDraftAttachmentFiles(files);
+    if (attachmentError) {
+      setError(getAttachmentErrorMessage(attachmentError));
+      return;
+    }
+    setError("");
+    setExpanded(true);
+  }, [addDraftAttachmentFiles, getAttachmentErrorMessage]);
+
   const reset = useCallback(() => {
     setTitle("");
     setContent("");
@@ -76,9 +107,10 @@ export function NoteEditor({ labels }: NoteEditorProps) {
     setColor(DEFAULT_NOTE_COLOR);
     setIsPinned(false);
     resetImages();
+    resetAttachments();
     setLabelNames([]);
     setError("");
-  }, [resetImages]);
+  }, [resetAttachments, resetImages]);
 
   const closeEditor = useCallback(() => {
     if (!expanded || isClosing) return;
@@ -116,7 +148,11 @@ export function NoteEditor({ labels }: NoteEditorProps) {
       if (event.defaultPrevented || !event.dataTransfer?.files.length) return;
       event.preventDefault();
       setIsDraggingImages(false);
-      addImageFiles(event.dataTransfer.files);
+      const files = Array.from(event.dataTransfer.files);
+      const images = files.filter((file) => file.type.startsWith("image/"));
+      const attachments = files.filter((file) => !file.type.startsWith("image/"));
+      if (images.length > 0) addImageFiles(images);
+      if (attachments.length > 0) addAttachmentFiles(attachments);
     }
 
     window.addEventListener("dragover", handleWindowDragOver);
@@ -127,7 +163,7 @@ export function NoteEditor({ labels }: NoteEditorProps) {
       window.removeEventListener("dragleave", handleWindowDragEnd);
       window.removeEventListener("drop", handleWindowDrop);
     };
-  }, [addImageFiles]);
+  }, [addAttachmentFiles, addImageFiles]);
 
   useEffect(() => {
     if (!expanded) return;
@@ -156,24 +192,35 @@ export function NoteEditor({ labels }: NoteEditorProps) {
     const hasContent =
       title.trim() ||
       (isChecklist ? checklistItems.some((item) => item.text.trim()) : content.trim()) ||
-      pendingImages.length > 0;
+      pendingImages.length > 0 ||
+      pendingAttachments.length > 0;
 
     if (!hasContent) {
       setError("");
       return;
     }
 
+    startAttachmentUploadProgress();
     startTransition(async () => {
-      const result = await createNote(
-        { title, content: nextContent, color, isPinned, labelNames },
-        createImageFormData()
-      );
-      if (!result.ok) {
-        setError(result.error ?? t("saveError"));
-        return;
+      try {
+        const result = await createNote(
+          { title, content: nextContent, color, isPinned, labelNames },
+          createImageFormData(),
+          createAttachmentFormData()
+        );
+        if (!result.ok) {
+          resetAttachmentUploadProgress();
+          setError(result.error ?? t("saveError"));
+          return;
+        }
+        completeAttachmentUploadProgress();
+        if (pendingAttachments.length > 0) await new Promise((resolve) => window.setTimeout(resolve, 220));
+        router.refresh();
+        closeEditor();
+      } catch {
+        resetAttachmentUploadProgress();
+        setError(t("saveError"));
       }
-      router.refresh();
-      closeEditor();
     });
   }
 
@@ -191,12 +238,21 @@ export function NoteEditor({ labels }: NoteEditorProps) {
   const hasContent =
     title.trim() ||
     (isChecklist ? checklistItems.some((item) => item.text.trim()) : content.trim()) ||
-    storedImages.length + pendingImages.length > 0;
+    storedImages.length + pendingImages.length > 0 ||
+    storedAttachments.length + pendingAttachments.length > 0;
 
   const imageItems = pendingImages.map((image) => ({
     id: image.id,
     src: image.src,
     alt: image.file.name
+  }));
+  const attachmentItems = pendingAttachments.map((attachment) => ({
+    id: attachment.id,
+    name: attachment.file.name,
+    size: attachment.file.size,
+    href: attachment.src,
+    progress: uploadProgress[attachment.id] ?? 0,
+    uploading: isPending
   }));
 
   return (
@@ -219,6 +275,16 @@ export function NoteEditor({ labels }: NoteEditorProps) {
           event.target.value = "";
         }}
       />
+      <input
+        ref={attachmentInputRef}
+        type="file"
+        multiple
+        className="hidden"
+        onChange={(event) => {
+          if (event.target.files) addAttachmentFiles(event.target.files);
+          event.target.value = "";
+        }}
+      />
       {!expanded ? (
         <div key="collapsed-editor" className="flex animate-note-editor-in items-center px-1">
           <button
@@ -226,7 +292,7 @@ export function NoteEditor({ labels }: NoteEditorProps) {
             className="min-w-0 flex-1 px-3 py-3 text-left text-[#5f6368]"
             onClick={openEditor}
           >
-            {isDraggingImages ? t("dropImages") : t("takeNote")}
+            {isDraggingImages ? t("dropFiles") : t("takeNote")}
           </button>
           <button
             type="button"
@@ -249,6 +315,15 @@ export function NoteEditor({ labels }: NoteEditorProps) {
           >
             <ImageIcon size={20} />
           </button>
+          <button
+            type="button"
+            aria-label={t("addFile")}
+            title={t("addFile")}
+            className="grid h-10 w-10 place-items-center rounded-full text-[#5f6368] hover:bg-black/10"
+            onClick={() => attachmentInputRef.current?.click()}
+          >
+            <Paperclip size={20} />
+          </button>
         </div>
       ) : (
         <div
@@ -266,6 +341,7 @@ export function NoteEditor({ labels }: NoteEditorProps) {
             <NoteToolbar isPinned={isPinned} onPin={() => setIsPinned((value) => !value)} compact />
           </div>
           <NoteImageGrid images={imageItems} onRemove={removePendingImage} className="rounded-lg" />
+          <NoteAttachmentList items={attachmentItems} onRemove={removePendingAttachment} />
           {isChecklist ? (
             <ChecklistEditor items={checklistItems} onChange={setChecklistItems} />
           ) : (
@@ -280,7 +356,7 @@ export function NoteEditor({ labels }: NoteEditorProps) {
           <ColorPicker value={color} onChange={setColor} />
           {error ? <p className="text-sm text-red-600">{error}</p> : null}
           <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-            <span className="text-xs text-[#5f6368]">{isPending ? t("saving") : ""}</span>
+            <span />
             <div className="flex items-center gap-1">
               <button
                 type="button"
@@ -291,6 +367,16 @@ export function NoteEditor({ labels }: NoteEditorProps) {
                 disabled={isPending}
               >
                 <ImageIcon size={18} />
+              </button>
+              <button
+                type="button"
+                aria-label={t("addFile")}
+                title={t("addFile")}
+                className="grid h-9 w-9 place-items-center rounded-full text-[#5f6368] transition hover:bg-black/10 hover:text-[#202124]"
+                onClick={() => attachmentInputRef.current?.click()}
+                disabled={isPending}
+              >
+                <Paperclip size={18} />
               </button>
               <button
                 type="button"
@@ -315,11 +401,12 @@ export function NoteEditor({ labels }: NoteEditorProps) {
               </button>
               <button
                 type="button"
-                className="rounded bg-[#fbbc04] px-5 py-2 text-sm font-medium text-[#202124] hover:bg-[#f9ab00] disabled:opacity-60"
+                className="flex min-w-[92px] items-center justify-center gap-2 rounded bg-[#fbbc04] px-5 py-2 text-sm font-medium text-[#202124] hover:bg-[#f9ab00] disabled:opacity-60"
                 onClick={saveAndCollapse}
                 disabled={isPending || !hasContent}
               >
-                {t("save")}
+                {isPending ? <LoaderCircle size={16} className="animate-spin" aria-hidden="true" /> : null}
+                {isPending ? t("saving") : t("save")}
               </button>
             </div>
           </div>

@@ -19,6 +19,11 @@ const noteInclude = {
     orderBy: {
       createdAt: "asc"
     }
+  },
+  attachments: {
+    orderBy: {
+      createdAt: "asc"
+    }
   }
 } satisfies Prisma.NoteInclude;
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { ImageIcon, ListChecks, X } from "lucide-react";
+import { ImageIcon, ListChecks, LoaderCircle, Paperclip, X } from "lucide-react";
 import { createPortal } from "react-dom";
 import { useEffect, useRef, useState, useTransition } from "react";
 import {
@@ -11,6 +11,8 @@ import {
   setNotePinned,
   updateNote
 } from "@/app/actions/note-actions";
+import { NoteAttachmentList } from "@/components/notes/attachments/NoteAttachmentList";
+import { useNoteAttachmentDraft, type NoteAttachmentDraftError } from "@/components/notes/attachments/useNoteAttachmentDraft";
 import { LinkPreviewList } from "@/components/notes/cards/LinkPreviewList";
 import { ColorPicker } from "@/components/notes/controls/ColorPicker";
 import { LabelPicker } from "@/components/notes/controls/LabelPicker";
@@ -39,6 +41,7 @@ type NoteModalProps = {
 export function NoteModal({ note, labels, onClose }: NoteModalProps) {
   const router = useRouter();
   const imageInputRef = useRef<HTMLInputElement>(null);
+  const attachmentInputRef = useRef<HTMLInputElement>(null);
   const [title, setTitle] = useState(note.title);
   const [content, setContent] = useState(note.content);
   const [isChecklist, setIsChecklist] = useState(hasChecklistContent(note.content));
@@ -62,6 +65,18 @@ export function NoteModal({ note, labels, onClose }: NoteModalProps) {
     removePendingImage,
     createImageFormData
   } = useNoteImageDraft(note.images);
+  const {
+    storedAttachments,
+    pendingAttachments,
+    uploadProgress,
+    addAttachmentFiles: addDraftAttachmentFiles,
+    removeStoredAttachment,
+    removePendingAttachment,
+    startAttachmentUploadProgress,
+    completeAttachmentUploadProgress,
+    resetAttachmentUploadProgress,
+    createAttachmentFormData
+  } = useNoteAttachmentDraft(note.attachments);
 
   function getImageErrorMessage(imageError: NoteImageDraftError) {
     if (imageError === "count") return t("imageLimit");
@@ -73,6 +88,21 @@ export function NoteModal({ note, labels, onClose }: NoteModalProps) {
     const imageError = addFiles(files);
     if (imageError) {
       setError(getImageErrorMessage(imageError));
+      return;
+    }
+    setError("");
+  }
+
+  function getAttachmentErrorMessage(attachmentError: NoteAttachmentDraftError) {
+    if (attachmentError === "count") return t("fileLimit");
+    if (attachmentError === "size") return t("fileTooLarge");
+    return t("unsupportedFile");
+  }
+
+  function addAttachmentFiles(files: FileList | File[]) {
+    const attachmentError = addDraftAttachmentFiles(files);
+    if (attachmentError) {
+      setError(getAttachmentErrorMessage(attachmentError));
       return;
     }
     setError("");
@@ -95,25 +125,34 @@ export function NoteModal({ note, labels, onClose }: NoteModalProps) {
   function saveAndClose() {
     const nextContent = isChecklist ? serializeChecklistItems(checklistItems) : content;
 
+    startAttachmentUploadProgress();
     startTransition(async () => {
-      const result = await updateNote(note.id, {
-        title,
-        content: nextContent,
-        color,
-        isPinned,
-        isArchived,
-        isDeleted: note.isDeleted,
-        labelNames,
-        imageIds: storedImages.map((image) => image.id)
-      }, createImageFormData());
+      try {
+        const result = await updateNote(note.id, {
+          title,
+          content: nextContent,
+          color,
+          isPinned,
+          isArchived,
+          isDeleted: note.isDeleted,
+          labelNames,
+          imageIds: storedImages.map((image) => image.id),
+          attachmentIds: storedAttachments.map((attachment) => attachment.id)
+        }, createImageFormData(), createAttachmentFormData());
 
-      if (!result.ok) {
-        setError(result.error ?? t("updateError"));
-        return;
+        if (!result.ok) {
+          resetAttachmentUploadProgress();
+          setError(result.error ?? t("updateError"));
+          return;
+        }
+        completeAttachmentUploadProgress();
+        if (pendingAttachments.length > 0) await new Promise((resolve) => window.setTimeout(resolve, 220));
+        router.refresh();
+        onClose();
+      } catch {
+        resetAttachmentUploadProgress();
+        setError(t("updateError"));
       }
-
-      router.refresh();
-      onClose();
     });
   }
 
@@ -142,7 +181,8 @@ export function NoteModal({ note, labels, onClose }: NoteModalProps) {
   const hasContent =
     title.trim() ||
     (isChecklist ? checklistItems.some((item) => item.text.trim()) : content.trim()) ||
-    storedImages.length + pendingImages.length > 0;
+    storedImages.length + pendingImages.length > 0 ||
+    storedAttachments.length + pendingAttachments.length > 0;
   const imageItems = [
     ...storedImages.map((image) => ({
       id: image.id,
@@ -153,6 +193,22 @@ export function NoteModal({ note, labels, onClose }: NoteModalProps) {
       id: image.id,
       src: image.src,
       alt: image.file.name
+    }))
+  ];
+  const attachmentItems = [
+    ...storedAttachments.map((attachment) => ({
+      id: attachment.id,
+      name: attachment.originalName,
+      size: attachment.size,
+      href: `/api/note-attachments/${attachment.id}`
+    })),
+    ...pendingAttachments.map((attachment) => ({
+      id: attachment.id,
+      name: attachment.file.name,
+      size: attachment.file.size,
+      href: attachment.src,
+      progress: uploadProgress[attachment.id] ?? 0,
+      uploading: isPending
     }))
   ];
 
@@ -197,7 +253,11 @@ export function NoteModal({ note, labels, onClose }: NoteModalProps) {
           event.preventDefault();
           event.stopPropagation();
           setIsDraggingImages(false);
-          addImageFiles(event.dataTransfer.files);
+          const files = Array.from(event.dataTransfer.files);
+          const images = files.filter((file) => file.type.startsWith("image/"));
+          const attachments = files.filter((file) => !file.type.startsWith("image/"));
+          if (images.length > 0) addImageFiles(images);
+          if (attachments.length > 0) addAttachmentFiles(attachments);
         }}
         >
         <input
@@ -208,6 +268,16 @@ export function NoteModal({ note, labels, onClose }: NoteModalProps) {
           className="hidden"
           onChange={(event) => {
             if (event.target.files) addImageFiles(event.target.files);
+            event.target.value = "";
+          }}
+        />
+        <input
+          ref={attachmentInputRef}
+          type="file"
+          multiple
+          className="hidden"
+          onChange={(event) => {
+            if (event.target.files) addAttachmentFiles(event.target.files);
             event.target.value = "";
           }}
         />
@@ -237,6 +307,14 @@ export function NoteModal({ note, labels, onClose }: NoteModalProps) {
             else removePendingImage(id);
           }}
           className="mt-3 rounded-lg"
+        />
+        <NoteAttachmentList
+          items={attachmentItems}
+          onRemove={(id) => {
+            if (storedAttachments.some((attachment) => attachment.id === id)) removeStoredAttachment(id);
+            else removePendingAttachment(id);
+          }}
+          className="mt-3"
         />
         {isChecklist ? (
           <ChecklistEditor items={checklistItems} onChange={setChecklistItems} />
@@ -279,6 +357,16 @@ export function NoteModal({ note, labels, onClose }: NoteModalProps) {
             </button>
             <button
               type="button"
+              aria-label={t("addFile")}
+              title={t("addFile")}
+              className="grid h-9 w-9 place-items-center rounded-full text-[#5f6368] transition hover:bg-black/10 hover:text-[#202124]"
+              onClick={() => attachmentInputRef.current?.click()}
+              disabled={isPending}
+            >
+              <Paperclip size={18} />
+            </button>
+            <button
+              type="button"
               aria-label={t("checklist")}
               title={t("checklist")}
               className={[
@@ -292,7 +380,6 @@ export function NoteModal({ note, labels, onClose }: NoteModalProps) {
             </button>
           </div>
           <div className="flex items-center gap-3">
-            <span className="text-xs text-[#5f6368]">{isPending ? t("saving") : ""}</span>
             <button
               type="button"
               className="rounded px-5 py-2 text-sm font-medium hover:bg-black/10"
@@ -303,11 +390,12 @@ export function NoteModal({ note, labels, onClose }: NoteModalProps) {
             </button>
             <button
               type="button"
-              className="rounded bg-[#fbbc04] px-5 py-2 text-sm font-medium text-[#202124] hover:bg-[#f9ab00] disabled:opacity-60"
+              className="flex min-w-[92px] items-center justify-center gap-2 rounded bg-[#fbbc04] px-5 py-2 text-sm font-medium text-[#202124] hover:bg-[#f9ab00] disabled:opacity-60"
               onClick={saveAndClose}
               disabled={isPending || !hasContent}
             >
-              {t("save")}
+              {isPending ? <LoaderCircle size={16} className="animate-spin" aria-hidden="true" /> : null}
+              {isPending ? t("saving") : t("save")}
             </button>
           </div>
         </div>

@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useOptimistic, useState, useTransition } from "react";
 import { hardDeleteNote, setNoteArchived, setNoteContent, setNoteDeleted, setNotePinned } from "@/app/actions/note-actions";
+import { NoteAttachmentList } from "@/components/notes/attachments/NoteAttachmentList";
 import { LinkPreviewList } from "@/components/notes/cards/LinkPreviewList";
 import { NoteContentPreview } from "@/components/notes/cards/NoteContentPreview";
 import { NoteToolbar } from "@/components/notes/controls/NoteToolbar";
@@ -104,6 +105,15 @@ export function NoteCard({ note, view, onOpen, isDragging = false }: NoteCardPro
         </div>
       ) : null}
       <LinkPreviewList content={content} compact />
+      <NoteAttachmentList
+        className="px-3 pb-3 pt-2 sm:px-5 sm:pb-4"
+        items={note.attachments.map((attachment) => ({
+          id: attachment.id,
+          name: attachment.originalName,
+          size: attachment.size,
+          href: `/api/note-attachments/${attachment.id}`
+        }))}
+      />
       {note.labels.length > 0 ? (
         <div
           className={[
