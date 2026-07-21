@@ -8,6 +8,8 @@ export const zh = {
   back: "返回",
   clearSearch: "清除搜索",
   loading: "加载中...",
+  pageNotFoundBody: "你查找的页面不存在或可能已被移动。",
+  backToHome: "返回首页",
   menuOpen: "打开菜单",
   menuClose: "关闭菜单",
   gridView: "网格视图",

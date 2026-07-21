@@ -8,6 +8,8 @@ export const ru = {
   back: "Назад",
   clearSearch: "Очистить поиск",
   loading: "Загрузка...",
+  pageNotFoundBody: "Запрашиваемая страница не существует или была перемещена.",
+  backToHome: "Вернуться на главную",
   menuOpen: "Открыть меню",
   menuClose: "Закрыть меню",
   gridView: "Вид сеткой",

@@ -8,6 +8,8 @@ export const hi = {
   back: "वापस",
   clearSearch: "खोज साफ़ करें",
   loading: "लोड हो रहा है...",
+  pageNotFoundBody: "आप जिस पृष्ठ को खोज रहे हैं वह मौजूद नहीं है या स्थानांतरित हो गया है।",
+  backToHome: "होम पर वापस जाएं",
   menuOpen: "मेनू खोलें",
   menuClose: "मेनू बंद करें",
   gridView: "ग्रिड दृश्य",

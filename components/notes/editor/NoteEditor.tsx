@@ -220,7 +220,7 @@ export function NoteEditor({ labels }: NoteEditorProps) {
         }}
       />
       {!expanded ? (
-        <div className="flex animate-note-editor-in items-center px-1">
+        <div key="collapsed-editor" className="flex animate-note-editor-in items-center px-1">
           <button
             type="button"
             className="min-w-0 flex-1 px-3 py-3 text-left text-[#5f6368]"
@@ -251,7 +251,10 @@ export function NoteEditor({ labels }: NoteEditorProps) {
           </button>
         </div>
       ) : (
-        <div className={["space-y-2 p-4", isClosing ? "animate-note-editor-out" : "animate-note-editor-in"].join(" ")}>
+        <div
+          key="expanded-editor"
+          className={["space-y-2 p-4", isClosing ? "animate-note-editor-out" : "animate-note-editor-in"].join(" ")}
+        >
           <div className="flex items-start gap-2">
             <input
               value={title}

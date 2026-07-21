@@ -6,6 +6,8 @@ export const tr = {
   back: "Geri",
   clearSearch: "Aramayı temizle",
   loading: "Yükleniyor...",
+  pageNotFoundBody: "Aradığın sayfa mevcut değil veya başka bir yere taşınmış olabilir.",
+  backToHome: "Ana sayfaya dön",
   menuOpen: "Menüyü aç",
   menuClose: "Menüyü kapat",
   gridView: "Izgara görünüm",

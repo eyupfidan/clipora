@@ -8,6 +8,8 @@ export const es = {
   back: "Atrás",
   clearSearch: "Borrar búsqueda",
   loading: "Cargando...",
+  pageNotFoundBody: "La página que buscas no existe o puede haberse movido.",
+  backToHome: "Volver al inicio",
   menuOpen: "Abrir menú",
   menuClose: "Cerrar menú",
   gridView: "Vista de cuadrícula",

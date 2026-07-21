@@ -4,6 +4,8 @@ export const en = {
   back: "Back",
   clearSearch: "Clear search",
   loading: "Loading...",
+  pageNotFoundBody: "The page you are looking for does not exist or may have moved.",
+  backToHome: "Back to home",
   menuOpen: "Open menu",
   menuClose: "Close menu",
   gridView: "Grid view",

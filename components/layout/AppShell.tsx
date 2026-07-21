@@ -69,7 +69,7 @@ export function AppShell({
 
   const isPublicPage = pathname === "/pricing" || pathname.startsWith("/docs");
 
-  if (pathname.startsWith("/auth") || isPublicPage || (!user && pathname === "/")) {
+  if (!user || pathname.startsWith("/auth") || isPublicPage) {
     return (
       <LanguageProvider initialLanguage={initialLanguage}>
         <div className="min-h-screen bg-[#f8fafd]">{children}</div>

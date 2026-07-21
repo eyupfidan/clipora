@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { ImageIcon, ListChecks } from "lucide-react";
+import { ImageIcon, ListChecks, X } from "lucide-react";
 import { createPortal } from "react-dom";
 import { useEffect, useRef, useState, useTransition } from "react";
 import {
@@ -158,16 +158,30 @@ export function NoteModal({ note, labels, onClose }: NoteModalProps) {
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[100] flex animate-fade-in items-center justify-center overflow-y-auto bg-black/55 p-4"
+      className="fixed inset-0 z-[100] flex animate-fade-in items-center justify-center overflow-y-auto bg-black/55 p-5 sm:p-4"
       onMouseDown={onClose}
     >
-      <section
-        className={[
-          "my-auto max-h-[calc(100vh-2rem)] w-full max-w-2xl animate-modal-panel-in overflow-y-auto rounded-lg border p-5 shadow-keep transition-[border-color,box-shadow]",
-          isDraggingImages ? "border-[#f9ab00] ring-4 ring-[#fbbc04]/20" : "border-[#dadce0]"
-        ].join(" ")}
-        style={{ backgroundColor: color }}
+      <div
+        className="relative my-auto w-full max-w-2xl animate-modal-panel-in"
         onMouseDown={(event) => event.stopPropagation()}
+      >
+        <button
+          type="button"
+          aria-label={t("close")}
+          title={t("close")}
+          className="absolute -right-5 -top-5 z-30 flex h-10 w-10 items-center justify-center rounded-full text-[#5f6368] shadow-[0_2px_8px_rgba(60,64,67,0.3)] ring-1 ring-black/10 backdrop-blur transition hover:bg-black/10 active:scale-95 sm:hidden"
+          style={{ backgroundColor: color }}
+          onClick={onClose}
+          disabled={isPending}
+        >
+          <X size={21} />
+        </button>
+        <section
+          className={[
+            "max-h-[calc(100vh-2.5rem)] w-full overflow-y-auto rounded-lg border p-5 shadow-keep transition-[border-color,box-shadow] sm:max-h-[calc(100vh-2rem)]",
+            isDraggingImages ? "border-[#f9ab00] ring-4 ring-[#fbbc04]/20" : "border-[#dadce0]"
+          ].join(" ")}
+          style={{ backgroundColor: color }}
         onDragOver={(event) => {
           if (!Array.from(event.dataTransfer.types).includes("Files")) return;
           event.preventDefault();
@@ -185,7 +199,7 @@ export function NoteModal({ note, labels, onClose }: NoteModalProps) {
           setIsDraggingImages(false);
           addImageFiles(event.dataTransfer.files);
         }}
-      >
+        >
         <input
           ref={imageInputRef}
           type="file"
@@ -205,14 +219,16 @@ export function NoteModal({ note, labels, onClose }: NoteModalProps) {
             className="min-w-0 flex-1 bg-transparent text-lg font-medium outline-none placeholder:text-[#5f6368]"
             autoFocus
           />
-          <NoteToolbar
-            compact
-            isPinned={isPinned}
-            onPin={() => {
-              setIsPinned((value) => !value);
-              if (isArchived) setIsArchived(false);
-            }}
-          />
+          <div>
+            <NoteToolbar
+              compact
+              isPinned={isPinned}
+              onPin={() => {
+                setIsPinned((value) => !value);
+                if (isArchived) setIsArchived(false);
+              }}
+            />
+          </div>
         </div>
         <NoteImageGrid
           images={imageItems}
@@ -295,7 +311,8 @@ export function NoteModal({ note, labels, onClose }: NoteModalProps) {
             </button>
           </div>
         </div>
-      </section>
+        </section>
+      </div>
     </div>,
     document.body
   );

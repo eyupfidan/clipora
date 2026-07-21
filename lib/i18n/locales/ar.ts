@@ -8,6 +8,8 @@ export const ar = {
   back: "رجوع",
   clearSearch: "مسح البحث",
   loading: "جار التحميل...",
+  pageNotFoundBody: "الصفحة التي تبحث عنها غير موجودة أو ربما تم نقلها.",
+  backToHome: "العودة إلى الرئيسية",
   menuOpen: "فتح القائمة",
   menuClose: "إغلاق القائمة",
   gridView: "عرض شبكي",
