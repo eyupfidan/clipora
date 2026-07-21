@@ -34,9 +34,11 @@ type SortableNotesGridProps = {
 
 function SortableNote({
   note,
+  view,
   onOpen
 }: {
   note: NoteWithLabels;
+  view: NotesViewMode;
   onOpen: (note: NoteWithLabels) => void;
 }) {
   const {
@@ -72,7 +74,7 @@ function SortableNote({
       {...attributes}
       {...listeners}
     >
-      <NoteCard note={note} onOpen={onOpen} isDragging={isDragging} />
+      <NoteCard note={note} view={view} onOpen={onOpen} isDragging={isDragging} />
     </div>
   );
 }
@@ -127,7 +129,7 @@ export function SortableNotesGrid({ id, notes, view, onOpen }: SortableNotesGrid
       <SortableContext items={orderedIds} strategy={rectSortingStrategy}>
         <MasonryGrid view={view}>
           {orderedNotes.map((note) => (
-            <SortableNote key={note.id} note={note} onOpen={onOpen} />
+            <SortableNote key={note.id} note={note} view={view} onOpen={onOpen} />
           ))}
         </MasonryGrid>
       </SortableContext>

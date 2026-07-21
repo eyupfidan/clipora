@@ -22,7 +22,7 @@ export function MasonryGrid({ view, children }: MasonryGridProps) {
       key={view}
       className={clsx(
         "masonry-grid animate-note-view-in mx-auto max-w-[820px]",
-        "columns-1 sm:columns-2 xl:columns-3"
+        "columns-2 xl:columns-3"
       )}
     >
       {children}

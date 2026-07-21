@@ -11,15 +11,16 @@ import {
   parseChecklistItems,
   serializeChecklistItems
 } from "@/lib/notes/note-content";
-import type { NoteWithLabels } from "@/types/note";
+import type { NotesViewMode, NoteWithLabels } from "@/types/note";
 
 type NoteCardProps = {
   note: NoteWithLabels;
+  view: NotesViewMode;
   onOpen: (note: NoteWithLabels) => void;
   isDragging?: boolean;
 };
 
-export function NoteCard({ note, onOpen, isDragging = false }: NoteCardProps) {
+export function NoteCard({ note, view, onOpen, isDragging = false }: NoteCardProps) {
   const router = useRouter();
   const [hidden, setHidden] = useState(false);
   const [isRemoving, setIsRemoving] = useState(false);
@@ -76,10 +77,20 @@ export function NoteCard({ note, onOpen, isDragging = false }: NoteCardProps) {
         }))}
       />
       {note.title || content ? (
-        <div className="flex items-start gap-3 px-5 pb-4 pt-5">
+        <div
+          className={[
+            "flex items-start gap-3",
+            view === "grid" ? "px-3 pb-3 pt-3 sm:px-5 sm:pb-4 sm:pt-5" : "px-5 pb-4 pt-5"
+          ].join(" ")}
+        >
           <div className="min-w-0 flex-1">
             {note.title ? (
-              <h3 className="whitespace-pre-wrap break-words text-xl font-normal leading-6 text-[#202124]">
+              <h3
+                className={[
+                  "whitespace-pre-wrap break-words font-normal text-[#202124]",
+                  view === "grid" ? "text-base leading-5 sm:text-xl sm:leading-6" : "text-xl leading-6"
+                ].join(" ")}
+              >
                 {note.title}
               </h3>
             ) : null}
@@ -94,7 +105,12 @@ export function NoteCard({ note, onOpen, isDragging = false }: NoteCardProps) {
       ) : null}
       <LinkPreviewList content={content} compact />
       {note.labels.length > 0 ? (
-        <div className="flex flex-wrap gap-2 px-5 pb-4 pt-3">
+        <div
+          className={[
+            "flex flex-wrap",
+            view === "grid" ? "gap-1 px-3 pb-3 pt-2 sm:gap-2 sm:px-5 sm:pb-4 sm:pt-3" : "gap-2 px-5 pb-4 pt-3"
+          ].join(" ")}
+        >
           {note.labels.map((label) => (
             <span key={label.id} className="max-w-full truncate rounded-full bg-black/10 px-3 py-1 text-xs">
               {label.name}
@@ -102,7 +118,14 @@ export function NoteCard({ note, onOpen, isDragging = false }: NoteCardProps) {
           ))}
         </div>
       ) : null}
-      <div className="absolute right-2 top-2 z-10 rounded-full bg-white/90 opacity-100 shadow-sm transition md:opacity-0 md:group-hover:opacity-100">
+      <div
+        className={[
+          "z-10 w-fit rounded-full bg-white/90 opacity-100 shadow-sm transition md:opacity-0 md:group-hover:opacity-100",
+          view === "grid"
+            ? "relative bottom-auto right-auto top-auto mb-2 ml-auto mr-2 sm:absolute sm:right-2 sm:top-2 sm:mb-0 sm:ml-0 sm:mr-0"
+            : "absolute right-2 top-2"
+        ].join(" ")}
+      >
         <NoteToolbar
           compact
           isPinned={note.isPinned}
