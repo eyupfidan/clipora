@@ -9,11 +9,21 @@ import {
   MAX_NOTE_ATTACHMENTS,
   MAX_NOTE_ATTACHMENT_SIZE
 } from "@/lib/notes/attachment-constants";
+import {
+  deleteObjects,
+  getObject,
+  putObject,
+  usesObjectStorage
+} from "@/lib/storage/object-storage";
 
 const attachmentDirectory = path.join(process.cwd(), "data", "attachments");
 
 function getStoredAttachmentPath(storageName: string) {
   return path.join(attachmentDirectory, path.basename(storageName));
+}
+
+function getAttachmentObjectKey(storageName: string) {
+  return `attachments/${path.basename(storageName)}`;
 }
 
 export type StagedNoteAttachment = {
@@ -51,13 +61,18 @@ export function validateAttachmentFiles(files: File[], retainedAttachmentCount =
 
 export async function stageNoteAttachments(files: File[]): Promise<StagedNoteAttachment[]> {
   if (files.length === 0) return [];
-  await mkdir(attachmentDirectory, { recursive: true });
+  if (!usesObjectStorage()) await mkdir(attachmentDirectory, { recursive: true });
   const staged: StagedNoteAttachment[] = [];
 
   try {
     for (const file of files) {
       const storageName = randomUUID();
-      await writeFile(getStoredAttachmentPath(storageName), Buffer.from(await file.arrayBuffer()));
+      const body = Buffer.from(await file.arrayBuffer());
+      if (usesObjectStorage()) {
+        await putObject(getAttachmentObjectKey(storageName), body, file.type || "application/octet-stream");
+      } else {
+        await writeFile(getStoredAttachmentPath(storageName), body);
+      }
       staged.push({
         storageName,
         originalName: file.name.slice(0, 255) || "file",
@@ -74,10 +89,21 @@ export async function stageNoteAttachments(files: File[]): Promise<StagedNoteAtt
 }
 
 export async function readStoredAttachment(storageName: string) {
+  if (usesObjectStorage()) {
+    try {
+      return await getObject(getAttachmentObjectKey(storageName));
+    } catch {
+      // Keep locally stored uploads readable after switching to S3.
+    }
+  }
   return readFile(getStoredAttachmentPath(storageName));
 }
 
 export async function deleteStoredAttachments(storageNames: string[]) {
+  if (usesObjectStorage()) {
+    await deleteObjects(storageNames.map(getAttachmentObjectKey)).catch(() => undefined);
+  }
+
   await Promise.all(storageNames.map((storageName) =>
     rm(getStoredAttachmentPath(path.basename(storageName)), { force: true }).catch(() => undefined)
   ));

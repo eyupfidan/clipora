@@ -98,6 +98,13 @@ export function SelfHostedDocsPage() {
                     <EnvRow name="NEXTAUTH_SECRET" required="Yes" description="Long random secret used to sign authentication data" />
                     <EnvRow name="GOOGLE_CLIENT_ID" required="No" description="Optional Google OAuth client ID" />
                     <EnvRow name="GOOGLE_CLIENT_SECRET" required="No" description="Optional Google OAuth client secret" />
+                    <EnvRow name="STORAGE_DRIVER" required="No" description="Use local (default) or s3 upload storage" />
+                    <EnvRow name="S3_ENDPOINT" required="With s3" description="S3-compatible API endpoint, including https://" />
+                    <EnvRow name="S3_REGION" required="No" description="S3 signing region; defaults to us-east-1" />
+                    <EnvRow name="S3_BUCKET" required="No" description="Private upload bucket; defaults to clipora" />
+                    <EnvRow name="S3_ACCESS_KEY_ID" required="With s3" description="S3 access key ID" />
+                    <EnvRow name="S3_SECRET_ACCESS_KEY" required="With s3" description="S3 secret access key" />
+                    <EnvRow name="S3_FORCE_PATH_STYLE" required="No" description="Path-style S3 URLs; defaults to true for self-hosted services" />
                     <EnvRow name="HOST_PORT" required="No" description="Host port exposed by Docker Compose; defaults to 3000" />
                   </tbody>
                 </table>

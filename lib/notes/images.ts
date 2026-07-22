@@ -9,6 +9,12 @@ import {
   MAX_NOTE_IMAGES,
   MAX_NOTE_IMAGE_SIZE
 } from "@/lib/notes/image-constants";
+import {
+  deleteObjects,
+  getObject,
+  putObject,
+  usesObjectStorage
+} from "@/lib/storage/object-storage";
 
 const extensionByMimeType: Record<string, string> = {
   "image/jpeg": ".jpg",
@@ -22,6 +28,14 @@ const uploadDirectory = path.join(process.cwd(), "data", "uploads");
 const thumbnailDirectory = path.join(uploadDirectory, "thumbnails");
 const thumbnailPromiseByStorageName = new Map<string, Promise<Buffer | null>>();
 
+function getImageObjectKey(storageName: string) {
+  return `images/${path.basename(storageName)}`;
+}
+
+function getThumbnailObjectKey(storageName: string) {
+  return `images/thumbnails/${path.basename(storageName)}.webp`;
+}
+
 function getStoredImagePath(storageName: string) {
   return path.join(uploadDirectory, path.basename(storageName));
 }
@@ -30,10 +44,10 @@ function getThumbnailPath(storageName: string) {
   return path.join(thumbnailDirectory, `${path.basename(storageName)}.webp`);
 }
 
-async function createStoredImageThumbnail(storageName: string) {
+async function createStoredImageThumbnail(storageName: string, source?: Buffer) {
   try {
-    await mkdir(thumbnailDirectory, { recursive: true });
-    const thumbnail = await sharp(getStoredImagePath(storageName), { animated: false })
+    const image = source ?? await readStoredImage(storageName);
+    const thumbnail = await sharp(image, { animated: false })
       .rotate()
       .resize({
         width: 720,
@@ -44,7 +58,12 @@ async function createStoredImageThumbnail(storageName: string) {
       .webp({ quality: 78, effort: 4 })
       .toBuffer();
 
-    await writeFile(getThumbnailPath(storageName), thumbnail);
+    if (usesObjectStorage()) {
+      await putObject(getThumbnailObjectKey(storageName), thumbnail, "image/webp");
+    } else {
+      await mkdir(thumbnailDirectory, { recursive: true });
+      await writeFile(getThumbnailPath(storageName), thumbnail);
+    }
     return thumbnail;
   } catch {
     return null;
@@ -85,23 +104,25 @@ export function validateImageFiles(files: File[], retainedImageCount = 0) {
 export async function stageNoteImages(files: File[]): Promise<StagedNoteImage[]> {
   if (files.length === 0) return [];
 
-  await mkdir(uploadDirectory, { recursive: true });
+  if (!usesObjectStorage()) await mkdir(uploadDirectory, { recursive: true });
   const staged: StagedNoteImage[] = [];
 
   try {
     for (const file of files) {
       const storageName = `${randomUUID()}${extensionByMimeType[file.type]}`;
-      await writeFile(
-        getStoredImagePath(storageName),
-        Buffer.from(await file.arrayBuffer())
-      );
+      const body = Buffer.from(await file.arrayBuffer());
+      if (usesObjectStorage()) {
+        await putObject(getImageObjectKey(storageName), body, file.type);
+      } else {
+        await writeFile(getStoredImagePath(storageName), body);
+      }
       staged.push({
         storageName,
         originalName: file.name.slice(0, 255) || "image",
         mimeType: file.type,
         size: file.size
       });
-      await createStoredImageThumbnail(storageName);
+      await createStoredImageThumbnail(storageName, body);
     }
   } catch (error) {
     await deleteStoredImages(staged.map((image) => image.storageName));
@@ -112,11 +133,25 @@ export async function stageNoteImages(files: File[]): Promise<StagedNoteImage[]>
 }
 
 export async function readStoredImage(storageName: string) {
+  if (usesObjectStorage()) {
+    try {
+      return await getObject(getImageObjectKey(storageName));
+    } catch {
+      // Keep locally stored uploads readable after switching to S3.
+    }
+  }
   return readFile(getStoredImagePath(storageName));
 }
 
 export async function readStoredImageThumbnail(storageName: string) {
   try {
+    if (usesObjectStorage()) {
+      try {
+        return await getObject(getThumbnailObjectKey(storageName));
+      } catch {
+        return await readFile(getThumbnailPath(storageName));
+      }
+    }
     return await readFile(getThumbnailPath(storageName));
   } catch {
     const safeStorageName = path.basename(storageName);
@@ -132,6 +167,14 @@ export async function readStoredImageThumbnail(storageName: string) {
 }
 
 export async function deleteStoredImages(storageNames: string[]) {
+  if (usesObjectStorage()) {
+    storageNames.forEach((storageName) => thumbnailPromiseByStorageName.delete(path.basename(storageName)));
+    await deleteObjects(storageNames.flatMap((storageName) => [
+      getImageObjectKey(storageName),
+      getThumbnailObjectKey(storageName)
+    ])).catch(() => undefined);
+  }
+
   await Promise.all(
     storageNames.flatMap((storageName) => {
       const safeStorageName = path.basename(storageName);
