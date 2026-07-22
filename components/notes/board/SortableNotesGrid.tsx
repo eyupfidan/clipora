@@ -9,14 +9,14 @@ import {
   TouchSensor,
   useSensor,
   useSensors,
-  type DragEndEvent
+  type DragEndEvent,
 } from "@dnd-kit/core";
 import {
   arrayMove,
   rectSortingStrategy,
   SortableContext,
   sortableKeyboardCoordinates,
-  useSortable
+  useSortable,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useRef, useState } from "react";
@@ -35,7 +35,7 @@ type SortableNotesGridProps = {
 function SortableNote({
   note,
   view,
-  onOpen
+  onOpen,
 }: {
   note: NoteWithLabels;
   view: NotesViewMode;
@@ -47,14 +47,14 @@ function SortableNote({
     setNodeRef,
     transform,
     transition,
-    isDragging
+    isDragging,
   } = useSortable({ id: note.id });
 
   const dragTransform = transform
     ? {
         ...transform,
         scaleX: 1,
-        scaleY: 1
+        scaleY: 1,
       }
     : null;
 
@@ -65,21 +65,31 @@ function SortableNote({
         position: "relative",
         zIndex: isDragging ? 30 : undefined,
         transform: CSS.Transform.toString(dragTransform),
-        transition: isDragging ? undefined : transition
+        transition: isDragging ? undefined : transition,
       }}
       className={[
-        "rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-[#1a73e8] focus-visible:ring-offset-2",
-        isDragging ? "cursor-grabbing" : "cursor-grab"
+        "min-w-0 max-w-full rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-[#1a73e8] focus-visible:ring-offset-2",
+        isDragging ? "cursor-grabbing" : "cursor-grab",
       ].join(" ")}
       {...attributes}
       {...listeners}
     >
-      <NoteCard note={note} view={view} onOpen={onOpen} isDragging={isDragging} />
+      <NoteCard
+        note={note}
+        view={view}
+        onOpen={onOpen}
+        isDragging={isDragging}
+      />
     </div>
   );
 }
 
-export function SortableNotesGrid({ id, notes, view, onOpen }: SortableNotesGridProps) {
+export function SortableNotesGrid({
+  id,
+  notes,
+  view,
+  onOpen,
+}: SortableNotesGridProps) {
   const incomingIds = notes.map((note) => note.id);
   const incomingMembership = [...incomingIds].sort().join(":");
   const [orderedIds, setOrderedIds] = useState(incomingIds);
@@ -88,9 +98,11 @@ export function SortableNotesGrid({ id, notes, view, onOpen }: SortableNotesGrid
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 7 } }),
     useSensor(TouchSensor, {
-      activationConstraint: { delay: 180, tolerance: 7 }
+      activationConstraint: { delay: 180, tolerance: 7 },
     }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    }),
   );
 
   if (incomingMembership !== knownMembership) {
@@ -129,7 +141,12 @@ export function SortableNotesGrid({ id, notes, view, onOpen }: SortableNotesGrid
       <SortableContext items={orderedIds} strategy={rectSortingStrategy}>
         <MasonryGrid view={view}>
           {orderedNotes.map((note) => (
-            <SortableNote key={note.id} note={note} view={view} onOpen={onOpen} />
+            <SortableNote
+              key={note.id}
+              note={note}
+              view={view}
+              onOpen={onOpen}
+            />
           ))}
         </MasonryGrid>
       </SortableContext>

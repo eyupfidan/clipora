@@ -1,18 +1,25 @@
 "use client";
 
-import { ImageIcon, ListChecks, LoaderCircle, Paperclip, Trash2, X } from "lucide-react";
+import {
+  ImageIcon,
+  ListChecks,
+  LoaderCircle,
+  Paperclip,
+  Trash2,
+  X,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
 import { useEffect, useRef, useState, useTransition } from "react";
 import {
   createJournalEntry,
   deleteJournalEntry,
-  updateJournalEntry
+  updateJournalEntry,
 } from "@/app/actions/journal-actions";
 import { NoteAttachmentList } from "@/components/notes/attachments/NoteAttachmentList";
 import {
   useNoteAttachmentDraft,
-  type NoteAttachmentDraftError
+  type NoteAttachmentDraftError,
 } from "@/components/notes/attachments/useNoteAttachmentDraft";
 import { LinkPreviewList } from "@/components/notes/cards/LinkPreviewList";
 import { ColorPicker } from "@/components/notes/controls/ColorPicker";
@@ -21,7 +28,7 @@ import { ChecklistEditor } from "@/components/notes/editor/ChecklistEditor";
 import { NoteImageGrid } from "@/components/notes/images/NoteImageGrid";
 import {
   useNoteImageDraft,
-  type NoteImageDraftError
+  type NoteImageDraftError,
 } from "@/components/notes/images/useNoteImageDraft";
 import { JournalDatePicker } from "@/components/journal/JournalDatePicker";
 import { useLanguage } from "@/components/providers/LanguageProvider";
@@ -32,7 +39,7 @@ import {
   hasChecklistContent,
   parseChecklistItems,
   serializeChecklistItems,
-  textToChecklistItems
+  textToChecklistItems,
 } from "@/lib/notes/note-content";
 import type { JournalEntrySummary } from "@/types/journal";
 
@@ -46,10 +53,14 @@ const errorKeys: Record<string, TranslationKey> = {
   INVALID_DATE: "invalidJournalDate",
   EMPTY_ENTRY: "emptyJournalEntry",
   DUPLICATE_DATE: "duplicateJournalDate",
-  NOT_FOUND: "journalEntryNotFound"
+  NOT_FOUND: "journalEntryNotFound",
 };
 
-export function JournalEntryModal({ entry, initialDate, onClose }: JournalEntryModalProps) {
+export function JournalEntryModal({
+  entry,
+  initialDate,
+  onClose,
+}: JournalEntryModalProps) {
   const router = useRouter();
   const imageInputRef = useRef<HTMLInputElement>(null);
   const attachmentInputRef = useRef<HTMLInputElement>(null);
@@ -58,10 +69,14 @@ export function JournalEntryModal({ entry, initialDate, onClose }: JournalEntryM
   const [title, setTitle] = useState(entry?.title ?? "");
   const [content, setContent] = useState(initialContent);
   const [color, setColor] = useState(entry?.color ?? "#fffdf7");
-  const [isChecklist, setIsChecklist] = useState(hasChecklistContent(initialContent));
+  const [isChecklist, setIsChecklist] = useState(
+    hasChecklistContent(initialContent),
+  );
   const [checklistItems, setChecklistItems] = useState(() => {
     const parsedItems = parseChecklistItems(initialContent);
-    return parsedItems.length > 0 ? parsedItems : textToChecklistItems(initialContent);
+    return parsedItems.length > 0
+      ? parsedItems
+      : textToChecklistItems(initialContent);
   });
   const [isDraggingFiles, setIsDraggingFiles] = useState(false);
   const [error, setError] = useState("");
@@ -73,7 +88,7 @@ export function JournalEntryModal({ entry, initialDate, onClose }: JournalEntryM
     addFiles,
     removeStoredImage,
     removePendingImage,
-    createImageFormData
+    createImageFormData,
   } = useNoteImageDraft(entry?.images);
   const {
     storedAttachments,
@@ -85,7 +100,7 @@ export function JournalEntryModal({ entry, initialDate, onClose }: JournalEntryM
     startAttachmentUploadProgress,
     completeAttachmentUploadProgress,
     resetAttachmentUploadProgress,
-    createAttachmentFormData
+    createAttachmentFormData,
   } = useNoteAttachmentDraft(entry?.attachments);
 
   useEffect(() => {
@@ -122,7 +137,9 @@ export function JournalEntryModal({ entry, initialDate, onClose }: JournalEntryM
     setError("");
   }
 
-  function getAttachmentErrorMessage(attachmentError: NoteAttachmentDraftError) {
+  function getAttachmentErrorMessage(
+    attachmentError: NoteAttachmentDraftError,
+  ) {
     if (attachmentError === "count") return t("fileLimit");
     if (attachmentError === "size") return t("fileTooLarge");
     return t("unsupportedFile");
@@ -138,14 +155,16 @@ export function JournalEntryModal({ entry, initialDate, onClose }: JournalEntryM
   }
 
   function save() {
-    const nextContent = isChecklist ? serializeChecklistItems(checklistItems) : content;
+    const nextContent = isChecklist
+      ? serializeChecklistItems(checklistItems)
+      : content;
     const input = {
       entryDate,
       title,
       content: nextContent,
       color,
       imageIds: storedImages.map((image) => image.id),
-      attachmentIds: storedAttachments.map((attachment) => attachment.id)
+      attachmentIds: storedAttachments.map((attachment) => attachment.id),
     };
 
     startAttachmentUploadProgress();
@@ -156,9 +175,13 @@ export function JournalEntryModal({ entry, initialDate, onClose }: JournalEntryM
               entry.id,
               input,
               createImageFormData(),
-              createAttachmentFormData()
+              createAttachmentFormData(),
             )
-          : await createJournalEntry(input, createImageFormData(), createAttachmentFormData());
+          : await createJournalEntry(
+              input,
+              createImageFormData(),
+              createAttachmentFormData(),
+            );
 
         if (!result.ok) {
           resetAttachmentUploadProgress();
@@ -205,27 +228,35 @@ export function JournalEntryModal({ entry, initialDate, onClose }: JournalEntryM
 
   if (typeof document === "undefined") return null;
 
-  const editorContent = isChecklist ? serializeChecklistItems(checklistItems) : content;
+  const editorContent = isChecklist
+    ? serializeChecklistItems(checklistItems)
+    : content;
   const hasContent = Boolean(
     title.trim() ||
-    (isChecklist ? checklistItems.some((item) => item.text.trim()) : content.trim()) ||
+    (isChecklist
+      ? checklistItems.some((item) => item.text.trim())
+      : content.trim()) ||
     storedImages.length + pendingImages.length > 0 ||
-    storedAttachments.length + pendingAttachments.length > 0
+    storedAttachments.length + pendingAttachments.length > 0,
   );
   const imageItems = [
     ...storedImages.map((image) => ({
       id: image.id,
       src: `/api/journal-images/${image.id}?variant=thumbnail`,
-      alt: image.originalName
+      alt: image.originalName,
     })),
-    ...pendingImages.map((image) => ({ id: image.id, src: image.src, alt: image.file.name }))
+    ...pendingImages.map((image) => ({
+      id: image.id,
+      src: image.src,
+      alt: image.file.name,
+    })),
   ];
   const attachmentItems = [
     ...storedAttachments.map((attachment) => ({
       id: attachment.id,
       name: attachment.originalName,
       size: attachment.size,
-      href: `/api/journal-attachments/${attachment.id}`
+      href: `/api/journal-attachments/${attachment.id}`,
     })),
     ...pendingAttachments.map((attachment) => ({
       id: attachment.id,
@@ -233,8 +264,8 @@ export function JournalEntryModal({ entry, initialDate, onClose }: JournalEntryM
       size: attachment.file.size,
       href: attachment.src,
       progress: uploadProgress[attachment.id] ?? 0,
-      uploading: isPending
-    }))
+      uploading: isPending,
+    })),
   ];
 
   return createPortal(
@@ -248,7 +279,9 @@ export function JournalEntryModal({ entry, initialDate, onClose }: JournalEntryM
         aria-labelledby="journal-entry-modal-title"
         className={[
           "relative my-auto max-h-[calc(100vh-1.5rem)] w-full max-w-3xl animate-modal-panel-in overflow-y-auto rounded-2xl border shadow-[0_18px_60px_rgba(32,33,36,0.35)] transition",
-          isDraggingFiles ? "border-[#f9ab00] ring-4 ring-[#fbbc04]/25" : "border-black/10"
+          isDraggingFiles
+            ? "border-[#f9ab00] ring-4 ring-[#fbbc04]/25"
+            : "border-black/10",
         ].join(" ")}
         style={{ backgroundColor: color }}
         onMouseDown={(event) => event.stopPropagation()}
@@ -258,14 +291,17 @@ export function JournalEntryModal({ entry, initialDate, onClose }: JournalEntryM
           setIsDraggingFiles(true);
         }}
         onDragLeave={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setIsDraggingFiles(false);
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null))
+            setIsDraggingFiles(false);
         }}
         onDrop={(event) => {
           event.preventDefault();
           setIsDraggingFiles(false);
           const files = Array.from(event.dataTransfer.files);
           const images = files.filter((file) => file.type.startsWith("image/"));
-          const attachments = files.filter((file) => !file.type.startsWith("image/"));
+          const attachments = files.filter(
+            (file) => !file.type.startsWith("image/"),
+          );
           if (images.length > 0) addImageFiles(images);
           if (attachments.length > 0) addAttachmentFiles(attachments);
         }}
@@ -295,8 +331,13 @@ export function JournalEntryModal({ entry, initialDate, onClose }: JournalEntryM
         <div className="relative z-30 border-b border-black/10 bg-white/35 px-5 py-4 backdrop-blur sm:px-7">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#b06000]">{t("journal")}</p>
-              <h2 id="journal-entry-modal-title" className="mt-1 text-xl font-medium text-[#202124]">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#b06000]">
+                {t("journal")}
+              </p>
+              <h2
+                id="journal-entry-modal-title"
+                className="mt-1 text-xl font-medium text-[#202124]"
+              >
                 {entry ? t("editJournalEntry") : t("addJournalEntry")}
               </h2>
             </div>
@@ -311,7 +352,11 @@ export function JournalEntryModal({ entry, initialDate, onClose }: JournalEntryM
             </button>
           </div>
           <div className="mt-4 max-w-md">
-            <JournalDatePicker value={entryDate} onChange={setEntryDate} disabled={isPending} />
+            <JournalDatePicker
+              value={entryDate}
+              onChange={setEntryDate}
+              disabled={isPending}
+            />
           </div>
         </div>
 
@@ -326,7 +371,8 @@ export function JournalEntryModal({ entry, initialDate, onClose }: JournalEntryM
           <NoteImageGrid
             images={imageItems}
             onRemove={(id) => {
-              if (storedImages.some((image) => image.id === id)) removeStoredImage(id);
+              if (storedImages.some((image) => image.id === id))
+                removeStoredImage(id);
               else removePendingImage(id);
             }}
             className="mt-3 rounded-xl"
@@ -334,15 +380,20 @@ export function JournalEntryModal({ entry, initialDate, onClose }: JournalEntryM
           <NoteAttachmentList
             items={attachmentItems}
             onRemove={(id) => {
-              if (storedAttachments.some((attachment) => attachment.id === id)) removeStoredAttachment(id);
+              if (storedAttachments.some((attachment) => attachment.id === id))
+                removeStoredAttachment(id);
               else removePendingAttachment(id);
             }}
             className="mt-3"
           />
 
-          <div className="mt-3 min-h-56 rounded-xl border border-black/5 bg-white/25 px-1 py-1">
+          <div className="mt-3 min-h-56 rounded-xl bg-white/20 px-1 py-1">
             {isChecklist ? (
-              <ChecklistEditor items={checklistItems} onChange={setChecklistItems} />
+              <ChecklistEditor
+                items={checklistItems}
+                onChange={setChecklistItems}
+                quiet
+              />
             ) : (
               <AutoResizeTextarea
                 value={content}
@@ -387,7 +438,7 @@ export function JournalEntryModal({ entry, initialDate, onClose }: JournalEntryM
               title={t("checklist")}
               className={[
                 "grid h-10 w-10 place-items-center rounded-full text-[#5f6368] hover:bg-black/10 hover:text-[#202124]",
-                isChecklist ? "bg-black/10 text-[#202124]" : ""
+                isChecklist ? "bg-black/10 text-[#202124]" : "",
               ].join(" ")}
               onClick={toggleChecklistMode}
               disabled={isPending}
@@ -422,13 +473,15 @@ export function JournalEntryModal({ entry, initialDate, onClose }: JournalEntryM
               onClick={save}
               disabled={isPending || !hasContent || !entryDate}
             >
-              {isPending ? <LoaderCircle size={16} className="animate-spin" /> : null}
+              {isPending ? (
+                <LoaderCircle size={16} className="animate-spin" />
+              ) : null}
               {isPending ? t("saving") : t("save")}
             </button>
           </div>
         </div>
       </section>
     </div>,
-    document.body
+    document.body,
   );
 }

@@ -8,24 +8,26 @@ import {
   TouchSensor,
   useSensor,
   useSensors,
-  type DragEndEvent
+  type DragEndEvent,
 } from "@dnd-kit/core";
 import {
   arrayMove,
   SortableContext,
   sortableKeyboardCoordinates,
   useSortable,
-  verticalListSortingStrategy
+  verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { GripVertical, Plus, X } from "lucide-react";
 import { useRef, useState } from "react";
+import { clsx } from "clsx";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import type { ChecklistItem } from "@/lib/notes/note-content";
 
 type ChecklistEditorProps = {
   items: ChecklistItem[];
   onChange: (items: ChecklistItem[]) => void;
+  quiet?: boolean;
 };
 
 type SortableChecklistItemProps = {
@@ -36,6 +38,7 @@ type SortableChecklistItemProps = {
   onUpdate: (index: number, item: ChecklistItem) => void;
   onAdd: (index: number) => void;
   onRemove: (index: number) => void;
+  quiet?: boolean;
 };
 
 function SortableChecklistItem({
@@ -45,7 +48,8 @@ function SortableChecklistItem({
   inputRef,
   onUpdate,
   onAdd,
-  onRemove
+  onRemove,
+  quiet,
 }: SortableChecklistItemProps) {
   const { t } = useLanguage();
   const {
@@ -54,22 +58,23 @@ function SortableChecklistItem({
     setNodeRef,
     transform,
     transition,
-    isDragging
+    isDragging,
   } = useSortable({ id });
 
   return (
     <div
       ref={setNodeRef}
-      className={[
-        "group relative flex min-h-12 items-center gap-2 border-b border-black/10 px-5",
-        "transition-[background,box-shadow,opacity,transform] duration-200 ease-out last:border-b-0",
+      className={clsx(
+        "group relative flex min-h-12 items-center gap-2 px-5",
+        !quiet && "border-b border-black/10 last:border-b-0",
+        "transition-[background,box-shadow,opacity,transform] duration-200 ease-out",
         isDragging
           ? "z-20 scale-[1.015] bg-white/95 opacity-90 shadow-[0_10px_28px_rgba(60,64,67,0.24)] ring-1 ring-black/10"
-          : "z-0 scale-100 bg-transparent opacity-100"
-      ].join(" ")}
+          : "z-0 scale-100 bg-transparent opacity-100",
+      )}
       style={{
         transform: CSS.Transform.toString(transform),
-        transition
+        transition,
       }}
     >
       <button
@@ -86,12 +91,16 @@ function SortableChecklistItem({
         aria-label={t("toggleListItem")}
         checked={item.checked}
         className="h-4 w-4 shrink-0 accent-[#5f6368]"
-        onChange={(event) => onUpdate(index, { ...item, checked: event.target.checked })}
+        onChange={(event) =>
+          onUpdate(index, { ...item, checked: event.target.checked })
+        }
       />
       <input
         ref={inputRef}
         value={item.text}
-        onChange={(event) => onUpdate(index, { ...item, text: event.target.value })}
+        onChange={(event) =>
+          onUpdate(index, { ...item, text: event.target.value })
+        }
         onKeyDown={(event) => {
           if (event.key === "Enter") {
             event.preventDefault();
@@ -101,7 +110,7 @@ function SortableChecklistItem({
         placeholder={t("listItem")}
         className={[
           "min-w-0 flex-1 bg-transparent py-3 text-sm outline-none placeholder:text-[#5f6368]",
-          item.checked ? "text-[#5f6368] line-through" : ""
+          item.checked ? "text-[#5f6368] line-through" : "",
         ].join(" ")}
       />
       <button
@@ -116,7 +125,11 @@ function SortableChecklistItem({
   );
 }
 
-export function ChecklistEditor({ items, onChange }: ChecklistEditorProps) {
+export function ChecklistEditor({
+  items,
+  onChange,
+  quiet = false,
+}: ChecklistEditorProps) {
   const { t } = useLanguage();
   const [activeId, setActiveId] = useState<string | null>(null);
   const inputRefs = useRef<Array<HTMLInputElement | null>>([]);
@@ -124,11 +137,15 @@ export function ChecklistEditor({ items, onChange }: ChecklistEditorProps) {
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 5 } }),
     useSensor(TouchSensor, { activationConstraint: { distance: 5 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    }),
   );
 
   function updateItem(index: number, nextItem: ChecklistItem) {
-    onChange(items.map((item, itemIndex) => (itemIndex === index ? nextItem : item)));
+    onChange(
+      items.map((item, itemIndex) => (itemIndex === index ? nextItem : item)),
+    );
   }
 
   function addItem(index = items.length - 1) {
@@ -165,7 +182,7 @@ export function ChecklistEditor({ items, onChange }: ChecklistEditorProps) {
       onDragCancel={() => setActiveId(null)}
       onDragEnd={finishDrag}
     >
-      <div className="-mx-5 mt-3 border-y border-black/10">
+      <div className={clsx("-mx-5 mt-3", !quiet && "border-y border-black/10")}>
         <SortableContext items={itemIds} strategy={verticalListSortingStrategy}>
           {items.map((item, index) => (
             <SortableChecklistItem
@@ -179,6 +196,7 @@ export function ChecklistEditor({ items, onChange }: ChecklistEditorProps) {
               onUpdate={updateItem}
               onAdd={addItem}
               onRemove={removeItem}
+              quiet={quiet}
             />
           ))}
         </SortableContext>
