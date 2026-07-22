@@ -2,7 +2,7 @@ import { Prisma } from "@prisma/client";
 import { requireUserId } from "@/lib/auth/current-user";
 import { prisma } from "@/lib/database/prisma";
 import { initializeDefaultLabels } from "@/lib/notes/default-labels";
-import type { LabelSummary, NoteWithLabels } from "@/types/note";
+import type { LabelWithNoteCount, NoteWithLabels } from "@/types/note";
 
 const noteInclude = {
   labels: {
@@ -34,16 +34,32 @@ function mapNote(note: Prisma.NoteGetPayload<{ include: typeof noteInclude }>): 
   };
 }
 
-export async function getLabelsForUser(userId: string): Promise<LabelSummary[]> {
+export async function getLabelsForUser(userId: string): Promise<LabelWithNoteCount[]> {
   await initializeDefaultLabels(userId);
 
-  return prisma.label.findMany({
+  const labels = await prisma.label.findMany({
     where: { userId },
-    orderBy: { name: "asc" }
+    orderBy: { name: "asc" },
+    include: {
+      _count: {
+        select: {
+          notes: {
+            where: {
+              note: { isDeleted: false }
+            }
+          }
+        }
+      }
+    }
   });
+
+  return labels.map(({ _count, ...label }) => ({
+    ...label,
+    noteCount: _count.notes
+  }));
 }
 
-export async function getLabels(): Promise<LabelSummary[]> {
+export async function getLabels(): Promise<LabelWithNoteCount[]> {
   const userId = await requireUserId();
   return getLabelsForUser(userId);
 }

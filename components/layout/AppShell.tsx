@@ -7,10 +7,10 @@ import { Header } from "@/components/layout/Header";
 import { LanguageProvider } from "@/components/providers/LanguageProvider";
 import { Sidebar } from "@/components/layout/Sidebar";
 import type { LanguageCode } from "@/lib/i18n";
-import type { LabelSummary } from "@/types/note";
+import type { LabelWithNoteCount } from "@/types/note";
 
 type AppShellProps = {
-  labels: LabelSummary[];
+  labels: LabelWithNoteCount[];
   initialLanguage: LanguageCode;
   initialSidebarCollapsed: boolean;
   user: Session["user"] | null;

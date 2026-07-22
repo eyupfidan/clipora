@@ -22,10 +22,10 @@ import { clsx } from "clsx";
 import { deleteLabel } from "@/app/actions/note-actions";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import type { TranslationKey } from "@/lib/i18n";
-import type { LabelSummary } from "@/types/note";
+import type { LabelWithNoteCount } from "@/types/note";
 
 type SidebarProps = {
-  labels: LabelSummary[];
+  labels: LabelWithNoteCount[];
   isMobileOpen: boolean;
   isDesktopCollapsed: boolean;
   onNavigate: () => void;
@@ -167,7 +167,7 @@ export function Sidebar({ labels, isMobileOpen, isDesktopCollapsed, onNavigate }
                       isDesktopCollapsed && "md:hidden"
                     )}
                   >
-                    {label.name}
+                    {label.name} ({label.noteCount})
                   </span>
                 </Link>
                 <button

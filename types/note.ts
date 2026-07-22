@@ -5,6 +5,10 @@ export type LabelSummary = {
   createdAt: Date;
 };
 
+export type LabelWithNoteCount = LabelSummary & {
+  noteCount: number;
+};
+
 export type NoteImageSummary = {
   id: string;
   originalName: string;
