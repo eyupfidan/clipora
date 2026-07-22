@@ -28,6 +28,7 @@ export const pt = {
   close: "Fechar",
   saving: "Salvando...",
   addLabel: "Adicionar marcador",
+  showOnHomepage: "Mostrar na página inicial",
   removeLabel: "Remover marcador",
   deleteLabel: "Excluir marcador",
   deleteLabelConfirm: "Excluir o marcador \"{name}\"? Ele será removido de todas as notas.",

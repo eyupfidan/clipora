@@ -90,6 +90,7 @@ export async function createNote(input: NoteMutationInput, imageFormData?: FormD
         color: input.color || DEFAULT_NOTE_COLOR,
         isPinned: Boolean(input.isPinned),
         isArchived: Boolean(input.isArchived),
+        showOnHomepage: labels.length === 0 ? true : (input.showOnHomepage ?? true),
         labels: {
           create: labels.map((label) => ({
             label: {
@@ -173,6 +174,7 @@ export async function updateNote(id: string, input: NoteMutationInput, imageForm
     isPinned: input.isPinned,
     isArchived: input.isArchived,
     isDeleted: input.isDeleted,
+    showOnHomepage: labels.length === 0 ? true : input.showOnHomepage,
     labels: {
       deleteMany: {},
       create: labels.map((label) => ({
@@ -234,8 +236,22 @@ export async function createLabel(name: string) {
 
 export async function deleteLabel(id: string) {
   const userId = await requireUserId();
-  const result = await prisma.label.deleteMany({
-    where: { id, userId }
+  const result = await prisma.$transaction(async (transaction) => {
+    const deleted = await transaction.label.deleteMany({
+      where: { id, userId }
+    });
+
+    if (deleted.count > 0) {
+      await transaction.note.updateMany({
+        where: {
+          userId,
+          labels: { none: {} }
+        },
+        data: { showOnHomepage: true }
+      });
+    }
+
+    return deleted;
   });
 
   if (result.count === 0) {

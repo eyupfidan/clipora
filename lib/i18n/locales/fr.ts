@@ -28,6 +28,7 @@ export const fr = {
   close: "Fermer",
   saving: "Enregistrement...",
   addLabel: "Ajouter un libellé",
+  showOnHomepage: "Afficher sur la page d’accueil",
   removeLabel: "Retirer le libellé",
   deleteLabel: "Supprimer le libellé",
   deleteLabelConfirm: "Supprimer le libellé \"{name}\" ? Il sera retiré de toutes les notes.",

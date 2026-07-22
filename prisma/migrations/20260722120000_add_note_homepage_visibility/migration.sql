@@ -1,0 +1,1 @@
+ALTER TABLE "Note" ADD COLUMN "showOnHomepage" BOOLEAN NOT NULL DEFAULT true;

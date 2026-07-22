@@ -28,6 +28,7 @@ export const hi = {
   close: "बंद करें",
   saving: "सेव हो रहा है...",
   addLabel: "लेबल जोड़ें",
+  showOnHomepage: "मुखपृष्ठ पर दिखाएं",
   removeLabel: "लेबल हटाएं",
   deleteLabel: "लेबल मिटाएं",
   deleteLabelConfirm: "लेबल \"{name}\" मिटाएं? इसे सभी नोट से हटा दिया जाएगा।",

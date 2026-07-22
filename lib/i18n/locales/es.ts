@@ -28,6 +28,7 @@ export const es = {
   close: "Cerrar",
   saving: "Guardando...",
   addLabel: "Agregar etiqueta",
+  showOnHomepage: "Mostrar en la página principal",
   removeLabel: "Quitar etiqueta",
   deleteLabel: "Eliminar etiqueta",
   deleteLabelConfirm: "¿Eliminar la etiqueta \"{name}\"? Se quitará de todas las notas.",

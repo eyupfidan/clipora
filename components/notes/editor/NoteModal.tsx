@@ -52,6 +52,7 @@ export function NoteModal({ note, labels, onClose }: NoteModalProps) {
   const [color, setColor] = useState(note.color);
   const [isPinned, setIsPinned] = useState(note.isPinned);
   const [isArchived, setIsArchived] = useState(note.isArchived);
+  const [showOnHomepage, setShowOnHomepage] = useState(note.showOnHomepage);
   const [isDraggingImages, setIsDraggingImages] = useState(false);
   const [labelNames, setLabelNames] = useState(note.labels.map((label) => label.name));
   const [error, setError] = useState("");
@@ -135,6 +136,7 @@ export function NoteModal({ note, labels, onClose }: NoteModalProps) {
           isPinned,
           isArchived,
           isDeleted: note.isDeleted,
+          showOnHomepage,
           labelNames,
           imageIds: storedImages.map((image) => image.id),
           attachmentIds: storedAttachments.map((attachment) => attachment.id)
@@ -328,7 +330,13 @@ export function NoteModal({ note, labels, onClose }: NoteModalProps) {
         )}
         <LinkPreviewList content={editorContent} />
         <div className="mt-4 space-y-4">
-          <LabelPicker availableLabels={labels} selectedNames={labelNames} onChange={setLabelNames} />
+          <LabelPicker
+            availableLabels={labels}
+            selectedNames={labelNames}
+            onChange={setLabelNames}
+            showOnHomepage={showOnHomepage}
+            onShowOnHomepageChange={setShowOnHomepage}
+          />
           <ColorPicker value={color} onChange={setColor} />
         </div>
         {error ? <p className="mt-3 text-sm text-red-600">{error}</p> : null}

@@ -26,6 +26,7 @@ export const tr = {
   close: "Kapat",
   saving: "Kaydediliyor...",
   addLabel: "Etiket ekle",
+  showOnHomepage: "Ana sayfada göster",
   removeLabel: "Etiketi kaldır",
   deleteLabel: "Etiketi sil",
   deleteLabelConfirm: "\"{name}\" etiketi silinsin mi? Tüm notlardan kaldırılacak.",

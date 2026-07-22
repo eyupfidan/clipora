@@ -28,6 +28,7 @@ export const ar = {
   close: "إغلاق",
   saving: "جار الحفظ...",
   addLabel: "إضافة تصنيف",
+  showOnHomepage: "إظهار في الصفحة الرئيسية",
   removeLabel: "إزالة التصنيف",
   deleteLabel: "حذف التصنيف",
   deleteLabelConfirm: "هل تريد حذف التصنيف \"{name}\"؟ ستتم إزالته من جميع الملاحظات.",

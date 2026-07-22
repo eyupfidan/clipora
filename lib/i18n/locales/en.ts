@@ -24,6 +24,7 @@ export const en = {
   close: "Close",
   saving: "Saving...",
   addLabel: "Add label",
+  showOnHomepage: "Show on homepage",
   removeLabel: "Remove label",
   deleteLabel: "Delete label",
   deleteLabelConfirm: "Delete the label \"{name}\"? It will be removed from all notes.",

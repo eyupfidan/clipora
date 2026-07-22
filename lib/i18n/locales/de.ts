@@ -28,6 +28,7 @@ export const de = {
   close: "Schließen",
   saving: "Speichern...",
   addLabel: "Label hinzufügen",
+  showOnHomepage: "Auf der Startseite anzeigen",
   removeLabel: "Label entfernen",
   deleteLabel: "Label löschen",
   deleteLabelConfirm: "Das Label \"{name}\" löschen? Es wird aus allen Notizen entfernt.",

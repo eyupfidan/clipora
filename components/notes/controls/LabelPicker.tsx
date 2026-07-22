@@ -9,9 +9,17 @@ type LabelPickerProps = {
   availableLabels: LabelSummary[];
   selectedNames: string[];
   onChange: (labels: string[]) => void;
+  showOnHomepage: boolean;
+  onShowOnHomepageChange: (showOnHomepage: boolean) => void;
 };
 
-export function LabelPicker({ availableLabels, selectedNames, onChange }: LabelPickerProps) {
+export function LabelPicker({
+  availableLabels,
+  selectedNames,
+  onChange,
+  showOnHomepage,
+  onShowOnHomepageChange
+}: LabelPickerProps) {
   const [draft, setDraft] = useState("");
   const { t } = useLanguage();
   const selectedSet = useMemo(
@@ -22,7 +30,9 @@ export function LabelPicker({ availableLabels, selectedNames, onChange }: LabelP
   function toggleLabel(name: string) {
     const key = name.toLocaleLowerCase("tr-TR");
     if (selectedSet.has(key)) {
-      onChange(selectedNames.filter((label) => label.toLocaleLowerCase("tr-TR") !== key));
+      const nextLabels = selectedNames.filter((label) => label.toLocaleLowerCase("tr-TR") !== key);
+      onChange(nextLabels);
+      if (nextLabels.length === 0) onShowOnHomepageChange(true);
       return;
     }
     onChange([...selectedNames, name]);
@@ -85,6 +95,17 @@ export function LabelPicker({ availableLabels, selectedNames, onChange }: LabelP
             </button>
           ))}
         </div>
+      ) : null}
+      {selectedNames.length > 0 ? (
+        <label className="flex cursor-pointer items-center gap-2 text-sm text-[#3c4043]">
+          <input
+            type="checkbox"
+            checked={showOnHomepage}
+            onChange={(event) => onShowOnHomepageChange(event.target.checked)}
+            className="h-4 w-4 accent-[#1a73e8]"
+          />
+          <span>{t("showOnHomepage")}</span>
+        </label>
       ) : null}
     </div>
   );

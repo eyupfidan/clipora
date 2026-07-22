@@ -41,6 +41,7 @@ export function NoteEditor({ labels }: NoteEditorProps) {
   const [checklistItems, setChecklistItems] = useState([{ checked: false, text: "" }]);
   const [color, setColor] = useState<string>(DEFAULT_NOTE_COLOR);
   const [isPinned, setIsPinned] = useState(false);
+  const [showOnHomepage, setShowOnHomepage] = useState(true);
   const [isDraggingImages, setIsDraggingImages] = useState(false);
   const [labelNames, setLabelNames] = useState<string[]>([]);
   const [error, setError] = useState("");
@@ -106,6 +107,7 @@ export function NoteEditor({ labels }: NoteEditorProps) {
     setChecklistItems([{ checked: false, text: "" }]);
     setColor(DEFAULT_NOTE_COLOR);
     setIsPinned(false);
+    setShowOnHomepage(true);
     resetImages();
     resetAttachments();
     setLabelNames([]);
@@ -204,7 +206,7 @@ export function NoteEditor({ labels }: NoteEditorProps) {
     startTransition(async () => {
       try {
         const result = await createNote(
-          { title, content: nextContent, color, isPinned, labelNames },
+          { title, content: nextContent, color, isPinned, showOnHomepage, labelNames },
           createImageFormData(),
           createAttachmentFormData()
         );
@@ -352,7 +354,13 @@ export function NoteEditor({ labels }: NoteEditorProps) {
               className="w-full bg-transparent text-sm leading-6 outline-none placeholder:text-[#5f6368]"
             />
           )}
-          <LabelPicker availableLabels={labels} selectedNames={labelNames} onChange={setLabelNames} />
+          <LabelPicker
+            availableLabels={labels}
+            selectedNames={labelNames}
+            onChange={setLabelNames}
+            showOnHomepage={showOnHomepage}
+            onShowOnHomepageChange={setShowOnHomepage}
+          />
           <ColorPicker value={color} onChange={setColor} />
           {error ? <p className="text-sm text-red-600">{error}</p> : null}
           <div className="flex flex-wrap items-center justify-between gap-3 pt-1">

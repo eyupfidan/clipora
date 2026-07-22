@@ -28,6 +28,7 @@ export const zh = {
   close: "关闭",
   saving: "正在保存...",
   addLabel: "添加标签",
+  showOnHomepage: "在主页显示",
   removeLabel: "移除标签",
   deleteLabel: "删除标签",
   deleteLabelConfirm: "删除标签“{name}”吗？该标签将从所有笔记中移除。",

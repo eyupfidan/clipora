@@ -78,6 +78,7 @@ export async function getNotes({ mode, query, label }: GetNotesOptions): Promise
   if (mode === "active") {
     where.isDeleted = false;
     where.isArchived = false;
+    where.showOnHomepage = true;
   }
 
   if (mode === "archive") {

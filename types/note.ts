@@ -33,6 +33,7 @@ export type NoteWithLabels = {
   isPinned: boolean;
   isArchived: boolean;
   isDeleted: boolean;
+  showOnHomepage: boolean;
   position: number;
   createdAt: Date;
   updatedAt: Date;
@@ -48,6 +49,7 @@ export type NoteMutationInput = {
   isPinned?: boolean;
   isArchived?: boolean;
   isDeleted?: boolean;
+  showOnHomepage?: boolean;
   labelNames?: string[];
   imageIds?: string[];
   attachmentIds?: string[];
