@@ -8,7 +8,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: ["/", "/pricing", "/docs", "/llms.txt"],
-      disallow: ["/api/", "/auth/", "/archive", "/trash", "/labels/"]
+      disallow: ["/api/", "/auth/", "/archive", "/trash", "/labels/", "/journal"]
     },
     sitemap: new URL("/sitemap.xml", baseUrl).toString(),
     host: baseUrl.origin

@@ -2,6 +2,7 @@
 
 import {
   Archive,
+  BookOpenText,
   FileText,
   GraduationCap,
   HeartPulse,
@@ -33,6 +34,7 @@ type SidebarProps = {
 
 const navItems: Array<{ href: string; labelKey: TranslationKey; icon: LucideIcon }> = [
   { href: "/", labelKey: "notes", icon: Lightbulb },
+  { href: "/journal", labelKey: "journal", icon: BookOpenText },
   { href: "/archive", labelKey: "archive", icon: Archive },
   { href: "/trash", labelKey: "trash", icon: Trash2 }
 ];
@@ -85,7 +87,7 @@ export function Sidebar({ labels, isMobileOpen, isDesktopCollapsed, onNavigate }
       >
         {navItems.map((item) => {
           const Icon = item.icon;
-          const active = pathname === item.href;
+          const active = item.href === "/journal" ? pathname.startsWith("/journal") : pathname === item.href;
           return (
             <Link
               key={item.href}

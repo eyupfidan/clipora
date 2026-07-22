@@ -27,6 +27,7 @@ export function Header({ onMenuClick, user }: HeaderProps) {
   const [isPending, startTransition] = useTransition();
   const mobileSearchInputRef = useRef<HTMLInputElement>(null);
   const view = searchParams.get("view") === "list" ? "list" : "grid";
+  const isJournalPage = pathname.startsWith("/journal");
 
   useEffect(() => {
     if (isMobileSearchOpen) {
@@ -75,7 +76,10 @@ export function Header({ onMenuClick, user }: HeaderProps) {
         className="min-w-10 text-xl font-medium text-[#3c4043] sm:min-w-[132px]"
         markClassName="h-8 w-8 sm:h-9 sm:w-9"
       />
-      <div className="relative mx-auto hidden max-w-3xl flex-1 items-center sm:flex">
+      <div className={clsx(
+        "relative mx-auto max-w-3xl flex-1 items-center",
+        isJournalPage ? "hidden" : "hidden sm:flex"
+      )}>
         <Search className="pointer-events-none absolute left-4 text-[#5f6368]" size={20} />
         <input
           value={query}
@@ -87,17 +91,20 @@ export function Header({ onMenuClick, user }: HeaderProps) {
           <span className="absolute right-3 text-xs text-[#5f6368]">{t("loading")}</span>
         ) : null}
       </div>
+      {isJournalPage ? <div className="flex-1" /> : null}
       <div className="ml-auto flex shrink-0 items-center gap-0.5 sm:ml-0 sm:gap-2 md:gap-3">
-        <button
-          type="button"
-          aria-label={t("search")}
-          className="flex h-10 w-10 items-center justify-center rounded-full text-[#5f6368] hover:bg-[#f1f3f4] sm:hidden"
-          onClick={() => setIsMobileSearchOpen(true)}
-        >
-          <Search size={21} />
-        </button>
+        {!isJournalPage ? (
+          <button
+            type="button"
+            aria-label={t("search")}
+            className="flex h-10 w-10 items-center justify-center rounded-full text-[#5f6368] hover:bg-[#f1f3f4] sm:hidden"
+            onClick={() => setIsMobileSearchOpen(true)}
+          >
+            <Search size={21} />
+          </button>
+        ) : null}
         <SettingsMenu />
-        <div className="relative flex items-center rounded-full">
+        {!isJournalPage ? <div className="relative flex items-center rounded-full">
           <span
             aria-hidden="true"
             className={clsx(
@@ -127,7 +134,7 @@ export function Header({ onMenuClick, user }: HeaderProps) {
           >
             <List size={20} />
           </button>
-        </div>
+        </div> : null}
         <div className="hidden min-w-0 items-center gap-2 border-l border-[#e0e0e0] pl-3 text-sm text-[#3c4043] lg:flex">
           <UserCircle size={20} className="shrink-0 text-[#5f6368]" />
           <span className="max-w-36 truncate">{user?.name || user?.email}</span>
@@ -142,7 +149,7 @@ export function Header({ onMenuClick, user }: HeaderProps) {
           <LogOut size={20} />
         </button>
       </div>
-      {isMobileSearchOpen ? (
+      {isMobileSearchOpen && !isJournalPage ? (
         <div className="absolute inset-0 z-20 flex items-center gap-1 bg-white px-2 sm:hidden">
           <button
             type="button"
