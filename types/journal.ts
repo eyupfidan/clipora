@@ -1,10 +1,15 @@
+import type { NoteAttachmentSummary, NoteImageSummary } from "@/types/note";
+
 export type JournalEntrySummary = {
   id: string;
   entryDate: string;
   title: string;
   content: string;
+  color: string;
   createdAt: Date;
   updatedAt: Date;
+  images: NoteImageSummary[];
+  attachments: NoteAttachmentSummary[];
 };
 
 export type JournalMonthSummary = {
@@ -17,4 +22,7 @@ export type JournalEntryInput = {
   entryDate: string;
   title?: string;
   content?: string;
+  color?: string;
+  imageIds?: string[];
+  attachmentIds?: string[];
 };

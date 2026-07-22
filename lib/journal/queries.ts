@@ -25,8 +25,29 @@ export async function getJournalEntries(month?: string): Promise<JournalEntrySum
       entryDate: true,
       title: true,
       content: true,
+      color: true,
       createdAt: true,
-      updatedAt: true
+      updatedAt: true,
+      images: {
+        select: {
+          id: true,
+          originalName: true,
+          mimeType: true,
+          size: true,
+          createdAt: true
+        },
+        orderBy: { createdAt: "asc" }
+      },
+      attachments: {
+        select: {
+          id: true,
+          originalName: true,
+          mimeType: true,
+          size: true,
+          createdAt: true
+        },
+        orderBy: { createdAt: "asc" }
+      }
     },
     orderBy: { entryDate: "desc" }
   });

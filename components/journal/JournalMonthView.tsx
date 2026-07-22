@@ -1,9 +1,11 @@
 "use client";
 
-import { ArrowLeft, CalendarDays, Plus } from "lucide-react";
+import { ArrowLeft, CalendarDays, ImageIcon, Paperclip, Plus } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { JournalEntryModal } from "@/components/journal/JournalEntryModal";
+import { NoteContentPreview } from "@/components/notes/cards/NoteContentPreview";
+import { NoteImageGrid } from "@/components/notes/images/NoteImageGrid";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import type { JournalEntrySummary } from "@/types/journal";
 
@@ -62,22 +64,53 @@ export function JournalMonthView({ month, entries }: { month: string; entries: J
           </div>
         </div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {entries.map((entry) => (
-            <button
+            <article
               key={entry.id}
-              type="button"
-              className="min-h-52 rounded-xl border border-[#dadce0] bg-[#fffdf7] p-5 text-left transition hover:-translate-y-0.5 hover:shadow-keep focus:outline-none focus:ring-2 focus:ring-[#1a73e8]"
+              role="button"
+              tabIndex={0}
+              className="group relative min-h-60 cursor-pointer overflow-hidden rounded-2xl border border-[#dadce0] text-left shadow-sm transition hover:-translate-y-1 hover:shadow-[0_12px_28px_rgba(60,64,67,0.18)] focus:outline-none focus:ring-2 focus:ring-[#1a73e8]"
+              style={{ backgroundColor: entry.color }}
               onClick={() => setSelectedEntry(entry)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") setSelectedEntry(entry);
+              }}
             >
-              <time dateTime={entry.entryDate} className="text-xs font-semibold capitalize tracking-wide text-[#5f6368]">
-                {formatDay(entry.entryDate)}
-              </time>
-              {entry.title ? <h2 className="mt-3 text-lg font-medium text-[#202124]">{entry.title}</h2> : null}
-              <p className="mt-3 line-clamp-6 whitespace-pre-wrap break-words text-sm leading-6 text-[#3c4043]">
-                {entry.content}
-              </p>
-            </button>
+              <NoteImageGrid
+                images={entry.images.map((image) => ({
+                  id: image.id,
+                  src: `/api/journal-images/${image.id}?variant=thumbnail`,
+                  alt: image.originalName
+                }))}
+              />
+              <div className="p-5">
+                <div className="flex items-start gap-3 border-b border-black/10 pb-3">
+                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-white/60 text-center shadow-sm">
+                    <span className="text-xl font-semibold leading-none text-[#b06000]">{Number(entry.entryDate.slice(8, 10))}</span>
+                  </span>
+                  <div className="min-w-0 pt-0.5">
+                    <time dateTime={entry.entryDate} className="text-xs font-semibold capitalize tracking-wide text-[#5f6368]">
+                      {formatDay(entry.entryDate)}
+                    </time>
+                    {entry.title ? <h2 className="mt-1 line-clamp-2 text-lg font-medium text-[#202124]">{entry.title}</h2> : null}
+                  </div>
+                </div>
+                <div className="line-clamp-[10] text-[#3c4043]">
+                  <NoteContentPreview content={entry.content} compact disabled />
+                </div>
+                {entry.images.length > 0 || entry.attachments.length > 0 ? (
+                  <div className="mt-4 flex items-center gap-3 border-t border-black/10 pt-3 text-xs text-[#5f6368]">
+                    {entry.images.length > 0 ? (
+                      <span className="inline-flex items-center gap-1"><ImageIcon size={14} />{entry.images.length}</span>
+                    ) : null}
+                    {entry.attachments.length > 0 ? (
+                      <span className="inline-flex items-center gap-1"><Paperclip size={14} />{entry.attachments.length}</span>
+                    ) : null}
+                  </div>
+                ) : null}
+              </div>
+            </article>
           ))}
         </div>
       )}

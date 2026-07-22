@@ -95,17 +95,46 @@ model User {
 }
 
 model JournalEntry {
-  id        String   @id @default(cuid())
-  entryDate String
-  title     String   @default("")
-  content   String   @default("")
-  userId    String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id          String                   @id @default(cuid())
+  entryDate   String
+  title       String                   @default("")
+  content     String                   @default("")
+  color       String                   @default("#fffdf7")
+  userId      String
+  createdAt   DateTime                 @default(now())
+  updatedAt   DateTime                 @updatedAt
+  user        User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  images      JournalEntryImage[]
+  attachments JournalEntryAttachment[]
 
   @@unique([userId, entryDate])
   @@index([userId])
+}
+
+model JournalEntryImage {
+  id             String       @id @default(cuid())
+  journalEntryId String
+  storageName    String       @unique
+  originalName   String
+  mimeType       String
+  size           Int
+  createdAt      DateTime     @default(now())
+  journalEntry   JournalEntry @relation(fields: [journalEntryId], references: [id], onDelete: Cascade)
+
+  @@index([journalEntryId])
+}
+
+model JournalEntryAttachment {
+  id             String       @id @default(cuid())
+  journalEntryId String
+  storageName    String       @unique
+  originalName   String
+  mimeType       String
+  size           Int
+  createdAt      DateTime     @default(now())
+  journalEntry   JournalEntry @relation(fields: [journalEntryId], references: [id], onDelete: Cascade)
+
+  @@index([journalEntryId])
 }
 
 model Account {

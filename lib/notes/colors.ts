@@ -1,5 +1,6 @@
 export const NOTE_COLORS = [
   { name: "Default", value: "#ffffff" },
+  { name: "Paper", value: "#fffdf7" },
   { name: "Coral", value: "#faafa8" },
   { name: "Peach", value: "#f39f76" },
   { name: "Sand", value: "#fff8b8" },
