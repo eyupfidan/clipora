@@ -1,8 +1,10 @@
 "use client";
 
-import { ArrowLeft, CalendarDays, ImageIcon, Paperclip, Plus } from "lucide-react";
+import { ArrowLeft, CalendarDays, ImageIcon, LoaderCircle, Paperclip, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { deleteJournalEntry } from "@/app/actions/journal-actions";
 import { JournalEntryModal } from "@/components/journal/JournalEntryModal";
 import { NoteContentPreview } from "@/components/notes/cards/NoteContentPreview";
 import { NoteImageGrid } from "@/components/notes/images/NoteImageGrid";
@@ -17,14 +19,42 @@ function getInitialDate(month: string) {
 }
 
 export function JournalMonthView({ month, entries }: { month: string; entries: JournalEntrySummary[] }) {
+  const router = useRouter();
   const { language, t } = useLanguage();
   const [isCreating, setIsCreating] = useState(false);
   const [selectedEntry, setSelectedEntry] = useState<JournalEntrySummary | null>(null);
+  const [deleteError, setDeleteError] = useState("");
+  const [deletingEntryId, setDeletingEntryId] = useState<string | null>(null);
+  const [isDeleting, startDeleteTransition] = useTransition();
   const monthTitle = new Intl.DateTimeFormat(language, {
     month: "long",
     year: "numeric",
     timeZone: "UTC"
   }).format(new Date(`${month}-01T00:00:00Z`));
+
+  function getDeleteErrorMessage(errorCode?: string) {
+    if (errorCode === "NOT_FOUND") return t("journalEntryNotFound");
+    return t("journalSaveError");
+  }
+
+  function removeEntry(entry: JournalEntrySummary) {
+    if (!window.confirm(t("deleteJournalEntryConfirm"))) return;
+
+    setDeleteError("");
+    setDeletingEntryId(entry.id);
+    startDeleteTransition(async () => {
+      const result = await deleteJournalEntry(entry.id);
+      if (!result.ok) {
+        setDeleteError(getDeleteErrorMessage(result.error));
+        setDeletingEntryId(null);
+        return;
+      }
+
+      router.refresh();
+      setSelectedEntry((currentEntry) => (currentEntry?.id === entry.id ? null : currentEntry));
+      setDeletingEntryId(null);
+    });
+  }
 
   function formatDay(entryDate: string) {
     return new Intl.DateTimeFormat(language, {
@@ -56,6 +86,8 @@ export function JournalMonthView({ month, entries }: { month: string; entries: J
         </button>
       </div>
 
+      {deleteError ? <p className="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{deleteError}</p> : null}
+
       {entries.length === 0 ? (
         <div className="grid min-h-[340px] place-items-center text-center text-[#5f6368]">
           <div>
@@ -77,6 +109,24 @@ export function JournalMonthView({ month, entries }: { month: string; entries: J
                 if (event.key === "Enter") setSelectedEntry(entry);
               }}
             >
+              <button
+                type="button"
+                aria-label={t("deleteJournalEntry")}
+                title={t("deleteJournalEntry")}
+                className="absolute right-3 top-3 z-20 grid h-9 w-9 place-items-center rounded-full bg-white/80 text-[#d93025] opacity-100 shadow-sm backdrop-blur transition hover:bg-[#fce8e6] disabled:opacity-60 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  removeEntry(entry);
+                }}
+                onMouseDown={(event) => event.stopPropagation()}
+                disabled={isDeleting && deletingEntryId === entry.id}
+              >
+                {isDeleting && deletingEntryId === entry.id ? (
+                  <LoaderCircle size={17} className="animate-spin" />
+                ) : (
+                  <Trash2 size={17} />
+                )}
+              </button>
               <NoteImageGrid
                 images={entry.images.map((image) => ({
                   id: image.id,
