@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, CheckCircle2, Database, Download, ExternalLink, KeyRound, RefreshCw, Server, ShieldCheck } from "lucide-react";
+import { BookOpen, CheckCircle2, Database, Download, ExternalLink, KeyRound, RefreshCw, Server, ShieldCheck, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { PublicFooter, PublicHeader } from "@/components/public/PublicHeader";
 import { useLanguage } from "@/components/providers/LanguageProvider";
@@ -23,6 +23,7 @@ export function SelfHostedDocsPage() {
   const { t } = useLanguage();
   const sections = [
     ["overview", t("docsOverview")],
+    ["features", t("docsFeatures")],
     ["requirements", t("docsRequirements")],
     ["installation", t("docsInstallation")],
     ["environment", t("docsEnvironment")],
@@ -68,8 +69,20 @@ export function SelfHostedDocsPage() {
             <DocSection id="overview" icon={CheckCircle2} title={t("docsOverview")}>
               <p>{t("docsOverviewBody")}</p>
               <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                {[t("landingFeatureOneBody"), t("landingFeatureTwoBody"), t("landingFeatureThreeBody"), t("docsImageFeature")].map((item) => (
+                {[t("landingFeatureOneBody"), t("landingFeatureTwoBody"), t("landingFeatureThreeBody"), t("landingFeatureFourBody"), t("docsImageFeature")].map((item) => (
                   <div key={item} className="flex items-start gap-3 rounded-xl border border-[#e3e6e8] bg-[#f8fafd] p-4 text-sm"><CheckCircle2 size={17} className="mt-0.5 shrink-0 text-[#188038]" />{item}</div>
+                ))}
+              </div>
+            </DocSection>
+
+            <DocSection id="features" icon={Sparkles} title={t("docsFeatures")}>
+              <p>{t("docsFeaturesBody")}</p>
+              <div className="mt-5 grid gap-3">
+                {[t("docsLabelCountsFeature"), t("docsHomepageVisibilityFeature"), t("docsJournalFeature")].map((item) => (
+                  <div key={item} className="flex items-start gap-3 rounded-xl border border-[#e3e6e8] bg-[#f8fafd] p-4 text-sm">
+                    <CheckCircle2 size={17} className="mt-0.5 shrink-0 text-[#188038]" />
+                    {item}
+                  </div>
                 ))}
               </div>
             </DocSection>

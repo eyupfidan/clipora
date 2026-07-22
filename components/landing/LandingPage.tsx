@@ -3,6 +3,7 @@
 import {
   Archive,
   ArrowRight,
+  BookOpenText,
   Check,
   CheckCircle2,
   Lightbulb,
@@ -47,6 +48,13 @@ export function LandingPage() {
       body: t("landingFeatureThreeBody"),
       iconClass: "bg-[#e8f0fe] text-[#1a73e8]",
       accentClass: "from-[#e8f0fe]"
+    },
+    {
+      icon: BookOpenText,
+      title: t("landingFeatureFourTitle"),
+      body: t("landingFeatureFourBody"),
+      iconClass: "bg-[#f3e8fd] text-[#7e57c2]",
+      accentClass: "from-[#f3e8fd]"
     }
   ];
 
@@ -150,6 +158,9 @@ export function LandingPage() {
                   <div className="mx-auto mb-3 grid h-10 w-10 place-items-center rounded-full text-[#80868b]">
                     <Archive size={18} />
                   </div>
+                  <div className="mx-auto mb-3 grid h-10 w-10 place-items-center rounded-full text-[#80868b]">
+                    <BookOpenText size={18} />
+                  </div>
                   <div className="mx-auto grid h-10 w-10 place-items-center rounded-full text-[#80868b]">
                     <Tag size={18} />
                   </div>
@@ -211,7 +222,7 @@ export function LandingPage() {
             </h2>
             <p className="mt-4 text-base leading-7 text-[#5f6368]">{t("landingFeaturesBody")}</p>
           </div>
-          <div className="grid gap-5 md:grid-cols-3">
+          <div className="grid gap-5 md:grid-cols-2">
             {features.map((feature) => {
               const Icon = feature.icon;
               return (

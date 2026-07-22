@@ -18,9 +18,9 @@ type HomePageProps = {
 
 export const metadata: Metadata = createPublicPageMetadata({
   title: "Clipora – Calm, private, and self-hosted notes",
-  description: "Capture notes, checklists, images, and labels in a calm Google Keep-inspired app. Self-host Clipora for free with Docker and PostgreSQL.",
+  description: "Capture notes, labels, images, files, and rich daily journal entries in a calm Google Keep-inspired app. Self-host Clipora for free with Docker and PostgreSQL.",
   path: "/",
-  keywords: ["note taking app", "self-hosted notes", "Google Keep alternative", "Docker notes", "private notes", "PostgreSQL notes"]
+  keywords: ["note taking app", "daily journal app", "self-hosted notes", "Google Keep alternative", "Docker notes", "private notes", "PostgreSQL notes"]
 });
 
 export default async function HomePage({ searchParams }: HomePageProps) {

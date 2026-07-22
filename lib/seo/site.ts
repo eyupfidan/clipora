@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 export const SITE_NAME = "Clipora";
 export const DEFAULT_DESCRIPTION =
-  "A calm, private note-taking app with checklists, images, labels, search, archive, and free self-hosting.";
+  "A calm, private notes and journal app with rich entries, flexible labels, search, archive, and free self-hosting.";
 
 export function getSiteUrl() {
   const configuredUrl = process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXTAUTH_URL;

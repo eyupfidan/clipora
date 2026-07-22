@@ -4,6 +4,8 @@ const featureList = [
   "Private account-based notes",
   "Checklists and images",
   "Labels and search",
+  "Label note counts and home-page visibility controls",
+  "One rich journal entry per day with monthly views",
   "Pinning, archive, and trash",
   "Free Docker self-hosting",
   "PostgreSQL data storage"
@@ -29,7 +31,7 @@ export function getLandingStructuredData() {
         url: siteUrl,
         applicationCategory: "ProductivityApplication",
         operatingSystem: "Web, Docker",
-        description: "A Google Keep-inspired notes app with images, checklists, labels, search, and free self-hosting.",
+        description: "A Google Keep-inspired notes and journal app with rich entries, flexible labels, search, and free self-hosting.",
         featureList,
         offers: {
           "@type": "Offer",
@@ -102,7 +104,7 @@ export function getDocsStructuredData() {
     description: "Installation, configuration, storage, updates, backups, Google OAuth, and production security for Clipora.",
     url: docsUrl,
     mainEntityOfPage: docsUrl,
-    dateModified: "2026-07-20",
+    dateModified: "2026-07-22",
     author: {
       "@type": "Organization",
       name: SITE_NAME,
@@ -113,7 +115,7 @@ export function getDocsStructuredData() {
       name: SITE_NAME,
       url: siteUrl
     },
-    about: ["Docker", "Next.js", "PostgreSQL", "Self-hosting", "Note-taking software"],
+    about: ["Docker", "Next.js", "PostgreSQL", "Self-hosting", "Note-taking software", "Journal software"],
     inLanguage: "en"
   };
 }
