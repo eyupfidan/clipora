@@ -51,6 +51,7 @@ export const pt = {
   addLabel: "Adicionar marcador",
   showOnHomepage: "Mostrar na página inicial",
   removeLabel: "Remover marcador",
+  reorderLabel: "Reordenar marcador",
   deleteLabel: "Excluir marcador",
   deleteLabelConfirm: "Excluir o marcador \"{name}\"? Ele será removido de todas as notas.",
   checklist: "Lista de verificação",

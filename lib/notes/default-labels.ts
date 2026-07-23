@@ -22,11 +22,23 @@ export async function initializeDefaultLabels(userId: string) {
       return;
     }
 
+    const lastLabel = await transaction.label.findFirst({
+      where: { userId },
+      orderBy: { position: "desc" },
+      select: { position: true }
+    });
+    let nextPosition = (lastLabel?.position ?? -1) + 1;
+
     for (const label of DEFAULT_LABELS) {
       await transaction.label.upsert({
         where: { userId_name: { userId, name: label.name } },
         update: { icon: label.icon },
-        create: { userId, name: label.name, icon: label.icon }
+        create: {
+          userId,
+          name: label.name,
+          icon: label.icon,
+          position: nextPosition++
+        }
       });
     }
 

@@ -2,6 +2,7 @@ export type LabelSummary = {
   id: string;
   name: string;
   icon: string | null;
+  position: number;
   createdAt: Date;
 };
 

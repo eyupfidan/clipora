@@ -39,12 +39,18 @@ function normalizeLabels(labelNames?: string[]) {
 async function ensureLabels(userId: string, labelNames?: string[]) {
   const names = normalizeLabels(labelNames);
   const labels = [];
+  const lastLabel = await prisma.label.findFirst({
+    where: { userId },
+    orderBy: { position: "desc" },
+    select: { position: true }
+  });
+  let nextPosition = (lastLabel?.position ?? -1) + 1;
 
   for (const name of names) {
     const label = await prisma.label.upsert({
       where: { userId_name: { userId, name } },
       update: {},
-      create: { name, userId }
+      create: { name, userId, position: nextPosition++ }
     });
     labels.push(label);
   }
@@ -220,8 +226,20 @@ export async function createLabel(name: string) {
   }
 
   try {
-    await prisma.label.create({
-      data: { name: normalizedName, userId }
+    await prisma.$transaction(async (transaction) => {
+      const lastLabel = await transaction.label.findFirst({
+        where: { userId },
+        orderBy: { position: "desc" },
+        select: { position: true }
+      });
+
+      await transaction.label.create({
+        data: {
+          name: normalizedName,
+          userId,
+          position: (lastLabel?.position ?? -1) + 1
+        }
+      });
     });
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
@@ -349,6 +367,44 @@ export async function setNoteContent(id: string, content: string) {
     where: { id },
     data: { content }
   });
+
+  revalidateAll();
+  return { ok: true };
+}
+
+export async function reorderLabels(labelIds: string[]) {
+  const userId = await requireUserId();
+  const orderedIds = [...new Set(labelIds)];
+
+  if (orderedIds.length !== labelIds.length) {
+    return { ok: false, error: "Invalid label order." };
+  }
+
+  const userLabelCount = await prisma.label.count({
+    where: { userId }
+  });
+  const ownedLabelCount = await prisma.label.count({
+    where: {
+      id: { in: orderedIds },
+      userId
+    }
+  });
+
+  if (
+    orderedIds.length !== userLabelCount ||
+    ownedLabelCount !== orderedIds.length
+  ) {
+    return { ok: false, error: "Label list has changed." };
+  }
+
+  await prisma.$transaction(
+    orderedIds.map((id, position) =>
+      prisma.label.updateMany({
+        where: { id, userId },
+        data: { position }
+      })
+    )
+  );
 
   revalidateAll();
   return { ok: true };

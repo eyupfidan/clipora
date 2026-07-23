@@ -51,6 +51,7 @@ export const hi = {
   addLabel: "लेबल जोड़ें",
   showOnHomepage: "मुखपृष्ठ पर दिखाएं",
   removeLabel: "लेबल हटाएं",
+  reorderLabel: "लेबल को पुनः क्रमित करें",
   deleteLabel: "लेबल मिटाएं",
   deleteLabelConfirm: "लेबल \"{name}\" मिटाएं? इसे सभी नोट से हटा दिया जाएगा।",
   checklist: "चेकलिस्ट",

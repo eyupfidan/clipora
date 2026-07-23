@@ -47,6 +47,7 @@ export const en = {
   addLabel: "Add label",
   showOnHomepage: "Show on homepage",
   removeLabel: "Remove label",
+  reorderLabel: "Reorder label",
   deleteLabel: "Delete label",
   deleteLabelConfirm: "Delete the label \"{name}\"? It will be removed from all notes.",
   checklist: "Checklist",

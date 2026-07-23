@@ -39,7 +39,11 @@ export async function getLabelsForUser(userId: string): Promise<LabelWithNoteCou
 
   const labels = await prisma.label.findMany({
     where: { userId },
-    orderBy: { name: "asc" },
+    orderBy: [
+      { position: "asc" },
+      { createdAt: "asc" },
+      { name: "asc" }
+    ],
     include: {
       _count: {
         select: {

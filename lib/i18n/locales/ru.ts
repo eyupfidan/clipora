@@ -51,6 +51,7 @@ export const ru = {
   addLabel: "Добавить ярлык",
   showOnHomepage: "Показывать на главной странице",
   removeLabel: "Удалить ярлык",
+  reorderLabel: "Изменить порядок ярлыка",
   deleteLabel: "Удалить ярлык полностью",
   deleteLabelConfirm: "Удалить ярлык «{name}»? Он будет удалён из всех заметок.",
   checklist: "Контрольный список",

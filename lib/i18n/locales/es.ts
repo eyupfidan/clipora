@@ -51,6 +51,7 @@ export const es = {
   addLabel: "Agregar etiqueta",
   showOnHomepage: "Mostrar en la página principal",
   removeLabel: "Quitar etiqueta",
+  reorderLabel: "Reordenar etiqueta",
   deleteLabel: "Eliminar etiqueta",
   deleteLabelConfirm: "¿Eliminar la etiqueta \"{name}\"? Se quitará de todas las notas.",
   checklist: "Lista de verificación",

@@ -49,6 +49,7 @@ export const tr = {
   addLabel: "Etiket ekle",
   showOnHomepage: "Ana sayfada göster",
   removeLabel: "Etiketi kaldır",
+  reorderLabel: "Etiketi yeniden sırala",
   deleteLabel: "Etiketi sil",
   deleteLabelConfirm: "\"{name}\" etiketi silinsin mi? Tüm notlardan kaldırılacak.",
   checklist: "Kontrol listesi",

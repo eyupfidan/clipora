@@ -51,6 +51,7 @@ export const de = {
   addLabel: "Label hinzufügen",
   showOnHomepage: "Auf der Startseite anzeigen",
   removeLabel: "Label entfernen",
+  reorderLabel: "Label neu anordnen",
   deleteLabel: "Label löschen",
   deleteLabelConfirm: "Das Label \"{name}\" löschen? Es wird aus allen Notizen entfernt.",
   checklist: "Checkliste",
