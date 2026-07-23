@@ -6,6 +6,7 @@ import type { Session } from "next-auth";
 import { Header } from "@/components/layout/Header";
 import { LanguageProvider } from "@/components/providers/LanguageProvider";
 import { Sidebar } from "@/components/layout/Sidebar";
+import { ConfirmDialogProvider } from "@/components/ui/ConfirmDialog";
 import type { LanguageCode } from "@/lib/i18n";
 import type { LabelWithNoteCount } from "@/types/note";
 
@@ -72,48 +73,52 @@ export function AppShell({
   if (!user || pathname.startsWith("/auth") || isPublicPage) {
     return (
       <LanguageProvider initialLanguage={initialLanguage}>
-        <div className="min-h-screen bg-[#f8fafd]">{children}</div>
+        <ConfirmDialogProvider>
+          <div className="min-h-screen bg-[#f8fafd]">{children}</div>
+        </ConfirmDialogProvider>
       </LanguageProvider>
     );
   }
 
   return (
     <LanguageProvider initialLanguage={initialLanguage}>
-      <div className="min-h-screen bg-white">
-        <Suspense
-          fallback={
-            <div className="sticky top-0 z-40 h-16 border-b border-[#e0e0e0] bg-white" />
-          }
-        >
-          <Header onMenuClick={handleMenuClick} user={user} />
-        </Suspense>
-        <div className="flex">
-          {isMobileSidebarOpen ? (
-            <button
-              type="button"
-              aria-label="Close menu"
-              className="fixed inset-0 z-20 animate-fade-in bg-black/20 md:hidden"
-              onClick={() => setIsMobileSidebarOpen(false)}
-            />
-          ) : null}
-          <Sidebar
-            labels={labels}
-            isMobileOpen={isMobileSidebarOpen}
-            isDesktopCollapsed={isDesktopSidebarCollapsed}
-            onNavigate={() => setIsMobileSidebarOpen(false)}
-          />
-          <main
-            key={pathname}
-            className={[
-              "keep-main min-w-0 flex-1 px-4 py-6 transition-[margin] duration-200 ease-out md:px-8",
-              isDesktopSidebarCollapsed ? "md:ml-20" : "md:ml-72",
-              "animate-page-in"
-            ].join(" ")}
+      <ConfirmDialogProvider>
+        <div className="min-h-screen bg-white">
+          <Suspense
+            fallback={
+              <div className="sticky top-0 z-40 h-16 border-b border-[#e0e0e0] bg-white" />
+            }
           >
-            {children}
-          </main>
+            <Header onMenuClick={handleMenuClick} user={user} />
+          </Suspense>
+          <div className="flex">
+            {isMobileSidebarOpen ? (
+              <button
+                type="button"
+                aria-label="Close menu"
+                className="fixed inset-0 z-20 animate-fade-in bg-black/20 md:hidden"
+                onClick={() => setIsMobileSidebarOpen(false)}
+              />
+            ) : null}
+            <Sidebar
+              labels={labels}
+              isMobileOpen={isMobileSidebarOpen}
+              isDesktopCollapsed={isDesktopSidebarCollapsed}
+              onNavigate={() => setIsMobileSidebarOpen(false)}
+            />
+            <main
+              key={pathname}
+              className={[
+                "keep-main min-w-0 flex-1 px-4 py-6 transition-[margin] duration-200 ease-out md:px-8",
+                isDesktopSidebarCollapsed ? "md:ml-20" : "md:ml-72",
+                "animate-page-in"
+              ].join(" ")}
+            >
+              {children}
+            </main>
+          </div>
         </div>
-      </div>
+      </ConfirmDialogProvider>
     </LanguageProvider>
   );
 }

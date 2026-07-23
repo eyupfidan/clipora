@@ -5,6 +5,7 @@ import { Prisma } from "@prisma/client";
 import { requireUserId } from "@/lib/auth/current-user";
 import { prisma } from "@/lib/database/prisma";
 import { DEFAULT_NOTE_COLOR } from "@/lib/notes/colors";
+import { restoreMissingDefaultLabels } from "@/lib/notes/default-labels";
 import {
   deleteStoredAttachments,
   getAttachmentFiles,
@@ -250,6 +251,18 @@ export async function createLabel(name: string) {
 
   revalidateAll();
   return { ok: true };
+}
+
+export async function restoreDefaultLabels() {
+  const userId = await requireUserId();
+
+  try {
+    const restoredCount = await restoreMissingDefaultLabels(userId);
+    revalidateAll();
+    return { ok: true, restoredCount };
+  } catch {
+    return { ok: false, error: "Default labels could not be restored." };
+  }
 }
 
 export async function deleteLabel(id: string) {

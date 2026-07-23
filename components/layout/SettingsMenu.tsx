@@ -1,14 +1,44 @@
 "use client";
 
-import { Check, Settings } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { Check, LoaderCircle, RotateCcw, Settings } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { restoreDefaultLabels } from "@/app/actions/note-actions";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { LANGUAGES, type LanguageCode } from "@/lib/i18n";
 
 export function SettingsMenu() {
+  const router = useRouter();
   const { language, setLanguage, t } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
+  const [restoreMessage, setRestoreMessage] = useState("");
+  const [restoreError, setRestoreError] = useState(false);
+  const [isRestoring, startRestoreTransition] = useTransition();
   const menuRef = useRef<HTMLDivElement>(null);
+
+  function handleRestoreDefaultLabels() {
+    setRestoreMessage("");
+    setRestoreError(false);
+
+    startRestoreTransition(async () => {
+      const result = await restoreDefaultLabels();
+      if (!result.ok) {
+        setRestoreError(true);
+        setRestoreMessage(t("restoreDefaultLabelsError"));
+        return;
+      }
+
+      setRestoreMessage(
+        result.restoredCount === 0
+          ? t("restoreDefaultLabelsNone")
+          : t("restoreDefaultLabelsSuccess").replace(
+              "{count}",
+              String(result.restoredCount)
+            )
+      );
+      router.refresh();
+    });
+  }
 
   useEffect(() => {
     if (!isOpen) return;
@@ -49,7 +79,7 @@ export function SettingsMenu() {
       {isOpen ? (
         <div
           role="menu"
-          className="absolute right-0 top-[calc(100%+0.5rem)] z-50 w-56 overflow-hidden rounded-2xl border border-[#dadce0] bg-white p-2 shadow-[0_8px_28px_rgba(60,64,67,0.24)] animate-page-in"
+          className="absolute right-0 top-[calc(100%+0.5rem)] z-50 w-72 overflow-hidden rounded-2xl border border-[#dadce0] bg-white p-2 shadow-[0_8px_28px_rgba(60,64,67,0.24)] animate-page-in"
         >
           <p className="px-3 pb-2 pt-1 text-xs font-semibold uppercase tracking-wide text-[#5f6368]">
             {t("language")}
@@ -71,6 +101,41 @@ export function SettingsMenu() {
                 {language === item.code ? <Check size={17} className="text-[#1a73e8]" /> : null}
               </button>
             ))}
+          </div>
+          <div className="mt-2 border-t border-[#e0e0e0] px-3 pb-2 pt-3">
+            <p className="text-sm font-medium text-[#3c4043]">
+              {t("restoreDefaultLabels")}
+            </p>
+            <p className="mt-1 text-xs leading-5 text-[#5f6368]">
+              {t("restoreDefaultLabelsDescription")}
+            </p>
+            <button
+              type="button"
+              role="menuitem"
+              disabled={isRestoring}
+              className="mt-3 flex w-full items-center justify-center gap-2 rounded-full border border-[#dadce0] px-3 py-2 text-sm font-medium text-[#1a73e8] transition hover:bg-[#f8fafd] disabled:cursor-wait disabled:opacity-60"
+              onClick={handleRestoreDefaultLabels}
+            >
+              {isRestoring ? (
+                <LoaderCircle size={16} className="animate-spin" aria-hidden />
+              ) : (
+                <RotateCcw size={16} aria-hidden />
+              )}
+              {isRestoring
+                ? t("restoringDefaultLabels")
+                : t("restoreDefaultLabelsButton")}
+            </button>
+            {restoreMessage ? (
+              <p
+                role="status"
+                className={[
+                  "mt-2 text-xs leading-5",
+                  restoreError ? "text-[#d93025]" : "text-[#188038]"
+                ].join(" ")}
+              >
+                {restoreMessage}
+              </p>
+            ) : null}
           </div>
         </div>
       ) : null}

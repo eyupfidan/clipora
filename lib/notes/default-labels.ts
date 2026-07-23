@@ -11,6 +11,42 @@ export const DEFAULT_LABELS = [
   { name: "Documents", icon: "file-text" }
 ] as const;
 
+export async function restoreMissingDefaultLabels(userId: string) {
+  return prisma.$transaction(async (transaction) => {
+    const existingLabels = await transaction.label.findMany({
+      where: {
+        userId,
+        name: { in: DEFAULT_LABELS.map((label) => label.name) }
+      },
+      select: { name: true }
+    });
+    const existingNames = new Set(existingLabels.map((label) => label.name));
+    const missingLabels = DEFAULT_LABELS.filter((label) => !existingNames.has(label.name));
+
+    if (missingLabels.length === 0) {
+      return 0;
+    }
+
+    const lastLabel = await transaction.label.findFirst({
+      where: { userId },
+      orderBy: { position: "desc" },
+      select: { position: true }
+    });
+    const firstPosition = (lastLabel?.position ?? -1) + 1;
+    const result = await transaction.label.createMany({
+      data: missingLabels.map((label, index) => ({
+        userId,
+        name: label.name,
+        icon: label.icon,
+        position: firstPosition + index
+      })),
+      skipDuplicates: true
+    });
+
+    return result.count;
+  });
+}
+
 export async function initializeDefaultLabels(userId: string) {
   await prisma.$transaction(async (transaction) => {
     const user = await transaction.user.findUnique({

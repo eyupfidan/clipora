@@ -17,6 +17,7 @@ import { JournalEntryModal } from "@/components/journal/JournalEntryModal";
 import { NoteContentPreview } from "@/components/notes/cards/NoteContentPreview";
 import { NoteImageGrid } from "@/components/notes/images/NoteImageGrid";
 import { useLanguage } from "@/components/providers/LanguageProvider";
+import { useConfirmDialog } from "@/components/ui/ConfirmDialog";
 import type { JournalEntrySummary } from "@/types/journal";
 
 function getInitialDate(month: string) {
@@ -35,6 +36,7 @@ export function JournalMonthView({
 }) {
   const router = useRouter();
   const { language, t } = useLanguage();
+  const confirm = useConfirmDialog();
   const [isCreating, setIsCreating] = useState(false);
   const [selectedEntry, setSelectedEntry] =
     useState<JournalEntrySummary | null>(null);
@@ -52,8 +54,12 @@ export function JournalMonthView({
     return t("journalSaveError");
   }
 
-  function removeEntry(entry: JournalEntrySummary) {
-    if (!window.confirm(t("deleteJournalEntryConfirm"))) return;
+  async function removeEntry(entry: JournalEntrySummary) {
+    const confirmed = await confirm({
+      message: t("deleteJournalEntryConfirm"),
+      confirmLabel: t("deleteJournalEntry")
+    });
+    if (!confirmed) return;
 
     setDeleteError("");
     setDeletingEntryId(entry.id);

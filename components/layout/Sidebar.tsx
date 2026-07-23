@@ -43,6 +43,7 @@ import { useRef, useState, useTransition } from "react";
 import { clsx } from "clsx";
 import { deleteLabel, reorderLabels } from "@/app/actions/note-actions";
 import { useLanguage } from "@/components/providers/LanguageProvider";
+import { useConfirmDialog } from "@/components/ui/ConfirmDialog";
 import type { TranslationKey } from "@/lib/i18n";
 import type { LabelWithNoteCount } from "@/types/note";
 
@@ -199,6 +200,7 @@ export function Sidebar({ labels, isMobileOpen, isDesktopCollapsed, onNavigate }
   const [activeLabelId, setActiveLabelId] = useState<string | null>(null);
   const saveQueue = useRef(Promise.resolve());
   const { t } = useLanguage();
+  const confirm = useConfirmDialog();
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: { distance: 3 }
@@ -213,8 +215,12 @@ export function Sidebar({ labels, isMobileOpen, isDesktopCollapsed, onNavigate }
     setOrderedLabels(labels);
   }
 
-  function handleDeleteLabel(id: string, name: string, href: string) {
-    if (!window.confirm(t("deleteLabelConfirm").replace("{name}", name))) return;
+  async function handleDeleteLabel(id: string, name: string, href: string) {
+    const confirmed = await confirm({
+      message: t("deleteLabelConfirm").replace("{name}", name),
+      confirmLabel: t("deleteLabel")
+    });
+    if (!confirmed) return;
 
     startTransition(async () => {
       const result = await deleteLabel(id);

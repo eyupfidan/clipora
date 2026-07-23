@@ -32,6 +32,7 @@ import {
 } from "@/components/notes/images/useNoteImageDraft";
 import { JournalDatePicker } from "@/components/journal/JournalDatePicker";
 import { useLanguage } from "@/components/providers/LanguageProvider";
+import { useConfirmDialog } from "@/components/ui/ConfirmDialog";
 import type { TranslationKey } from "@/lib/i18n";
 import { NOTE_IMAGE_ACCEPT } from "@/lib/notes/image-constants";
 import {
@@ -82,6 +83,7 @@ export function JournalEntryModal({
   const [error, setError] = useState("");
   const [isPending, startTransition] = useTransition();
   const { t } = useLanguage();
+  const confirm = useConfirmDialog();
   const {
     storedImages,
     pendingImages,
@@ -202,8 +204,13 @@ export function JournalEntryModal({
     });
   }
 
-  function remove() {
-    if (!entry || !window.confirm(t("deleteJournalEntryConfirm"))) return;
+  async function remove() {
+    if (!entry) return;
+    const confirmed = await confirm({
+      message: t("deleteJournalEntryConfirm"),
+      confirmLabel: t("deleteJournalEntry")
+    });
+    if (!confirmed) return;
 
     startTransition(async () => {
       const result = await deleteJournalEntry(entry.id);
