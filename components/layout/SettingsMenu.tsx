@@ -1,15 +1,17 @@
 "use client";
 
-import { Check, LoaderCircle, RotateCcw, Settings } from "lucide-react";
+import { Check, LoaderCircle, Monitor, Moon, RotateCcw, Settings, Sun } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { restoreDefaultLabels } from "@/app/actions/note-actions";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { LANGUAGES, type LanguageCode } from "@/lib/i18n";
+import { useTheme, type ThemePreference } from "@/components/providers/ThemeProvider";
 
 export function SettingsMenu() {
   const router = useRouter();
   const { language, setLanguage, t } = useLanguage();
+  const { theme, setTheme } = useTheme();
   const [isOpen, setIsOpen] = useState(false);
   const [restoreMessage, setRestoreMessage] = useState("");
   const [restoreError, setRestoreError] = useState(false);
@@ -81,6 +83,32 @@ export function SettingsMenu() {
           role="menu"
           className="absolute right-0 top-[calc(100%+0.5rem)] z-50 w-72 overflow-hidden rounded-2xl border border-[#dadce0] bg-white p-2 shadow-[0_8px_28px_rgba(60,64,67,0.24)] animate-page-in"
         >
+          <p className="px-3 pb-2 pt-1 text-xs font-semibold uppercase tracking-wide text-[#5f6368]">
+            {t("appearance")}
+          </p>
+          <div className="grid grid-cols-3 gap-1" role="group" aria-label={t("appearance")}>
+            {([
+              ["light", t("themeLight"), Sun],
+              ["dark", t("themeDark"), Moon],
+              ["system", t("themeSystem"), Monitor]
+            ] as const).map(([value, label, Icon]) => (
+              <button
+                key={value}
+                type="button"
+                role="menuitemradio"
+                aria-checked={theme === value}
+                className={[
+                  "flex flex-col items-center gap-1.5 rounded-xl px-2 py-2.5 text-xs text-[#3c4043] transition hover:bg-[#f1f3f4]",
+                  theme === value ? "bg-[#e8f0fe] text-[#1a73e8]" : ""
+                ].join(" ")}
+                onClick={() => setTheme(value as ThemePreference)}
+              >
+                <Icon size={18} aria-hidden />
+                <span>{label}</span>
+              </button>
+            ))}
+          </div>
+          <div className="my-2 border-t border-[#e0e0e0]" />
           <p className="px-3 pb-2 pt-1 text-xs font-semibold uppercase tracking-wide text-[#5f6368]">
             {t("language")}
           </p>

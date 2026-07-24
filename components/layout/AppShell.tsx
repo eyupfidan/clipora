@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import type { Session } from "next-auth";
 import { Header } from "@/components/layout/Header";
 import { LanguageProvider } from "@/components/providers/LanguageProvider";
+import { ThemeProvider, type ThemePreference } from "@/components/providers/ThemeProvider";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { ConfirmDialogProvider } from "@/components/ui/ConfirmDialog";
 import type { LanguageCode } from "@/lib/i18n";
@@ -14,6 +15,7 @@ type AppShellProps = {
   labels: LabelWithNoteCount[];
   initialLanguage: LanguageCode;
   initialSidebarCollapsed: boolean;
+  initialTheme: ThemePreference;
   user: Session["user"] | null;
   children: React.ReactNode;
 };
@@ -49,6 +51,7 @@ export function AppShell({
   labels,
   initialLanguage,
   initialSidebarCollapsed,
+  initialTheme,
   user,
   children
 }: AppShellProps) {
@@ -72,17 +75,20 @@ export function AppShell({
 
   if (!user || pathname.startsWith("/auth") || isPublicPage) {
     return (
-      <LanguageProvider initialLanguage={initialLanguage}>
-        <ConfirmDialogProvider>
-          <div className="min-h-screen bg-[#f8fafd]">{children}</div>
-        </ConfirmDialogProvider>
-      </LanguageProvider>
+      <ThemeProvider initialTheme={initialTheme}>
+        <LanguageProvider initialLanguage={initialLanguage}>
+          <ConfirmDialogProvider>
+            <div className="min-h-screen bg-[#f8fafd]">{children}</div>
+          </ConfirmDialogProvider>
+        </LanguageProvider>
+      </ThemeProvider>
     );
   }
 
   return (
-    <LanguageProvider initialLanguage={initialLanguage}>
-      <ConfirmDialogProvider>
+    <ThemeProvider initialTheme={initialTheme}>
+      <LanguageProvider initialLanguage={initialLanguage}>
+        <ConfirmDialogProvider>
         <div className="min-h-screen bg-white">
           <Suspense
             fallback={
@@ -118,7 +124,8 @@ export function AppShell({
             </main>
           </div>
         </div>
-      </ConfirmDialogProvider>
-    </LanguageProvider>
+        </ConfirmDialogProvider>
+      </LanguageProvider>
+    </ThemeProvider>
   );
 }

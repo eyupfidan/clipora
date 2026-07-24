@@ -8,6 +8,7 @@ import { authOptions } from "@/lib/auth/config";
 import { DEFAULT_LANGUAGE, LANGUAGES, type LanguageCode } from "@/lib/i18n";
 import { getLabelsForUser } from "@/lib/notes/queries";
 import { DEFAULT_DESCRIPTION, getSiteUrl, SITE_NAME } from "@/lib/seo/site";
+import type { ThemePreference } from "@/components/providers/ThemeProvider";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -44,6 +45,11 @@ export default async function RootLayout({
   const storedLanguage = cookieStore.get("keep-notes-language")?.value;
   const initialSidebarCollapsed =
     cookieStore.get("keep-notes-sidebar-collapsed")?.value === "true";
+  const storedTheme = cookieStore.get("keep-notes-theme")?.value;
+  const initialTheme: ThemePreference =
+    storedTheme === "light" || storedTheme === "dark" || storedTheme === "system"
+      ? storedTheme
+      : "system";
   const initialLanguage: LanguageCode = LANGUAGES.some((language) => language.code === storedLanguage)
     ? (storedLanguage as LanguageCode)
     : DEFAULT_LANGUAGE;
@@ -53,13 +59,14 @@ export default async function RootLayout({
   return (
     <html
       lang={initialLanguage}
+      data-theme={initialTheme === "dark" ? "dark" : "light"}
       data-keep-sidebar-collapsed={String(initialSidebarCollapsed)}
       suppressHydrationWarning
     >
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var k="keep-notes-sidebar-collapsed";var v=localStorage.getItem(k);if(v==="true"||v==="false"){document.documentElement.dataset.keepSidebarCollapsed=v;document.cookie=k+"="+v+"; path=/; max-age=31536000; samesite=lax";}}catch(e){}`
+            __html: `try{var k="keep-notes-sidebar-collapsed",v=localStorage.getItem(k);if(v==="true"||v==="false"){document.documentElement.dataset.keepSidebarCollapsed=v;document.cookie=k+"="+v+"; path=/; max-age=31536000; samesite=lax";}var t=localStorage.getItem("keep-notes-theme")||"${initialTheme}",d=t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme:dark)").matches);document.documentElement.dataset.theme=d?"dark":"light";document.documentElement.style.colorScheme=d?"dark":"light";}catch(e){}`
           }}
         />
       </head>
@@ -68,6 +75,7 @@ export default async function RootLayout({
           labels={labels}
           initialLanguage={initialLanguage}
           initialSidebarCollapsed={initialSidebarCollapsed}
+          initialTheme={initialTheme}
           user={session?.user ?? null}
         >
           {children}
