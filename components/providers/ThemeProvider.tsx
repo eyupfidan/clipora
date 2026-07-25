@@ -18,7 +18,7 @@ function applyTheme(theme: ThemePreference) {
     (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
 
   document.documentElement.dataset.theme = isDark ? "dark" : "light";
-  document.documentElement.style.colorScheme = isDark ? "dark" : "light";
+  document.documentElement.style.removeProperty("color-scheme");
 }
 
 export function ThemeProvider({

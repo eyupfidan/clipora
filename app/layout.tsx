@@ -66,7 +66,7 @@ export default async function RootLayout({
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var k="keep-notes-sidebar-collapsed",v=localStorage.getItem(k);if(v==="true"||v==="false"){document.documentElement.dataset.keepSidebarCollapsed=v;document.cookie=k+"="+v+"; path=/; max-age=31536000; samesite=lax";}var t=localStorage.getItem("keep-notes-theme")||"${initialTheme}",d=t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme:dark)").matches);document.documentElement.dataset.theme=d?"dark":"light";document.documentElement.style.colorScheme=d?"dark":"light";}catch(e){}`
+            __html: `try{var k="keep-notes-sidebar-collapsed",v=localStorage.getItem(k);if(v==="true"||v==="false"){document.documentElement.dataset.keepSidebarCollapsed=v;document.cookie=k+"="+v+"; path=/; max-age=31536000; samesite=lax";}var t=localStorage.getItem("keep-notes-theme")||"${initialTheme}",d=t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme:dark)").matches);document.documentElement.dataset.theme=d?"dark":"light";document.documentElement.style.removeProperty("color-scheme");}catch(e){}`
           }}
         />
       </head>

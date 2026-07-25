@@ -181,7 +181,7 @@ export function LandingPage() {
                     {sampleNotes.map((note, index) => (
                       <div
                         key={note.title}
-                        className="keep-colored-surface rounded-xl border border-black/10 p-3.5 shadow-[0_1px_2px_rgba(60,64,67,0.08)] sm:p-4"
+                        className="rounded-xl border border-black/10 p-3.5 shadow-[0_1px_2px_rgba(60,64,67,0.08)] sm:p-4"
                         style={{
                           backgroundColor: note.color,
                           marginTop: index === 1 || index === 3 ? "18px" : undefined

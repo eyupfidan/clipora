@@ -96,7 +96,7 @@ export function ConfirmDialogProvider({ children }: { children: React.ReactNode 
       {pending
         ? createPortal(
             <div
-              className="fixed inset-0 z-[100] grid place-items-center bg-black/40 p-4 animate-fade-in"
+              className="keep-panel fixed inset-0 z-[100] grid place-items-center bg-black/40 p-4 animate-fade-in"
               onMouseDown={(event) => {
                 if (event.target === event.currentTarget) close(false);
               }}

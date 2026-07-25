@@ -319,7 +319,7 @@ export function NoteModal({ note, labels, onClose }: NoteModalProps) {
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[100] flex animate-fade-in items-center justify-center overflow-y-auto bg-black/55 p-5 sm:p-4"
+      className="keep-panel fixed inset-0 z-[100] flex animate-fade-in items-center justify-center overflow-y-auto bg-black/55 p-5 sm:p-4"
       onMouseDown={requestClose}
     >
       <div

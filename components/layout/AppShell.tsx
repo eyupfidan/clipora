@@ -89,7 +89,7 @@ export function AppShell({
     <ThemeProvider initialTheme={initialTheme}>
       <LanguageProvider initialLanguage={initialLanguage}>
         <ConfirmDialogProvider>
-        <div className="min-h-screen bg-white">
+        <div className="keep-panel keep-panel-surface min-h-screen bg-white">
           <Suspense
             fallback={
               <div className="sticky top-0 z-40 h-16 border-b border-[#e0e0e0] bg-white" />

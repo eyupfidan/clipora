@@ -277,7 +277,7 @@ export function JournalEntryModal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[100] flex animate-fade-in items-center justify-center overflow-y-auto bg-[#202124]/60 p-3 backdrop-blur-[2px] sm:p-5"
+      className="keep-panel fixed inset-0 z-[100] flex animate-fade-in items-center justify-center overflow-y-auto bg-[#202124]/60 p-3 backdrop-blur-[2px] sm:p-5"
       onMouseDown={() => !isPending && onClose()}
     >
       <section
