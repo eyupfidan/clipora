@@ -3,7 +3,6 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import {
   DEFAULT_LANGUAGE,
-  LANGUAGES,
   translations,
   type LanguageCode,
   type TranslationKey
@@ -17,10 +16,6 @@ type LanguageContextValue = {
 
 const LanguageContext = createContext<LanguageContextValue | null>(null);
 
-function isLanguageCode(value: string | null): value is LanguageCode {
-  return LANGUAGES.some((language) => language.code === value);
-}
-
 export function LanguageProvider({
   children,
   initialLanguage = DEFAULT_LANGUAGE
@@ -31,13 +26,8 @@ export function LanguageProvider({
   const [language, setLanguageState] = useState<LanguageCode>(initialLanguage);
 
   useEffect(() => {
-    const storedLanguage = window.localStorage.getItem("keep-notes-language");
-    if (isLanguageCode(storedLanguage) && storedLanguage !== language) {
-      // Sync client-only storage after hydration without blocking the initial render.
-      queueMicrotask(() => {
-        setLanguageState(storedLanguage);
-      });
-    }
+    window.localStorage.setItem("keep-notes-language", language);
+    document.documentElement.lang = language;
   }, [language]);
 
   function setLanguage(nextLanguage: LanguageCode) {
