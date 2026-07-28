@@ -14,6 +14,7 @@ type NoteContentPreviewProps = {
   compact?: boolean;
   onChecklistToggle?: (index: number, checked: boolean) => void;
   disabled?: boolean;
+  searchQuery?: string;
 };
 
 export function NoteContentPreview({
@@ -21,6 +22,7 @@ export function NoteContentPreview({
   compact,
   onChecklistToggle,
   disabled,
+  searchQuery,
 }: NoteContentPreviewProps) {
   const { t } = useLanguage();
 
@@ -68,6 +70,7 @@ export function NoteContentPreview({
             />
             <LinkedText
               text={item.text}
+              highlight={searchQuery}
               className={
                 item.checked
                   ? "min-w-0 break-words [overflow-wrap:anywhere] text-[#5f6368] line-through"
@@ -93,7 +96,7 @@ export function NoteContentPreview({
           : "mt-2 whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-sm leading-6"
       }
     >
-      <LinkedText text={content} />
+      <LinkedText text={content} highlight={searchQuery} />
     </p>
   );
 }

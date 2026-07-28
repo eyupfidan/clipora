@@ -30,6 +30,7 @@ export default async function LabelPage({ params, searchParams }: LabelPageProps
       page="label"
       heading={label}
       emptyTextKey={queryParams?.q ? "emptyLabelSearch" : "emptyLabel"}
+      searchQuery={queryParams?.q}
     />
   );
 }

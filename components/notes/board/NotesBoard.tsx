@@ -17,6 +17,7 @@ type NotesBoardProps = {
   heading?: string;
   headingKey?: TranslationKey;
   emptyTextKey: TranslationKey;
+  searchQuery?: string;
 };
 
 export function NotesBoard({
@@ -26,7 +27,8 @@ export function NotesBoard({
   page,
   heading,
   headingKey,
-  emptyTextKey
+  emptyTextKey,
+  searchQuery,
 }: NotesBoardProps) {
   const [selectedNote, setSelectedNote] = useState<NoteWithLabels | null>(null);
   const { t } = useLanguage();
@@ -55,6 +57,7 @@ export function NotesBoard({
                 notes={pinnedNotes}
                 view={view}
                 onOpen={setSelectedNote}
+                searchQuery={searchQuery}
               />
             </section>
           ) : null}
@@ -70,6 +73,7 @@ export function NotesBoard({
                 notes={otherNotes}
                 view={view}
                 onOpen={setSelectedNote}
+                searchQuery={searchQuery}
               />
             </section>
           ) : null}

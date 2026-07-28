@@ -25,6 +25,7 @@ export default async function TrashPage({ searchParams }: TrashPageProps) {
       page="trash"
       headingKey="trash"
       emptyTextKey={params?.q ? "emptyTrashSearch" : "emptyTrash"}
+      searchQuery={params?.q}
     />
   );
 }

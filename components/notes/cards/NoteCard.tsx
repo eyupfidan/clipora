@@ -11,6 +11,7 @@ import {
 } from "@/app/actions/note-actions";
 import { NoteAttachmentList } from "@/components/notes/attachments/NoteAttachmentList";
 import { LinkPreviewList } from "@/components/notes/cards/LinkPreviewList";
+import { HighlightedText } from "@/components/notes/cards/HighlightedText";
 import { NoteContentPreview } from "@/components/notes/cards/NoteContentPreview";
 import { NoteToolbar } from "@/components/notes/controls/NoteToolbar";
 import { NoteImageGrid } from "@/components/notes/images/NoteImageGrid";
@@ -25,6 +26,7 @@ type NoteCardProps = {
   view: NotesViewMode;
   onOpen: (note: NoteWithLabels) => void;
   isDragging?: boolean;
+  searchQuery?: string;
 };
 
 export function NoteCard({
@@ -32,6 +34,7 @@ export function NoteCard({
   view,
   onOpen,
   isDragging = false,
+  searchQuery,
 }: NoteCardProps) {
   const router = useRouter();
   const [hidden, setHidden] = useState(false);
@@ -109,7 +112,7 @@ export function NoteCard({
                     : "text-xl leading-6",
                 ].join(" ")}
               >
-                {note.title}
+                <HighlightedText text={note.title} query={searchQuery} />
               </h3>
             ) : null}
             <NoteContentPreview
@@ -117,6 +120,7 @@ export function NoteCard({
               compact
               disabled={isPending}
               onChecklistToggle={toggleChecklistItem}
+              searchQuery={searchQuery}
             />
           </div>
         </div>

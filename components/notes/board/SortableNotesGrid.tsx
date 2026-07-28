@@ -30,16 +30,19 @@ type SortableNotesGridProps = {
   notes: NoteWithLabels[];
   view: NotesViewMode;
   onOpen: (note: NoteWithLabels) => void;
+  searchQuery?: string;
 };
 
 function SortableNote({
   note,
   view,
   onOpen,
+  searchQuery,
 }: {
   note: NoteWithLabels;
   view: NotesViewMode;
   onOpen: (note: NoteWithLabels) => void;
+  searchQuery?: string;
 }) {
   const {
     attributes,
@@ -79,6 +82,7 @@ function SortableNote({
         view={view}
         onOpen={onOpen}
         isDragging={isDragging}
+        searchQuery={searchQuery}
       />
     </div>
   );
@@ -89,6 +93,7 @@ export function SortableNotesGrid({
   notes,
   view,
   onOpen,
+  searchQuery,
 }: SortableNotesGridProps) {
   const incomingIds = notes.map((note) => note.id);
   const incomingMembership = [...incomingIds].sort().join(":");
@@ -146,6 +151,7 @@ export function SortableNotesGrid({
               note={note}
               view={view}
               onOpen={onOpen}
+              searchQuery={searchQuery}
             />
           ))}
         </MasonryGrid>

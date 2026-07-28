@@ -1,17 +1,23 @@
 "use client";
 
 import { extractUrls } from "@/lib/notes/note-content";
+import { HighlightedText } from "@/components/notes/cards/HighlightedText";
 
 type LinkedTextProps = {
   text: string;
   className?: string;
+  highlight?: string;
 };
 
-export function LinkedText({ text, className }: LinkedTextProps) {
+export function LinkedText({ text, className, highlight }: LinkedTextProps) {
   const urls = extractUrls(text);
 
   if (urls.length === 0) {
-    return <span className={className}>{text}</span>;
+    return (
+      <span className={className}>
+        <HighlightedText text={text} query={highlight} />
+      </span>
+    );
   }
 
   const parts: React.ReactNode[] = [];
@@ -22,7 +28,14 @@ export function LinkedText({ text, className }: LinkedTextProps) {
     if (index === -1) return;
 
     if (index > cursor) {
-      parts.push(text.slice(cursor, index));
+      const precedingText = text.slice(cursor, index);
+      parts.push(
+        <HighlightedText
+          key={`text-${cursor}`}
+          text={precedingText}
+          query={highlight}
+        />,
+      );
     }
 
     parts.push(
@@ -35,14 +48,20 @@ export function LinkedText({ text, className }: LinkedTextProps) {
         onClick={(event) => event.stopPropagation()}
         onMouseDown={(event) => event.stopPropagation()}
       >
-        {url}
+        <HighlightedText text={url} query={highlight} />
       </a>
     );
     cursor = index + url.length;
   });
 
   if (cursor < text.length) {
-    parts.push(text.slice(cursor));
+    parts.push(
+      <HighlightedText
+        key={`text-${cursor}`}
+        text={text.slice(cursor)}
+        query={highlight}
+      />,
+    );
   }
 
   return <span className={className}>{parts}</span>;

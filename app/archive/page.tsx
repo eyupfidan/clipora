@@ -25,6 +25,7 @@ export default async function ArchivePage({ searchParams }: ArchivePageProps) {
       page="archive"
       headingKey="archive"
       emptyTextKey={params?.q ? "emptyArchiveSearch" : "emptyArchive"}
+      searchQuery={params?.q}
     />
   );
 }

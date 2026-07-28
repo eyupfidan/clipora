@@ -49,6 +49,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       view={view}
       page="active"
       emptyTextKey={params?.q ? "emptySearch" : "emptyNotes"}
+      searchQuery={params?.q}
     />
   );
 }
