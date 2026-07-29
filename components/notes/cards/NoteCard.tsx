@@ -1,7 +1,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useOptimistic, useState, useTransition } from "react";
+import {
+  useEffect,
+  useOptimistic,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 import {
   hardDeleteNote,
   setNoteArchived,
@@ -41,6 +47,32 @@ export function NoteCard({
   const [isRemoving, setIsRemoving] = useState(false);
   const [content, setOptimisticContent] = useOptimistic(note.content);
   const [isPending, startTransition] = useTransition();
+  const previewRef = useRef<HTMLDivElement>(null);
+  const [hasOverflow, setHasOverflow] = useState(false);
+
+  useEffect(() => {
+    const preview = previewRef.current;
+    if (!preview) return;
+
+    const updateOverflow = () => {
+      setHasOverflow(preview.scrollHeight > preview.clientHeight + 1);
+    };
+    const resizeObserver = new ResizeObserver(updateOverflow);
+    const mutationObserver = new MutationObserver(updateOverflow);
+
+    updateOverflow();
+    resizeObserver.observe(preview);
+    mutationObserver.observe(preview, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    });
+
+    return () => {
+      resizeObserver.disconnect();
+      mutationObserver.disconnect();
+    };
+  }, [content]);
 
   function runAction(action: () => Promise<unknown>, hide = true) {
     if (hide) setIsRemoving(true);
@@ -74,7 +106,7 @@ export function NoteCard({
       role="button"
       tabIndex={0}
       className={[
-        "group relative w-full max-w-full cursor-pointer overflow-hidden rounded-lg border border-[#dadce0] transition-[opacity,transform,box-shadow,border-color] duration-200 animate-page-in hover:-translate-y-0.5 hover:shadow-keep focus:outline-none focus:ring-2 focus:ring-[#1a73e8]",
+        "group relative flex max-h-80 w-full max-w-full cursor-pointer flex-col overflow-hidden rounded-lg border border-[#dadce0] transition-[opacity,transform,box-shadow,border-color] duration-200 animate-page-in hover:-translate-y-0.5 hover:shadow-keep focus:outline-none focus:ring-2 focus:ring-[#1a73e8]",
         isDragging
           ? "scale-[1.015] rotate-[0.35deg] shadow-[0_14px_32px_rgba(60,64,67,0.28)] ring-1 ring-black/5"
           : "",
@@ -86,59 +118,73 @@ export function NoteCard({
         if (event.key === "Enter") onOpen(note);
       }}
     >
-      <NoteImageGrid
-        images={note.images.map((image) => ({
-          id: image.id,
-          src: `/api/note-images/${image.id}?variant=thumbnail`,
-          alt: image.originalName,
-        }))}
-      />
-      {note.title || content ? (
-        <div
-          className={[
-            "flex items-start gap-3",
-            view === "grid"
-              ? "px-3 pb-3 pt-3 sm:px-5 sm:pb-4 sm:pt-5"
-              : "px-5 pb-4 pt-5",
-          ].join(" ")}
-        >
-          <div className="min-w-0 flex-1">
-            {note.title ? (
-              <h3
-                className={[
-                  "whitespace-pre-wrap break-words [overflow-wrap:anywhere] font-normal text-[#202124]",
-                  view === "grid"
-                    ? "text-base leading-5 sm:text-xl sm:leading-6"
-                    : "text-xl leading-6",
-                ].join(" ")}
-              >
-                <HighlightedText text={note.title} query={searchQuery} />
-              </h3>
-            ) : null}
-            <NoteContentPreview
-              content={content}
-              compact
-              disabled={isPending}
-              onChecklistToggle={toggleChecklistItem}
-              searchQuery={searchQuery}
-            />
+      <div
+        ref={previewRef}
+        className="relative min-h-0 flex-1 overflow-hidden"
+      >
+        <NoteImageGrid
+          images={note.images.map((image) => ({
+            id: image.id,
+            src: `/api/note-images/${image.id}?variant=thumbnail`,
+            alt: image.originalName,
+          }))}
+        />
+        {note.title || content ? (
+          <div
+            className={[
+              "flex items-start gap-3",
+              view === "grid"
+                ? "px-3 pb-3 pt-3 sm:px-5 sm:pb-4 sm:pt-5"
+                : "px-5 pb-4 pt-5",
+            ].join(" ")}
+          >
+            <div className="min-w-0 flex-1">
+              {note.title ? (
+                <h3
+                  className={[
+                    "whitespace-pre-wrap break-words [overflow-wrap:anywhere] font-normal text-[#202124]",
+                    view === "grid"
+                      ? "text-base leading-5 sm:text-xl sm:leading-6"
+                      : "text-xl leading-6",
+                  ].join(" ")}
+                >
+                  <HighlightedText text={note.title} query={searchQuery} />
+                </h3>
+              ) : null}
+              <NoteContentPreview
+                content={content}
+                compact
+                disabled={isPending}
+                onChecklistToggle={toggleChecklistItem}
+                searchQuery={searchQuery}
+              />
+            </div>
           </div>
-        </div>
-      ) : null}
-      <LinkPreviewList content={content} compact />
-      <NoteAttachmentList
-        className="px-3 pb-3 pt-2 sm:px-5 sm:pb-4"
-        items={note.attachments.map((attachment) => ({
-          id: attachment.id,
-          name: attachment.originalName,
-          size: attachment.size,
-          href: `/api/note-attachments/${attachment.id}`,
-        }))}
-      />
+        ) : null}
+        <LinkPreviewList content={content} compact />
+        <NoteAttachmentList
+          className="px-3 pb-3 pt-2 sm:px-5 sm:pb-4"
+          items={note.attachments.map((attachment) => ({
+            id: attachment.id,
+            name: attachment.originalName,
+            size: attachment.size,
+            href: `/api/note-attachments/${attachment.id}`,
+          }))}
+        />
+        {hasOverflow ? (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-12"
+            style={{
+              background: `linear-gradient(to bottom, transparent, ${note.color} 45%)`,
+            }}
+          />
+        ) : null}
+      </div>
       {note.labels.length > 0 ? (
         <div
           className={[
-            "flex flex-wrap",
+            "max-h-14 shrink-0 overflow-hidden flex flex-wrap",
             view === "grid"
               ? "gap-1 px-3 pb-3 pt-2 sm:gap-2 sm:px-5 sm:pb-4 sm:pt-3"
               : "gap-2 px-5 pb-4 pt-3",
@@ -157,9 +203,7 @@ export function NoteCard({
       <div
         className={[
           "z-10 w-fit rounded-full bg-white/90 opacity-100 shadow-sm transition md:opacity-0 md:group-hover:opacity-100",
-          view === "grid"
-            ? "relative bottom-auto right-auto top-auto mb-2 ml-auto mr-2 sm:absolute sm:right-2 sm:top-2 sm:mb-0 sm:ml-0 sm:mr-0"
-            : "absolute right-2 top-2",
+          "absolute right-2 top-2",
         ].join(" ")}
       >
         <NoteToolbar
