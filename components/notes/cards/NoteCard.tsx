@@ -47,11 +47,11 @@ export function NoteCard({
   const [isRemoving, setIsRemoving] = useState(false);
   const [content, setOptimisticContent] = useOptimistic(note.content);
   const [isPending, startTransition] = useTransition();
-  const previewRef = useRef<HTMLDivElement>(null);
+  const textPreviewRef = useRef<HTMLDivElement>(null);
   const [hasOverflow, setHasOverflow] = useState(false);
 
   useEffect(() => {
-    const preview = previewRef.current;
+    const preview = textPreviewRef.current;
     if (!preview) return;
 
     const updateOverflow = () => {
@@ -106,7 +106,7 @@ export function NoteCard({
       role="button"
       tabIndex={0}
       className={[
-        "group relative flex max-h-80 w-full max-w-full cursor-pointer flex-col overflow-hidden rounded-lg border border-[#dadce0] transition-[opacity,transform,box-shadow,border-color] duration-200 animate-page-in hover:-translate-y-0.5 hover:shadow-keep focus:outline-none focus:ring-2 focus:ring-[#1a73e8]",
+        "group relative flex max-h-96 w-full max-w-full cursor-pointer flex-col overflow-hidden rounded-lg border border-[#dadce0] transition-[opacity,transform,box-shadow,border-color] duration-200 animate-page-in hover:-translate-y-0.5 hover:shadow-keep focus:outline-none focus:ring-2 focus:ring-[#1a73e8]",
         isDragging
           ? "scale-[1.015] rotate-[0.35deg] shadow-[0_14px_32px_rgba(60,64,67,0.28)] ring-1 ring-black/5"
           : "",
@@ -118,11 +118,9 @@ export function NoteCard({
         if (event.key === "Enter") onOpen(note);
       }}
     >
-      <div
-        ref={previewRef}
-        className="relative min-h-0 flex-1 overflow-hidden"
-      >
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
         <NoteImageGrid
+          className="shrink-0"
           images={note.images.map((image) => ({
             id: image.id,
             src: `/api/note-images/${image.id}?variant=thumbnail`,
@@ -131,8 +129,9 @@ export function NoteCard({
         />
         {note.title || content ? (
           <div
+            ref={textPreviewRef}
             className={[
-              "flex items-start gap-3",
+              "relative flex min-h-0 shrink items-start gap-3 overflow-hidden",
               view === "grid"
                 ? "px-3 pb-3 pt-3 sm:px-5 sm:pb-4 sm:pt-5"
                 : "px-5 pb-4 pt-5",
@@ -159,11 +158,22 @@ export function NoteCard({
                 searchQuery={searchQuery}
               />
             </div>
+            {hasOverflow ? (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-12"
+                style={{
+                  background: `linear-gradient(to bottom, transparent, ${note.color} 45%)`,
+                }}
+              />
+            ) : null}
           </div>
         ) : null}
-        <LinkPreviewList content={content} compact />
+        <div className="shrink-0">
+          <LinkPreviewList content={content} compact />
+        </div>
         <NoteAttachmentList
-          className="px-3 pb-3 pt-2 sm:px-5 sm:pb-4"
+          className="shrink-0 px-3 pb-3 pt-2 sm:px-5 sm:pb-4"
           items={note.attachments.map((attachment) => ({
             id: attachment.id,
             name: attachment.originalName,
@@ -171,15 +181,6 @@ export function NoteCard({
             href: `/api/note-attachments/${attachment.id}`,
           }))}
         />
-        {hasOverflow ? (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-12"
-            style={{
-              background: `linear-gradient(to bottom, transparent, ${note.color} 45%)`,
-            }}
-          />
-        ) : null}
       </div>
       {note.labels.length > 0 ? (
         <div
