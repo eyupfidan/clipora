@@ -22,7 +22,7 @@ import { ChecklistEditor } from "@/components/notes/editor/ChecklistEditor";
 import { NoteImageGrid } from "@/components/notes/images/NoteImageGrid";
 import { useNoteImageDraft, type NoteImageDraftError } from "@/components/notes/images/useNoteImageDraft";
 import { useLanguage } from "@/components/providers/LanguageProvider";
-import { NOTE_IMAGE_ACCEPT } from "@/lib/notes/image-constants";
+import { ACCEPTED_NOTE_IMAGE_TYPES, NOTE_IMAGE_ACCEPT } from "@/lib/notes/image-constants";
 import {
   checklistItemsToText,
   hasChecklistContent,
@@ -53,7 +53,7 @@ export function NoteModal({ note, labels, onClose }: NoteModalProps) {
   const [isPinned, setIsPinned] = useState(note.isPinned);
   const [isArchived, setIsArchived] = useState(note.isArchived);
   const [showOnHomepage, setShowOnHomepage] = useState(note.showOnHomepage);
-  const [isDraggingImages, setIsDraggingImages] = useState(false);
+  const [isDraggingFiles, setIsDraggingFiles] = useState(false);
   const [labelNames, setLabelNames] = useState(note.labels.map((label) => label.name));
   const [error, setError] = useState("");
   const [isPending, startTransition] = useTransition();
@@ -102,6 +102,26 @@ export function NoteModal({ note, labels, onClose }: NoteModalProps) {
 
   function addAttachmentFiles(files: FileList | File[]) {
     const attachmentError = addDraftAttachmentFiles(files);
+    if (attachmentError) {
+      setError(getAttachmentErrorMessage(attachmentError));
+      return;
+    }
+    setError("");
+  }
+
+  function addDroppedFiles(files: FileList | File[]) {
+    const droppedFiles = Array.from(files);
+    const images = droppedFiles.filter((file) =>
+      ACCEPTED_NOTE_IMAGE_TYPES.includes(file.type as (typeof ACCEPTED_NOTE_IMAGE_TYPES)[number])
+    );
+    const attachments = droppedFiles.filter((file) => !images.includes(file));
+    const imageError = images.length > 0 ? addFiles(images) : null;
+    const attachmentError = attachments.length > 0 ? addDraftAttachmentFiles(attachments) : null;
+
+    if (imageError) {
+      setError(getImageErrorMessage(imageError));
+      return;
+    }
     if (attachmentError) {
       setError(getAttachmentErrorMessage(attachmentError));
       return;
@@ -236,32 +256,36 @@ export function NoteModal({ note, labels, onClose }: NoteModalProps) {
         </button>
         <section
           className={[
-            "max-h-[calc(100vh-2.5rem)] w-full overflow-y-auto rounded-lg border p-5 shadow-keep transition-[border-color,box-shadow] sm:max-h-[calc(100vh-2rem)]",
-            isDraggingImages ? "border-[#f9ab00] ring-4 ring-[#fbbc04]/20" : "border-[#dadce0]"
+            "relative max-h-[calc(100vh-2.5rem)] w-full overflow-y-auto rounded-lg border p-5 shadow-keep transition-[border-color,box-shadow] sm:max-h-[calc(100vh-2rem)]",
+            isDraggingFiles ? "border-[#f9ab00] ring-4 ring-[#fbbc04]/20" : "border-[#dadce0]"
           ].join(" ")}
           style={{ backgroundColor: color }}
-        onDragOver={(event) => {
-          if (!Array.from(event.dataTransfer.types).includes("Files")) return;
-          event.preventDefault();
-          event.stopPropagation();
-          setIsDraggingImages(true);
-        }}
-        onDragLeave={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-            setIsDraggingImages(false);
-          }
-        }}
-        onDrop={(event) => {
-          event.preventDefault();
-          event.stopPropagation();
-          setIsDraggingImages(false);
-          const files = Array.from(event.dataTransfer.files);
-          const images = files.filter((file) => file.type.startsWith("image/"));
-          const attachments = files.filter((file) => !file.type.startsWith("image/"));
-          if (images.length > 0) addImageFiles(images);
-          if (attachments.length > 0) addAttachmentFiles(attachments);
-        }}
+          onDragOver={(event) => {
+            if (!Array.from(event.dataTransfer.types).includes("Files")) return;
+            event.preventDefault();
+            event.stopPropagation();
+            event.dataTransfer.dropEffect = "copy";
+            setIsDraggingFiles(true);
+          }}
+          onDragLeave={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+              setIsDraggingFiles(false);
+            }
+          }}
+          onDrop={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            setIsDraggingFiles(false);
+            addDroppedFiles(event.dataTransfer.files);
+          }}
         >
+        {isDraggingFiles ? (
+          <div className="pointer-events-none absolute inset-0 z-40 grid place-items-center bg-white/80 backdrop-blur-[2px]">
+            <div className="rounded-xl border-2 border-dashed border-[#f9ab00] bg-[#fff8e1] px-8 py-6 text-center text-sm font-medium text-[#8a4b00] shadow-sm">
+              {t("dropFiles")}
+            </div>
+          </div>
+        ) : null}
         <input
           ref={imageInputRef}
           type="file"
