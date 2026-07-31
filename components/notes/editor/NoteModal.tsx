@@ -42,6 +42,13 @@ export function NoteModal({ note, labels, onClose }: NoteModalProps) {
   const router = useRouter();
   const imageInputRef = useRef<HTMLInputElement>(null);
   const attachmentInputRef = useRef<HTMLInputElement>(null);
+  const autosaveTimerRef = useRef<number | null>(null);
+  const saveInFlightRef = useRef(false);
+  const saveQueuedRef = useRef(false);
+  const closeAfterSaveRef = useRef(false);
+  const lastSavedDraftRef = useRef<string | null>(null);
+  const saveLatestDraftRef = useRef<() => Promise<void>>(async () => {});
+  const requestCloseRef = useRef<() => void>(() => {});
   const [title, setTitle] = useState(note.title);
   const [content, setContent] = useState(note.content);
   const [isChecklist, setIsChecklist] = useState(hasChecklistContent(note.content));
@@ -56,7 +63,9 @@ export function NoteModal({ note, labels, onClose }: NoteModalProps) {
   const [isDraggingFiles, setIsDraggingFiles] = useState(false);
   const [labelNames, setLabelNames] = useState(note.labels.map((label) => label.name));
   const [error, setError] = useState("");
-  const [isPending, startTransition] = useTransition();
+  const [isSaving, setIsSaving] = useState(false);
+  const [isActionPending, startTransition] = useTransition();
+  const isPending = isSaving || isActionPending;
   const { t } = useLanguage();
   const {
     storedImages,
@@ -64,7 +73,8 @@ export function NoteModal({ note, labels, onClose }: NoteModalProps) {
     addFiles,
     removeStoredImage,
     removePendingImage,
-    createImageFormData
+    createImageFormData,
+    syncSavedImages
   } = useNoteImageDraft(note.images);
   const {
     storedAttachments,
@@ -74,9 +84,9 @@ export function NoteModal({ note, labels, onClose }: NoteModalProps) {
     removeStoredAttachment,
     removePendingAttachment,
     startAttachmentUploadProgress,
-    completeAttachmentUploadProgress,
     resetAttachmentUploadProgress,
-    createAttachmentFormData
+    createAttachmentFormData,
+    syncSavedAttachments
   } = useNoteAttachmentDraft(note.attachments);
 
   function getImageErrorMessage(imageError: NoteImageDraftError) {
@@ -129,9 +139,120 @@ export function NoteModal({ note, labels, onClose }: NoteModalProps) {
     setError("");
   }
 
+  const editorContent = isChecklist ? serializeChecklistItems(checklistItems) : content;
+  const hasContent = Boolean(
+    title.trim() ||
+    (isChecklist ? checklistItems.some((item) => item.text.trim()) : content.trim()) ||
+    storedImages.length + pendingImages.length > 0 ||
+    storedAttachments.length + pendingAttachments.length > 0
+  );
+  const mediaSignature = [
+    ...storedImages.map((image) => `image:${image.originalName}:${image.size}`),
+    ...pendingImages.map((image) => `image:${image.file.name}:${image.file.size}`),
+    ...storedAttachments.map((attachment) => `file:${attachment.originalName}:${attachment.size}`),
+    ...pendingAttachments.map((attachment) => `file:${attachment.file.name}:${attachment.file.size}`)
+  ].sort();
+  const draftKey = JSON.stringify({
+    title,
+    content: editorContent,
+    color,
+    isPinned,
+    isArchived,
+    showOnHomepage,
+    labelNames,
+    mediaSignature
+  });
+
+  const [initialDraftKey] = useState(draftKey);
+  if (lastSavedDraftRef.current === null) lastSavedDraftRef.current = initialDraftKey;
+
+  async function saveLatestDraft() {
+    if (!hasContent || draftKey === lastSavedDraftRef.current) {
+      if (closeAfterSaveRef.current && !saveInFlightRef.current) onClose();
+      return;
+    }
+    if (saveInFlightRef.current) {
+      saveQueuedRef.current = true;
+      return;
+    }
+
+    const savedPendingImageIds = pendingImages.map((image) => image.id);
+    const savedPendingAttachmentIds = pendingAttachments.map((attachment) => attachment.id);
+    saveInFlightRef.current = true;
+    setIsSaving(true);
+    startAttachmentUploadProgress();
+    let saved = false;
+
+    try {
+      const result = await updateNote(note.id, {
+        title,
+        content: editorContent,
+        color,
+        isPinned,
+        isArchived,
+        isDeleted: note.isDeleted,
+        showOnHomepage,
+        labelNames,
+        imageIds: storedImages.map((image) => image.id),
+        attachmentIds: storedAttachments.map((attachment) => attachment.id)
+      }, createImageFormData(), createAttachmentFormData());
+
+      if (!result.ok || !result.images || !result.attachments) {
+        resetAttachmentUploadProgress();
+        setError(result.error ?? t("updateError"));
+      } else {
+        lastSavedDraftRef.current = draftKey;
+        syncSavedImages(result.images, savedPendingImageIds);
+        syncSavedAttachments(result.attachments, savedPendingAttachmentIds);
+        setError("");
+        router.refresh();
+        saved = true;
+      }
+    } catch {
+      resetAttachmentUploadProgress();
+      setError(t("updateError"));
+    } finally {
+      saveInFlightRef.current = false;
+      setIsSaving(false);
+
+      if (saveQueuedRef.current) {
+        saveQueuedRef.current = false;
+        void saveLatestDraftRef.current();
+      } else if (saved && closeAfterSaveRef.current) {
+        onClose();
+      }
+    }
+  }
+  function requestClose() {
+    if (autosaveTimerRef.current) window.clearTimeout(autosaveTimerRef.current);
+    if ((!hasContent || draftKey === lastSavedDraftRef.current) && !saveInFlightRef.current) {
+      onClose();
+      return;
+    }
+    closeAfterSaveRef.current = true;
+    void saveLatestDraftRef.current();
+  }
+
+  useEffect(() => {
+    saveLatestDraftRef.current = saveLatestDraft;
+    requestCloseRef.current = requestClose;
+  });
+
+  useEffect(() => {
+    if (!hasContent || draftKey === lastSavedDraftRef.current) return;
+    if (autosaveTimerRef.current) window.clearTimeout(autosaveTimerRef.current);
+    autosaveTimerRef.current = window.setTimeout(() => {
+      void saveLatestDraftRef.current();
+    }, 700);
+
+    return () => {
+      if (autosaveTimerRef.current) window.clearTimeout(autosaveTimerRef.current);
+    };
+  }, [draftKey, hasContent]);
+
   useEffect(() => {
     function handleEscape(event: KeyboardEvent) {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape") requestCloseRef.current();
     }
 
     const previousOverflow = document.body.style.overflow;
@@ -141,42 +262,7 @@ export function NoteModal({ note, labels, onClose }: NoteModalProps) {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleEscape);
     };
-  }, [onClose]);
-
-  function saveAndClose() {
-    const nextContent = isChecklist ? serializeChecklistItems(checklistItems) : content;
-
-    startAttachmentUploadProgress();
-    startTransition(async () => {
-      try {
-        const result = await updateNote(note.id, {
-          title,
-          content: nextContent,
-          color,
-          isPinned,
-          isArchived,
-          isDeleted: note.isDeleted,
-          showOnHomepage,
-          labelNames,
-          imageIds: storedImages.map((image) => image.id),
-          attachmentIds: storedAttachments.map((attachment) => attachment.id)
-        }, createImageFormData(), createAttachmentFormData());
-
-        if (!result.ok) {
-          resetAttachmentUploadProgress();
-          setError(result.error ?? t("updateError"));
-          return;
-        }
-        completeAttachmentUploadProgress();
-        if (pendingAttachments.length > 0) await new Promise((resolve) => window.setTimeout(resolve, 220));
-        router.refresh();
-        onClose();
-      } catch {
-        resetAttachmentUploadProgress();
-        setError(t("updateError"));
-      }
-    });
-  }
+  }, []);
 
   function toggleChecklistMode() {
     if (isChecklist) {
@@ -199,12 +285,6 @@ export function NoteModal({ note, labels, onClose }: NoteModalProps) {
 
   if (typeof document === "undefined") return null;
 
-  const editorContent = isChecklist ? serializeChecklistItems(checklistItems) : content;
-  const hasContent =
-    title.trim() ||
-    (isChecklist ? checklistItems.some((item) => item.text.trim()) : content.trim()) ||
-    storedImages.length + pendingImages.length > 0 ||
-    storedAttachments.length + pendingAttachments.length > 0;
   const imageItems = [
     ...storedImages.map((image) => ({
       id: image.id,
@@ -230,14 +310,14 @@ export function NoteModal({ note, labels, onClose }: NoteModalProps) {
       size: attachment.file.size,
       href: attachment.src,
       progress: uploadProgress[attachment.id] ?? 0,
-      uploading: isPending
+      uploading: isSaving
     }))
   ];
 
   return createPortal(
     <div
       className="fixed inset-0 z-[100] flex animate-fade-in items-center justify-center overflow-y-auto bg-black/55 p-5 sm:p-4"
-      onMouseDown={onClose}
+      onMouseDown={requestClose}
     >
       <div
         className="relative my-auto w-full max-w-2xl animate-modal-panel-in"
@@ -249,8 +329,8 @@ export function NoteModal({ note, labels, onClose }: NoteModalProps) {
           title={t("close")}
           className="absolute -right-5 -top-5 z-30 flex h-10 w-10 items-center justify-center rounded-full text-[#5f6368] shadow-[0_2px_8px_rgba(60,64,67,0.3)] ring-1 ring-black/10 backdrop-blur transition hover:bg-black/10 active:scale-95 sm:hidden"
           style={{ backgroundColor: color }}
-          onClick={onClose}
-          disabled={isPending}
+          onClick={requestClose}
+          disabled={isActionPending}
         >
           <X size={21} />
         </button>
@@ -328,7 +408,7 @@ export function NoteModal({ note, labels, onClose }: NoteModalProps) {
         </div>
         <NoteImageGrid
           images={imageItems}
-          onRemove={(id) => {
+          onRemove={isSaving ? undefined : (id) => {
             if (storedImages.some((image) => image.id === id)) removeStoredImage(id);
             else removePendingImage(id);
           }}
@@ -336,7 +416,7 @@ export function NoteModal({ note, labels, onClose }: NoteModalProps) {
         />
         <NoteAttachmentList
           items={attachmentItems}
-          onRemove={(id) => {
+          onRemove={isSaving ? undefined : (id) => {
             if (storedAttachments.some((attachment) => attachment.id === id)) removeStoredAttachment(id);
             else removePendingAttachment(id);
           }}
@@ -412,22 +492,19 @@ export function NoteModal({ note, labels, onClose }: NoteModalProps) {
             </button>
           </div>
           <div className="flex items-center gap-3">
+            {isSaving ? (
+              <span className="flex items-center gap-2 text-sm text-[#5f6368]" role="status">
+                <LoaderCircle size={16} className="animate-spin" aria-hidden="true" />
+                {t("saving")}
+              </span>
+            ) : null}
             <button
               type="button"
               className="rounded px-5 py-2 text-sm font-medium hover:bg-black/10"
-              onClick={onClose}
-              disabled={isPending}
+              onClick={requestClose}
+              disabled={isActionPending}
             >
               {t("close")}
-            </button>
-            <button
-              type="button"
-              className="flex min-w-[92px] items-center justify-center gap-2 rounded bg-[#fbbc04] px-5 py-2 text-sm font-medium text-[#202124] hover:bg-[#f9ab00] disabled:opacity-60"
-              onClick={saveAndClose}
-              disabled={isPending || !hasContent}
-            >
-              {isPending ? <LoaderCircle size={16} className="animate-spin" aria-hidden="true" /> : null}
-              {isPending ? t("saving") : t("save")}
             </button>
           </div>
         </div>

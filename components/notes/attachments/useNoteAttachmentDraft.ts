@@ -118,6 +118,18 @@ export function useNoteAttachmentDraft(initialAttachments: NoteAttachmentSummary
     return formData;
   }
 
+  function syncSavedAttachments(nextStoredAttachments: NoteAttachmentSummary[], savedPendingIds: string[]) {
+    const savedIds = new Set(savedPendingIds);
+    setPendingAttachments((current) => current.filter((attachment) => {
+      if (!savedIds.has(attachment.id)) return true;
+      URL.revokeObjectURL(attachment.src);
+      objectUrlsRef.current.delete(attachment.src);
+      return false;
+    }));
+    setStoredAttachments(nextStoredAttachments);
+    setUploadProgress({});
+  }
+
   return {
     storedAttachments,
     pendingAttachments,
@@ -129,6 +141,7 @@ export function useNoteAttachmentDraft(initialAttachments: NoteAttachmentSummary
     startAttachmentUploadProgress,
     completeAttachmentUploadProgress,
     resetAttachmentUploadProgress,
-    createAttachmentFormData
+    createAttachmentFormData,
+    syncSavedAttachments
   };
 }

@@ -83,6 +83,17 @@ export function useNoteImageDraft(initialImages: NoteImageSummary[] = EMPTY_NOTE
     return formData;
   }
 
+  function syncSavedImages(nextStoredImages: NoteImageSummary[], savedPendingIds: string[]) {
+    const savedIds = new Set(savedPendingIds);
+    setPendingImages((current) => current.filter((image) => {
+      if (!savedIds.has(image.id)) return true;
+      URL.revokeObjectURL(image.src);
+      objectUrlsRef.current.delete(image.src);
+      return false;
+    }));
+    setStoredImages(nextStoredImages);
+  }
+
   return {
     storedImages,
     pendingImages,
@@ -90,6 +101,7 @@ export function useNoteImageDraft(initialImages: NoteImageSummary[] = EMPTY_NOTE
     removeStoredImage,
     removePendingImage,
     resetImages,
-    createImageFormData
+    createImageFormData,
+    syncSavedImages
   };
 }

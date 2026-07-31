@@ -200,10 +200,21 @@ export async function updateNote(id: string, input: NoteMutationInput, imageForm
     }
   };
 
+  let updatedNote;
   try {
-    await prisma.note.update({
+    updatedNote = await prisma.note.update({
       where: { id },
-      data
+      data,
+      select: {
+        images: {
+          select: { id: true, originalName: true, mimeType: true, size: true, createdAt: true },
+          orderBy: { createdAt: "asc" }
+        },
+        attachments: {
+          select: { id: true, originalName: true, mimeType: true, size: true, createdAt: true },
+          orderBy: { createdAt: "asc" }
+        }
+      }
     });
   } catch (error) {
     await deleteStoredImages(stagedImages.map((image) => image.storageName));
@@ -215,7 +226,7 @@ export async function updateNote(id: string, input: NoteMutationInput, imageForm
   await deleteStoredAttachments(removedAttachments.map((attachment) => attachment.storageName));
 
   revalidateAll();
-  return { ok: true };
+  return { ok: true, images: updatedNote.images, attachments: updatedNote.attachments };
 }
 
 export async function createLabel(name: string) {
