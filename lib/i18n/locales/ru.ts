@@ -58,6 +58,8 @@ export const ru = {
   save: "Сохранить",
   close: "Закрыть",
   saving: "Сохранение...",
+  lastEdited: "Последнее изменение",
+  createdAt: "Создано",
   addLabel: "Добавить ярлык",
   showOnHomepage: "Показывать на главной странице",
   removeLabel: "Удалить ярлык",

@@ -54,6 +54,8 @@ export const en = {
   save: "Save",
   close: "Close",
   saving: "Saving...",
+  lastEdited: "Last edited",
+  createdAt: "Created",
   addLabel: "Add label",
   showOnHomepage: "Show on homepage",
   removeLabel: "Remove label",

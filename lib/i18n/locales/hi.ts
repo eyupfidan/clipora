@@ -58,6 +58,8 @@ export const hi = {
   save: "सेव",
   close: "बंद करें",
   saving: "सेव हो रहा है...",
+  lastEdited: "अंतिम संपादन",
+  createdAt: "बनाया गया",
   addLabel: "लेबल जोड़ें",
   showOnHomepage: "मुखपृष्ठ पर दिखाएं",
   removeLabel: "लेबल हटाएं",

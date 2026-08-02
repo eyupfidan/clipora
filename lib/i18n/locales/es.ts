@@ -58,6 +58,8 @@ export const es = {
   save: "Guardar",
   close: "Cerrar",
   saving: "Guardando...",
+  lastEdited: "Última edición",
+  createdAt: "Creado",
   addLabel: "Agregar etiqueta",
   showOnHomepage: "Mostrar en la página principal",
   removeLabel: "Quitar etiqueta",

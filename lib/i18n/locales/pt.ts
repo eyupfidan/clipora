@@ -58,6 +58,8 @@ export const pt = {
   save: "Salvar",
   close: "Fechar",
   saving: "Salvando...",
+  lastEdited: "Última edição",
+  createdAt: "Criado",
   addLabel: "Adicionar marcador",
   showOnHomepage: "Mostrar na página inicial",
   removeLabel: "Remover marcador",

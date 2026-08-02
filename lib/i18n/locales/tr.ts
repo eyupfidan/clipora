@@ -56,6 +56,8 @@ export const tr = {
   save: "Kaydet",
   close: "Kapat",
   saving: "Kaydediliyor...",
+  lastEdited: "Son düzenleme",
+  createdAt: "Oluşturulma zamanı",
   addLabel: "Etiket ekle",
   showOnHomepage: "Ana sayfada göster",
   removeLabel: "Etiketi kaldır",

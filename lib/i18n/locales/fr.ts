@@ -58,6 +58,8 @@ export const fr = {
   save: "Enregistrer",
   close: "Fermer",
   saving: "Enregistrement...",
+  lastEdited: "Dernière modification",
+  createdAt: "Création",
   addLabel: "Ajouter un libellé",
   showOnHomepage: "Afficher sur la page d’accueil",
   removeLabel: "Retirer le libellé",

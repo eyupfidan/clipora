@@ -58,6 +58,8 @@ export const zh = {
   save: "保存",
   close: "关闭",
   saving: "正在保存...",
+  lastEdited: "上次修改",
+  createdAt: "创建时间",
   addLabel: "添加标签",
   showOnHomepage: "在主页显示",
   removeLabel: "移除标签",

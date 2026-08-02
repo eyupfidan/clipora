@@ -58,6 +58,8 @@ export const ar = {
   save: "حفظ",
   close: "إغلاق",
   saving: "جار الحفظ...",
+  lastEdited: "آخر تعديل",
+  createdAt: "وقت الإنشاء",
   addLabel: "إضافة تصنيف",
   showOnHomepage: "إظهار في الصفحة الرئيسية",
   removeLabel: "إزالة التصنيف",
