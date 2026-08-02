@@ -67,6 +67,7 @@ export const tr = {
   toggleListItem: "Liste öğesini işaretle",
   removeListItem: "Liste öğesini kaldır",
   reorderListItem: "Liste öğesini yeniden sırala",
+  completedItems: "Tamamlanmış {count} öğe",
   addImage: "Görsel ekle",
   removeImage: "Görseli kaldır",
   dropImages: "Görselleri buraya bırakın",

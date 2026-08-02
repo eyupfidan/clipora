@@ -37,6 +37,25 @@ export function serializeChecklistItems(items: ChecklistItem[]) {
   return items.map((item) => `- [${item.checked ? "x" : " "}] ${item.text}`).join("\n");
 }
 
+export function groupChecklistItems(items: ChecklistItem[]) {
+  return [
+    ...items.filter((item) => !item.checked),
+    ...items.filter((item) => item.checked),
+  ];
+}
+
+export function setChecklistItemChecked(
+  items: ChecklistItem[],
+  index: number,
+  checked: boolean,
+) {
+  return groupChecklistItems(
+    items.map((item, itemIndex) =>
+      itemIndex === index ? { ...item, checked } : item,
+    ),
+  );
+}
+
 export function textToChecklistItems(content: string): ChecklistItem[] {
   const lines = content.split(/\r?\n/).filter((line) => line.trim());
   return lines.length > 0

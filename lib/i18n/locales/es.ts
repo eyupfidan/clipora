@@ -69,6 +69,7 @@ export const es = {
   toggleListItem: "Alternar elemento",
   removeListItem: "Quitar elemento",
   reorderListItem: "Reordenar elemento",
+  completedItems: "{count} elementos completados",
   addImage: "Añadir imagen",
   removeImage: "Eliminar imagen",
   dropImages: "Suelta las imágenes aquí",

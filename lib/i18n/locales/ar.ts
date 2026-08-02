@@ -69,6 +69,7 @@ export const ar = {
   toggleListItem: "تبديل عنصر القائمة",
   removeListItem: "إزالة عنصر القائمة",
   reorderListItem: "إعادة ترتيب عنصر القائمة",
+  completedItems: "{count} عناصر مكتملة",
   addImage: "إضافة صورة",
   removeImage: "إزالة الصورة",
   dropImages: "أفلت الصور هنا",

@@ -69,6 +69,7 @@ export const hi = {
   toggleListItem: "सूची आइटम टॉगल करें",
   removeListItem: "सूची आइटम हटाएं",
   reorderListItem: "सूची आइटम का क्रम बदलें",
+  completedItems: "{count} पूर्ण आइटम",
   addImage: "चित्र जोड़ें",
   removeImage: "चित्र हटाएं",
   dropImages: "चित्र यहां छोड़ें",

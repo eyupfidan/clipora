@@ -69,6 +69,7 @@ export const pt = {
   toggleListItem: "Alternar item da lista",
   removeListItem: "Remover item da lista",
   reorderListItem: "Reordenar item da lista",
+  completedItems: "{count} itens concluídos",
   addImage: "Adicionar imagem",
   removeImage: "Remover imagem",
   dropImages: "Solte as imagens aqui",

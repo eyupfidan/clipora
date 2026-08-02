@@ -24,6 +24,7 @@ import { NoteImageGrid } from "@/components/notes/images/NoteImageGrid";
 import {
   parseChecklistItems,
   serializeChecklistItems,
+  setChecklistItemChecked,
 } from "@/lib/notes/note-content";
 import type { NotesViewMode, NoteWithLabels } from "@/types/note";
 
@@ -87,9 +88,7 @@ export function NoteCard({
 
   function toggleChecklistItem(index: number, checked: boolean) {
     const items = parseChecklistItems(content);
-    const nextItems = items.map((item, itemIndex) =>
-      itemIndex === index ? { ...item, checked } : item,
-    );
+    const nextItems = setChecklistItemChecked(items, index, checked);
     const nextContent = serializeChecklistItems(nextItems);
 
     startTransition(async () => {
