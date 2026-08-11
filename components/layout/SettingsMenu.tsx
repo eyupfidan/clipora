@@ -81,7 +81,7 @@ export function SettingsMenu() {
       {isOpen ? (
         <div
           role="menu"
-          className="absolute right-0 top-[calc(100%+0.5rem)] z-50 w-72 overflow-hidden rounded-2xl border border-[#dadce0] bg-white p-2 shadow-[0_8px_28px_rgba(60,64,67,0.24)] animate-page-in"
+          className="absolute right-0 top-[calc(100%+0.5rem)] z-50 max-h-[calc(100vh-5rem)] w-72 overflow-y-auto rounded-2xl border border-[#dadce0] bg-white p-2 shadow-[0_8px_28px_rgba(60,64,67,0.24)] animate-page-in"
         >
           <p className="px-3 pb-2 pt-1 text-xs font-semibold uppercase tracking-wide text-[#5f6368]">
             {t("appearance")}

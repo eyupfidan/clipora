@@ -31,8 +31,7 @@ body {
   color: var(--keep-text);
 }
 
-body,
-body * {
+body {
   transition-property: background-color, border-color, color, box-shadow;
   transition-duration: 150ms;
   transition-timing-function: ease-out;

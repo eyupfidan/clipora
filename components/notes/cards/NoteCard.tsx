@@ -106,7 +106,7 @@ export function NoteCard({
       role="button"
       tabIndex={0}
       className={[
-        "group relative flex max-h-96 w-full max-w-full cursor-pointer flex-col overflow-hidden rounded-lg border border-[#dadce0] transition-[opacity,transform,box-shadow,border-color] duration-200 animate-page-in hover:-translate-y-0.5 hover:shadow-keep focus:outline-none focus:ring-2 focus:ring-[#1a73e8]",
+        "keep-colored-surface group relative flex max-h-96 w-full max-w-full cursor-pointer flex-col overflow-hidden rounded-lg border border-[#dadce0] transition-[opacity,transform,box-shadow,border-color] duration-200 animate-page-in hover:-translate-y-0.5 hover:shadow-keep focus:outline-none focus:ring-2 focus:ring-[#1a73e8]",
         isDragging
           ? "scale-[1.015] rotate-[0.35deg] shadow-[0_14px_32px_rgba(60,64,67,0.28)] ring-1 ring-black/5"
           : "",

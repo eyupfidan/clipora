@@ -336,7 +336,7 @@ export function NoteModal({ note, labels, onClose }: NoteModalProps) {
         </button>
         <section
           className={[
-            "relative max-h-[calc(100vh-2.5rem)] w-full overflow-y-auto rounded-lg border p-5 shadow-keep transition-[border-color,box-shadow] sm:max-h-[calc(100vh-2rem)]",
+            "keep-colored-surface relative max-h-[calc(100vh-2.5rem)] w-full overflow-y-auto rounded-lg border p-5 shadow-keep transition-[border-color,box-shadow] sm:max-h-[calc(100vh-2rem)]",
             isDraggingFiles ? "border-[#f9ab00] ring-4 ring-[#fbbc04]/20" : "border-[#dadce0]"
           ].join(" ")}
           style={{ backgroundColor: color }}

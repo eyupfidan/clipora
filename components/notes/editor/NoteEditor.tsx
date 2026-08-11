@@ -261,7 +261,7 @@ export function NoteEditor({ labels }: NoteEditorProps) {
     <div
       ref={wrapperRef}
       className={[
-        "mx-auto mb-8 max-w-2xl rounded-lg border bg-white shadow-keep transition-[background-color,border-color,box-shadow,transform] duration-200",
+        "keep-colored-surface mx-auto mb-8 max-w-2xl rounded-lg border bg-white shadow-keep transition-[background-color,border-color,box-shadow,transform] duration-200",
         isDraggingImages ? "border-[#f9ab00] ring-4 ring-[#fbbc04]/20" : "border-[#e0e0e0]"
       ].join(" ")}
       style={{ backgroundColor: color }}

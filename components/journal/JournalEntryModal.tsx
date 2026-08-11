@@ -285,7 +285,7 @@ export function JournalEntryModal({
         aria-modal="true"
         aria-labelledby="journal-entry-modal-title"
         className={[
-          "relative my-auto max-h-[calc(100vh-1.5rem)] w-full max-w-3xl animate-modal-panel-in overflow-y-auto rounded-2xl border shadow-[0_18px_60px_rgba(32,33,36,0.35)] transition",
+          "keep-colored-surface relative my-auto max-h-[calc(100vh-1.5rem)] w-full max-w-3xl animate-modal-panel-in overflow-y-auto rounded-2xl border shadow-[0_18px_60px_rgba(32,33,36,0.35)] transition",
           isDraggingFiles
             ? "border-[#f9ab00] ring-4 ring-[#fbbc04]/25"
             : "border-black/10",
