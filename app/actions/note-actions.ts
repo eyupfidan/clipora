@@ -206,6 +206,7 @@ export async function updateNote(id: string, input: NoteMutationInput, imageForm
       where: { id },
       data,
       select: {
+        updatedAt: true,
         images: {
           select: { id: true, originalName: true, mimeType: true, size: true, createdAt: true },
           orderBy: { createdAt: "asc" }
@@ -226,7 +227,12 @@ export async function updateNote(id: string, input: NoteMutationInput, imageForm
   await deleteStoredAttachments(removedAttachments.map((attachment) => attachment.storageName));
 
   revalidateAll();
-  return { ok: true, images: updatedNote.images, attachments: updatedNote.attachments };
+  return {
+    ok: true,
+    updatedAt: updatedNote.updatedAt,
+    images: updatedNote.images,
+    attachments: updatedNote.attachments,
+  };
 }
 
 export async function createLabel(name: string) {

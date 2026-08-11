@@ -20,6 +20,7 @@ import { NoteToolbar } from "@/components/notes/controls/NoteToolbar";
 import { AutoResizeTextarea } from "@/components/notes/editor/AutoResizeTextarea";
 import { ChecklistEditor } from "@/components/notes/editor/ChecklistEditor";
 import { NoteImageGrid } from "@/components/notes/images/NoteImageGrid";
+import { NoteTimestamp } from "@/components/notes/editor/NoteTimestamp";
 import { useNoteImageDraft, type NoteImageDraftError } from "@/components/notes/images/useNoteImageDraft";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { ACCEPTED_NOTE_IMAGE_TYPES, NOTE_IMAGE_ACCEPT } from "@/lib/notes/image-constants";
@@ -64,6 +65,7 @@ export function NoteModal({ note, labels, onClose }: NoteModalProps) {
   const [labelNames, setLabelNames] = useState(note.labels.map((label) => label.name));
   const [error, setError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
+  const [lastEditedAt, setLastEditedAt] = useState(note.updatedAt);
   const [isActionPending, startTransition] = useTransition();
   const isPending = isSaving || isActionPending;
   const { t } = useLanguage();
@@ -204,6 +206,7 @@ export function NoteModal({ note, labels, onClose }: NoteModalProps) {
         lastSavedDraftRef.current = draftKey;
         syncSavedImages(result.images, savedPendingImageIds);
         syncSavedAttachments(result.attachments, savedPendingAttachmentIds);
+        setLastEditedAt(result.updatedAt ?? new Date());
         setError("");
         router.refresh();
         saved = true;
@@ -444,7 +447,13 @@ export function NoteModal({ note, labels, onClose }: NoteModalProps) {
           <ColorPicker value={color} onChange={setColor} />
         </div>
         {error ? <p className="mt-3 text-sm text-red-600">{error}</p> : null}
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+        <div className="mt-3 flex justify-end pr-2">
+          <NoteTimestamp
+            createdAt={note.createdAt}
+            updatedAt={lastEditedAt}
+          />
+        </div>
+        <div className="mt-1 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-1">
             <NoteToolbar
               isPinned={isPinned}

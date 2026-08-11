@@ -18,11 +18,12 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { GripVertical, Plus, X } from "lucide-react";
+import { ChevronDown, ChevronRight, GripVertical, Plus, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { clsx } from "clsx";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import type { ChecklistItem } from "@/lib/notes/note-content";
+import { groupChecklistItems } from "@/lib/notes/note-content";
 
 type ChecklistEditorProps = {
   items: ChecklistItem[];
@@ -132,8 +133,15 @@ export function ChecklistEditor({
 }: ChecklistEditorProps) {
   const { t } = useLanguage();
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [showCompleted, setShowCompleted] = useState(true);
   const inputRefs = useRef<Array<HTMLInputElement | null>>([]);
   const itemIds = items.map((_, index) => `checklist-item-${index}`);
+  const activeEntries = items
+    .map((item, index) => ({ item, index }))
+    .filter(({ item }) => !item.checked);
+  const completedEntries = items
+    .map((item, index) => ({ item, index }))
+    .filter(({ item }) => item.checked);
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 5 } }),
     useSensor(TouchSensor, { activationConstraint: { distance: 5 } }),
@@ -143,17 +151,24 @@ export function ChecklistEditor({
   );
 
   function updateItem(index: number, nextItem: ChecklistItem) {
+    const nextItems = items.map((item, itemIndex) =>
+      itemIndex === index ? nextItem : item,
+    );
     onChange(
-      items.map((item, itemIndex) => (itemIndex === index ? nextItem : item)),
+      nextItem.checked !== items[index]?.checked
+        ? groupChecklistItems(nextItems)
+        : nextItems,
     );
   }
 
-  function addItem(index = items.length - 1) {
+  function addItem() {
     const nextItems = [...items];
-    nextItems.splice(index + 1, 0, { checked: false, text: "" });
+    const insertIndex = nextItems.findIndex((item) => item.checked);
+    const nextIndex = insertIndex < 0 ? nextItems.length : insertIndex;
+    nextItems.splice(nextIndex, 0, { checked: false, text: "" });
     onChange(nextItems);
     window.requestAnimationFrame(() => {
-      inputRefs.current[index + 1]?.focus();
+      inputRefs.current[nextIndex]?.focus();
     });
   }
 
@@ -169,8 +184,28 @@ export function ChecklistEditor({
     const oldIndex = itemIds.indexOf(String(active.id));
     const newIndex = itemIds.indexOf(String(over.id));
     if (oldIndex < 0 || newIndex < 0) return;
+    if (items[oldIndex]?.checked !== items[newIndex]?.checked) return;
 
-    onChange(arrayMove(items, oldIndex, newIndex));
+    const activeItems = items.filter((item) => !item.checked);
+    const completedItems = items.filter((item) => item.checked);
+    const targetItems = items[oldIndex].checked ? completedItems : activeItems;
+    const oldGroupIndex = items
+      .slice(0, oldIndex)
+      .filter((item) => item.checked === items[oldIndex].checked).length;
+    const newGroupIndex = items
+      .slice(0, newIndex)
+      .filter((item) => item.checked === items[newIndex].checked).length;
+    const reorderedItems = arrayMove(
+      targetItems,
+      oldGroupIndex,
+      newGroupIndex,
+    );
+
+    onChange(
+      items[oldIndex].checked
+        ? [...activeItems, ...reorderedItems]
+        : [...reorderedItems, ...completedItems],
+    );
   }
 
   return (
@@ -183,8 +218,11 @@ export function ChecklistEditor({
       onDragEnd={finishDrag}
     >
       <div className={clsx("-mx-5 mt-3", !quiet && "border-y border-black/10")}>
-        <SortableContext items={itemIds} strategy={verticalListSortingStrategy}>
-          {items.map((item, index) => (
+        <SortableContext
+          items={activeEntries.map(({ index }) => itemIds[index])}
+          strategy={verticalListSortingStrategy}
+        >
+          {activeEntries.map(({ item, index }) => (
             <SortableChecklistItem
               key={itemIds[index]}
               id={itemIds[index]}
@@ -203,11 +241,55 @@ export function ChecklistEditor({
         <button
           type="button"
           className="flex min-h-12 w-full items-center gap-5 px-8 text-left text-sm text-[#5f6368] transition hover:bg-black/5"
-          onClick={() => addItem()}
+          onClick={addItem}
         >
           <Plus size={18} />
           <span>{t("listItem")}</span>
         </button>
+        {completedEntries.length > 0 ? (
+          <div className="border-t border-black/10">
+            <button
+              type="button"
+              aria-expanded={showCompleted}
+              className="flex min-h-11 w-full items-center gap-2 px-7 text-left text-sm text-[#3c4043] transition hover:bg-black/5"
+              onClick={() => setShowCompleted((visible) => !visible)}
+            >
+              {showCompleted ? (
+                <ChevronDown size={16} />
+              ) : (
+                <ChevronRight size={16} />
+              )}
+              <span>
+                {t("completedItems").replace(
+                  "{count}",
+                  String(completedEntries.length),
+                )}
+              </span>
+            </button>
+            {showCompleted ? (
+              <SortableContext
+                items={completedEntries.map(({ index }) => itemIds[index])}
+                strategy={verticalListSortingStrategy}
+              >
+                {completedEntries.map(({ item, index }) => (
+                  <SortableChecklistItem
+                    key={itemIds[index]}
+                    id={itemIds[index]}
+                    item={item}
+                    index={index}
+                    inputRef={(element) => {
+                      inputRefs.current[index] = element;
+                    }}
+                    onUpdate={updateItem}
+                    onAdd={addItem}
+                    onRemove={removeItem}
+                    quiet={quiet}
+                  />
+                ))}
+              </SortableContext>
+            ) : null}
+          </div>
+        ) : null}
       </div>
       <span className="sr-only" aria-live="polite">
         {activeId ? t("reorderListItem") : ""}
