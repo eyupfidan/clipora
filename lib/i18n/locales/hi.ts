@@ -140,5 +140,17 @@ export const hi = {
   landingSampleThreeTitle: "पढ़ना",
   landingSampleThreeBody: "लिंक को संदर्भ और लेबल के साथ सेव करें.",
   landingSampleFourTitle: "निजी",
-  landingSampleFourBody: "दैनिक नोट्स के लिए शांत स्थानीय जगह."
+  landingSampleFourBody: "दैनिक नोट्स के लिए शांत स्थानीय जगह.",
+  work: "नौकरी",
+  workSubtitle: "Kariyer Kapısı से आईटी नौकरी की सूची, हर 6 घंटे में अपडेट होती है।",
+  workApply: "आवेदन करें",
+  workGoTo: "सूची पर जाएँ",
+  workLastUpdated: "अंतिम अपडेट",
+  workRefresh: "रिफ़्रेश",
+  workRefreshing: "रिफ़्रेश हो रहा है...",
+  emptyWork: "अभी कोई आईटी नौकरी सूची नहीं है।",
+  emptyWorkSearch: "कोई मेल खाती सूची नहीं मिली।",
+  previousPage: "पिछला",
+  nextPage: "अगला",
+  pageStatus: "पृष्ठ {page} / {total}"
 } satisfies TranslationDictionary;

@@ -10,7 +10,9 @@ export const config = {
   matcher: [
     "/archive/:path*",
     "/trash/:path*",
+    "/work/:path*",
     "/labels/:path*",
-    "/api/link-previews/:path*"
+    "/api/link-previews/:path*",
+    "/api/jobs/:path*"
   ]
 };

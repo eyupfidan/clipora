@@ -138,6 +138,36 @@ model JournalEntryAttachment {
   @@index([journalEntryId])
 }
 
+model JobListing {
+  id             String    @id @default(cuid())
+  externalId     String    @unique
+  title          String
+  institution    String
+  department     String    @default("")
+  employmentType String    @default("")
+  listingType    Int       @default(1)
+  status         String    @default("")
+  keyword        String    @default("")
+  startDate      DateTime?
+  endDate        DateTime?
+  applyUrl       String    @default("")
+  logoPath       String    @default("")
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  lastSeenAt     DateTime  @default(now())
+
+  @@index([endDate])
+  @@index([institution])
+}
+
+model JobSyncState {
+  id           String    @id @default("singleton")
+  lastSyncedAt DateTime?
+  lastStatus   String    @default("")
+  lastError    String    @default("")
+  updatedAt    DateTime  @updatedAt
+}
+
 model Account {
   id                String  @id @default(cuid())
   userId            String

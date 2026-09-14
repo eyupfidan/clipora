@@ -1,0 +1,52 @@
+import { JobsBoard } from "@/components/jobs/JobsBoard";
+import { requireUserId } from "@/lib/auth/current-user";
+import { getJobListings } from "@/lib/jobs/queries";
+import { jobLogoUrl } from "@/lib/jobs/source";
+import { getJobSyncState } from "@/lib/jobs/sync";
+import type { JobListItem } from "@/types/jobs";
+
+export const dynamic = "force-dynamic";
+
+type WorkPageProps = {
+  searchParams?: Promise<{
+    page?: string;
+    q?: string;
+  }>;
+};
+
+export default async function WorkPage({ searchParams }: WorkPageProps) {
+  await requireUserId();
+
+  const params = await searchParams;
+  const page = Number.parseInt(params?.page ?? "1", 10) || 1;
+
+  const [result, state] = await Promise.all([
+    getJobListings({ page, query: params?.q }),
+    getJobSyncState()
+  ]);
+
+  const jobs: JobListItem[] = result.items.map((item) => ({
+    id: item.id,
+    title: item.title,
+    institution: item.institution,
+    department: item.department,
+    employmentType: item.employmentType,
+    listingType: item.listingType,
+    status: item.status,
+    endDate: item.endDate ? item.endDate.toISOString() : null,
+    applyUrl: item.applyUrl,
+    logoUrl: jobLogoUrl(item.logoPath)
+  }));
+
+  return (
+    <JobsBoard
+      jobs={jobs}
+      page={result.page}
+      totalPages={result.totalPages}
+      total={result.total}
+      lastSyncedAt={state?.lastSyncedAt ? state.lastSyncedAt.toISOString() : null}
+      lastError={state?.lastStatus === "error" ? state.lastError : ""}
+      searchQuery={params?.q}
+    />
+  );
+}

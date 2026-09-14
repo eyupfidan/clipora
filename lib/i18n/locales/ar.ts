@@ -140,5 +140,17 @@ export const ar = {
   landingSampleThreeTitle: "قراءة",
   landingSampleThreeBody: "احفظ الروابط مع السياق والتصنيفات.",
   landingSampleFourTitle: "شخصي",
-  landingSampleFourBody: "مساحة محلية هادئة للملاحظات اليومية."
+  landingSampleFourBody: "مساحة محلية هادئة للملاحظات اليومية.",
+  work: "وظائف",
+  workSubtitle: "إعلانات وظائف تقنية المعلومات من Kariyer Kapısı، تُحدَّث كل 6 ساعات.",
+  workApply: "تقدَّم",
+  workGoTo: "الانتقال إلى الإعلان",
+  workLastUpdated: "آخر تحديث",
+  workRefresh: "تحديث",
+  workRefreshing: "جارٍ التحديث...",
+  emptyWork: "لا توجد إعلانات وظائف تقنية المعلومات حالياً.",
+  emptyWorkSearch: "لا توجد إعلانات مطابقة.",
+  previousPage: "السابق",
+  nextPage: "التالي",
+  pageStatus: "الصفحة {page} من {total}"
 } satisfies TranslationDictionary;

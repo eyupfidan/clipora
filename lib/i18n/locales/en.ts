@@ -194,5 +194,17 @@ export const en = {
   landingSampleThreeTitle: "Reading",
   landingSampleThreeBody: "Save links with context and labels.",
   landingSampleFourTitle: "Personal",
-  landingSampleFourBody: "A quiet local space for daily notes."
+  landingSampleFourBody: "A quiet local space for daily notes.",
+  work: "Work",
+  workSubtitle: "IT job listings from Kariyer Kapısı, refreshed every 6 hours.",
+  workApply: "Apply",
+  workGoTo: "Go to listing",
+  workLastUpdated: "Last updated",
+  workRefresh: "Refresh",
+  workRefreshing: "Refreshing...",
+  emptyWork: "No IT job listings right now.",
+  emptyWorkSearch: "No matching job listings.",
+  previousPage: "Previous",
+  nextPage: "Next",
+  pageStatus: "Page {page} of {total}"
 };

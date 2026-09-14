@@ -140,5 +140,17 @@ export const es = {
   landingSampleThreeTitle: "Lectura",
   landingSampleThreeBody: "Guarda enlaces con contexto y etiquetas.",
   landingSampleFourTitle: "Personal",
-  landingSampleFourBody: "Un espacio local tranquilo para notas diarias."
+  landingSampleFourBody: "Un espacio local tranquilo para notas diarias.",
+  work: "Empleo",
+  workSubtitle: "Ofertas de empleo de TI de Kariyer Kapısı, actualizadas cada 6 horas.",
+  workApply: "Solicitar",
+  workGoTo: "Ir a la oferta",
+  workLastUpdated: "Última actualización",
+  workRefresh: "Actualizar",
+  workRefreshing: "Actualizando...",
+  emptyWork: "No hay ofertas de TI ahora mismo.",
+  emptyWorkSearch: "No se encontraron ofertas.",
+  previousPage: "Anterior",
+  nextPage: "Siguiente",
+  pageStatus: "Página {page} de {total}"
 } satisfies TranslationDictionary;

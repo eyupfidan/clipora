@@ -196,5 +196,17 @@ export const tr = {
   landingSampleThreeTitle: "Okuma",
   landingSampleThreeBody: "Linkleri bağlam ve etiketlerle kaydet.",
   landingSampleFourTitle: "Kişisel",
-  landingSampleFourBody: "Günlük notlar için sakin bir lokal alan."
+  landingSampleFourBody: "Günlük notlar için sakin bir lokal alan.",
+  work: "İş İlanları",
+  workSubtitle: "Kariyer Kapısı'ndaki bilişim ilanları; 6 saatte bir güncellenir.",
+  workApply: "Başvur",
+  workGoTo: "İlana git",
+  workLastUpdated: "Son güncelleme",
+  workRefresh: "Yenile",
+  workRefreshing: "Yenileniyor...",
+  emptyWork: "Şu anda bilişim ilanı yok.",
+  emptyWorkSearch: "Eşleşen ilan bulunamadı.",
+  previousPage: "Önceki",
+  nextPage: "Sonraki",
+  pageStatus: "Sayfa {page} / {total}"
 } satisfies TranslationDictionary;

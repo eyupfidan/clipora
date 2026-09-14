@@ -140,5 +140,17 @@ export const zh = {
   landingSampleThreeTitle: "阅读",
   landingSampleThreeBody: "保存带有上下文和标签的链接。",
   landingSampleFourTitle: "个人",
-  landingSampleFourBody: "用于日常笔记的本地安静空间。"
+  landingSampleFourBody: "用于日常笔记的本地安静空间。",
+  work: "工作",
+  workSubtitle: "来自 Kariyer Kapısı 的 IT 职位列表，每 6 小时更新一次。",
+  workApply: "申请",
+  workGoTo: "查看职位",
+  workLastUpdated: "最后更新",
+  workRefresh: "刷新",
+  workRefreshing: "正在刷新...",
+  emptyWork: "目前没有 IT 职位。",
+  emptyWorkSearch: "没有匹配的职位。",
+  previousPage: "上一页",
+  nextPage: "下一页",
+  pageStatus: "第 {page} 页，共 {total} 页"
 } satisfies TranslationDictionary;

@@ -140,5 +140,17 @@ export const ru = {
   landingSampleThreeTitle: "Чтение",
   landingSampleThreeBody: "Сохраняйте ссылки с контекстом и метками.",
   landingSampleFourTitle: "Личное",
-  landingSampleFourBody: "Спокойное локальное место для ежедневных заметок."
+  landingSampleFourBody: "Спокойное локальное место для ежедневных заметок.",
+  work: "Работа",
+  workSubtitle: "IT-вакансии с Kariyer Kapısı, обновляются каждые 6 часов.",
+  workApply: "Откликнуться",
+  workGoTo: "Перейти к вакансии",
+  workLastUpdated: "Последнее обновление",
+  workRefresh: "Обновить",
+  workRefreshing: "Обновление...",
+  emptyWork: "Сейчас нет IT-вакансий.",
+  emptyWorkSearch: "Подходящих вакансий не найдено.",
+  previousPage: "Предыдущая",
+  nextPage: "Следующая",
+  pageStatus: "Страница {page} из {total}"
 } satisfies TranslationDictionary;

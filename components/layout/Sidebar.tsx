@@ -23,6 +23,7 @@ import { CSS } from "@dnd-kit/utilities";
 import {
   Archive,
   BookOpenText,
+  Briefcase,
   FileText,
   GraduationCap,
   GripVertical,
@@ -58,7 +59,8 @@ const navItems: Array<{ href: string; labelKey: TranslationKey; icon: LucideIcon
   { href: "/", labelKey: "notes", icon: Lightbulb },
   { href: "/journal", labelKey: "journal", icon: BookOpenText },
   { href: "/archive", labelKey: "archive", icon: Archive },
-  { href: "/trash", labelKey: "trash", icon: Trash2 }
+  { href: "/trash", labelKey: "trash", icon: Trash2 },
+  { href: "/work", labelKey: "work", icon: Briefcase }
 ];
 
 const labelIconConfig: Record<string, { icon: LucideIcon; className: string }> = {
