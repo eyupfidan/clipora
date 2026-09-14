@@ -206,5 +206,6 @@ export const en = {
   emptyWorkSearch: "No matching job listings.",
   previousPage: "Previous",
   nextPage: "Next",
-  pageStatus: "Page {page} of {total}"
+  pageStatus: "Page {page} of {total}",
+  workRateLimited: "Too many refreshes. Try again in {seconds}s."
 };

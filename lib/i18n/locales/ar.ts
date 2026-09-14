@@ -152,5 +152,6 @@ export const ar = {
   emptyWorkSearch: "لا توجد إعلانات مطابقة.",
   previousPage: "السابق",
   nextPage: "التالي",
-  pageStatus: "الصفحة {page} من {total}"
+  pageStatus: "الصفحة {page} من {total}",
+  workRateLimited: "عدد كبير من التحديثات. حاول بعد {seconds} ث."
 } satisfies TranslationDictionary;

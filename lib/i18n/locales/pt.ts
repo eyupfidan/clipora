@@ -152,5 +152,6 @@ export const pt = {
   emptyWorkSearch: "Nenhuma vaga correspondente.",
   previousPage: "Anterior",
   nextPage: "Próxima",
-  pageStatus: "Página {page} de {total}"
+  pageStatus: "Página {page} de {total}",
+  workRateLimited: "Muitas atualizações. Tente em {seconds} s."
 } satisfies TranslationDictionary;

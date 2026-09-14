@@ -152,5 +152,6 @@ export const hi = {
   emptyWorkSearch: "कोई मेल खाती सूची नहीं मिली।",
   previousPage: "पिछला",
   nextPage: "अगला",
-  pageStatus: "पृष्ठ {page} / {total}"
+  pageStatus: "पृष्ठ {page} / {total}",
+  workRateLimited: "बहुत ज़्यादा रिफ़्रेश। {seconds} सेकंड बाद प्रयास करें।"
 } satisfies TranslationDictionary;

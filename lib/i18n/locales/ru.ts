@@ -152,5 +152,6 @@ export const ru = {
   emptyWorkSearch: "Подходящих вакансий не найдено.",
   previousPage: "Предыдущая",
   nextPage: "Следующая",
-  pageStatus: "Страница {page} из {total}"
+  pageStatus: "Страница {page} из {total}",
+  workRateLimited: "Слишком много обновлений. Повторите через {seconds} с."
 } satisfies TranslationDictionary;

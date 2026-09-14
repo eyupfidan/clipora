@@ -152,5 +152,6 @@ export const fr = {
   emptyWorkSearch: "Aucune offre correspondante.",
   previousPage: "Précédent",
   nextPage: "Suivant",
-  pageStatus: "Page {page} sur {total}"
+  pageStatus: "Page {page} sur {total}",
+  workRateLimited: "Trop d'actualisations. Réessayez dans {seconds} s."
 } satisfies TranslationDictionary;

@@ -208,5 +208,6 @@ export const tr = {
   emptyWorkSearch: "Eşleşen ilan bulunamadı.",
   previousPage: "Önceki",
   nextPage: "Sonraki",
-  pageStatus: "Sayfa {page} / {total}"
+  pageStatus: "Sayfa {page} / {total}",
+  workRateLimited: "Çok fazla yenileme. {seconds} sn sonra tekrar dene."
 } satisfies TranslationDictionary;

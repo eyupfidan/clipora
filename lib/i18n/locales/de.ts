@@ -152,5 +152,6 @@ export const de = {
   emptyWorkSearch: "Keine passenden Stellenangebote.",
   previousPage: "Zurück",
   nextPage: "Weiter",
-  pageStatus: "Seite {page} von {total}"
+  pageStatus: "Seite {page} von {total}",
+  workRateLimited: "Zu viele Aktualisierungen. In {seconds} s erneut versuchen."
 } satisfies TranslationDictionary;

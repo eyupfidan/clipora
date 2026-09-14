@@ -152,5 +152,6 @@ export const zh = {
   emptyWorkSearch: "没有匹配的职位。",
   previousPage: "上一页",
   nextPage: "下一页",
-  pageStatus: "第 {page} 页，共 {total} 页"
+  pageStatus: "第 {page} 页，共 {total} 页",
+  workRateLimited: "刷新过于频繁。请在 {seconds} 秒后重试。"
 } satisfies TranslationDictionary;

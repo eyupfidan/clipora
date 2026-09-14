@@ -34,6 +34,7 @@ export function JobsBoard({
   const { t, language } = useLanguage();
   const router = useRouter();
   const [refreshing, setRefreshing] = useState(false);
+  const [notice, setNotice] = useState("");
   const autoTriggered = useRef(false);
 
   useEffect(() => {
@@ -50,8 +51,15 @@ export function JobsBoard({
 
   async function refresh() {
     setRefreshing(true);
+    setNotice("");
     try {
-      await fetch("/api/jobs/sync?force=1", { method: "POST" });
+      const response = await fetch("/api/jobs/sync?force=1", { method: "POST" });
+      if (response.status === 429) {
+        const data = (await response.json().catch(() => null)) as { retryAfter?: number } | null;
+        const seconds = data?.retryAfter && data.retryAfter > 0 ? data.retryAfter : 60;
+        setNotice(t("workRateLimited").replace("{seconds}", String(seconds)));
+        return;
+      }
       router.refresh();
     } finally {
       setRefreshing(false);
@@ -95,6 +103,7 @@ export function JobsBoard({
               {t("workLastUpdated")}: {updatedText}
             </span>
           ) : null}
+          {notice ? <span className="text-xs text-[#c5221f]">{notice}</span> : null}
         </div>
       </div>
 
