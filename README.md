@@ -125,7 +125,12 @@ components/   Reusable UI and feature components
 lib/          Auth, database, notes, journal, storage, and i18n helpers
 prisma/       Prisma schema and migrations
 types/        Shared TypeScript types
+ios/          Native SwiftUI iPhone and iPad application
 ```
+
+## Mobile API
+
+The native iOS client uses the authenticated JSON API under `/api/mobile`. Mobile sessions use revocable 30-day Bearer tokens whose raw values are kept in the iOS Keychain and whose SHA-256 hashes are stored in PostgreSQL. See [`ios/MOBILE_API.md`](ios/MOBILE_API.md) for endpoints and deployment instructions.
 
 ## License
 
