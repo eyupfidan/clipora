@@ -1,5 +1,6 @@
 import type { JobListing, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/database/prisma";
+import { getSearchKeywords } from "@/lib/jobs/source";
 
 export const jobsPerPage = 9;
 
@@ -18,8 +19,12 @@ export async function getJobListings({
   query?: string;
 }): Promise<JobListingsPage> {
   const now = new Date();
+  const relevanceFilters: Prisma.JobListingWhereInput[] = getSearchKeywords().map((keyword) => ({
+    title: { contains: keyword, mode: "insensitive" }
+  }));
   const filters: Prisma.JobListingWhereInput[] = [
-    { OR: [{ endDate: null }, { endDate: { gte: now } }] }
+    { OR: [{ endDate: null }, { endDate: { gte: now } }] },
+    { OR: relevanceFilters }
   ];
 
   const trimmedQuery = query?.trim();

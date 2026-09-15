@@ -80,11 +80,6 @@ async function runSync({ force }: { force?: boolean }): Promise<JobSyncResult> {
       else created += 1;
     }
 
-    const removed =
-      listings.length > 0
-        ? await prisma.jobListing.deleteMany({ where: { lastSeenAt: { lt: startedAt } } })
-        : { count: 0 };
-
     const lastSyncedAt = new Date();
     await prisma.jobSyncState.update({
       where: { id: "singleton" },
@@ -96,7 +91,7 @@ async function runSync({ force }: { force?: boolean }): Promise<JobSyncResult> {
       skipped: false,
       created,
       updated,
-      removed: removed.count,
+      removed: 0,
       lastSyncedAt
     };
   } catch (error) {
