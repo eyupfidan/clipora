@@ -1,112 +1,131 @@
 # AGENTS.md
 
-This file provides instructions for AI coding agents working on this repository.
+Instructions and context for AI coding agents (Claude, Gemini, Cursor, Copilot) working on Clipora.
 
-## Project Summary
+---
 
-Clipora is a self-hosted Google Keep-style note application built with Next.js App Router, TypeScript, Prisma, PostgreSQL, Tailwind CSS, Auth.js, and Server Actions.
+## 1. Project Overview & Tech Stack
 
-The application uses account-based access with email/password authentication and optional Google OAuth. Notes and labels are scoped to the signed-in user. It does not include remote synchronization.
+Clipora is a self-hosted, cloud-capable note-taking, daily journaling, and IT job tracking application (Google Keep-style) with a native iOS companion app.
 
-## Package Manager
+- **Framework**: Next.js 16 (App Router) with React 19 & TypeScript
+- **Database & ORM**: PostgreSQL via Prisma Client (`lib/database/prisma.ts`, schema at `prisma/schema.prisma`)
+- **Styling & UI**: Tailwind CSS, Lucide React icons, responsive desktop sidebar + mobile drawer
+- **Authentication**: NextAuth.js (email/password + optional Google OAuth) for Web, Bearer token session auth (`MobileSession`) for iOS
+- **Media Storage**: S3-compatible object storage (AWS S3, MinIO, Cloudflare R2) via `@aws-sdk/client-s3` (`lib/storage/`)
+- **Package Manager**: `pnpm` (`pnpm-lock.yaml` is the ONLY lockfile)
 
-Use `pnpm` for all package operations.
+---
 
-Preferred commands:
+## 2. Directory & Architecture Map
 
-```bash
-pnpm install
-pnpm dev
-pnpm build
-pnpm lint
-pnpm prisma migrate dev
-pnpm prisma generate
+```
+clipora/
+├── app/
+│   ├── actions/               # Server Actions (auth-actions, note-actions, journal-actions)
+│   ├── api/
+│   │   ├── auth/              # NextAuth route handler
+│   │   ├── jobs/sync/         # Job sync trigger endpoint (rate-limited)
+│   │   ├── journal-*/         # Journal media/attachment serve routes
+│   │   ├── note-*/            # Note media/attachment serve routes
+│   │   └── mobile/            # Mobile REST API (/auth, /notes, /journal, /jobs, /labels, /media)
+│   ├── archive/               # Archived notes page
+│   ├── journal/               # Daily journal calendar & entries page
+│   ├── labels/                # Filter notes by label page
+│   ├── trash/                 # Soft-deleted notes & permanent delete page
+│   ├── work/                  # Kariyer Kapısı IT job board page
+│   └── layout.tsx, page.tsx   # Root layout & active notes board
+├── components/
+│   ├── auth/                  # Auth forms (login, register) & shared auth UI
+│   ├── jobs/                  # JobCard, JobsBoard, JobsPagination
+│   ├── journal/               # JournalCalendar, JournalEditor, JournalCard
+│   ├── layout/                # Sidebar, Navbar, MobileDrawer, SearchBar
+│   ├── notes/                 # Note cards, board layout, editor modal, color picker
+│   ├── providers/             # LanguageProvider, SessionProvider
+│   └── ui/                    # Base modals, dialogs, buttons, empty states
+├── lib/
+│   ├── auth/                  # Web auth options, password hashing, mobile auth helpers
+│   ├── database/              # prisma.ts (shared singleton PrismaClient)
+│   ├── i18n/                  # Language registry & 10 locale files (/locales/<code>.ts)
+│   ├── jobs/                  # Source scraping, background sync, queries, proxies, rate limits
+│   ├── journal/               # Journal CRUD helpers & date parsing
+│   ├── mobile/                # Mobile response formatting & token verification
+│   ├── notes/                 # Note mutations, queries, default labels, trash logic
+│   └── storage/               # S3/local file upload, signed URLs, deletion
+├── prisma/                    # schema.prisma & SQL migrations
+├── types/                     # Shared TypeScript definitions (note, journal, jobs, next-auth)
+└── ios/                       # Native iOS companion app (Swift / SwiftUI)
 ```
 
-If `pnpm` is unavailable in the current shell, use Corepack:
+---
+
+## 3. Package Manager & CLI Commands
+
+Always use `pnpm`. If unavailable, use `corepack pnpm`. Never introduce `npm` or `yarn` lockfiles.
 
 ```bash
-corepack pnpm install
-corepack pnpm build
+pnpm install              # Install dependencies
+pnpm dev                  # Run local development server
+pnpm build                # Production build
+pnpm lint                 # Run ESLint checks
+pnpm prisma generate      # Regenerate Prisma Client (required after schema edits)
+pnpm prisma migrate dev   # Create and run migrations in development
 ```
 
-Do not introduce `npm` or `yarn` lockfiles. Keep `pnpm-lock.yaml` as the only package lockfile.
+---
 
-## Architecture Guidelines
+## 4. Subsystem Rules & Implementation Guidelines
 
-- Use Next.js App Router conventions.
-- Prefer Server Actions for mutations unless a route handler is clearly more appropriate.
-- Keep Prisma access inside `lib/` helpers or server-only actions. The shared Prisma Client lives in `lib/database/prisma.ts`.
-- Keep reusable UI in `components/`, grouped by feature and responsibility.
-- Keep auth forms in `components/auth/forms/` and shared auth UI in `components/auth/ui/`.
-- Keep note components in the matching `components/notes/board/`, `cards/`, `controls/`, or `editor/` directory.
-- Keep auth helpers in `lib/auth/` and note helpers in `lib/notes/`.
-- Keep shared TypeScript types in `types/`.
-- Keep language metadata and the translation registry in `lib/i18n/index.ts`.
-- Keep each language's UI strings in its own `lib/i18n/locales/<code>.ts` file.
-- Do not add new authentication providers or change user-account behavior unless explicitly requested.
+### A. Notes System
+- **Soft Deletion**: Never hard-delete notes during standard workflows. Set `isDeleted = true`. Only delete permanently from the Trash view (`/trash`).
+- **Archiving & Pinning**: Active home notes must have `isDeleted = false` and `isArchived = false`. Display `isPinned = true` notes before unpinned notes.
+- **Validation**: Notes must have either a title or content. Never save empty notes.
+- **Labels**: Scoped to `userId`. Unique per `[userId, name]`. Connect via `NoteLabel` join table. Never create duplicate or empty labels.
 
-## Database Guidelines
+### B. Daily Journal System (`/journal`)
+- **Key Constraint**: `[userId, entryDate]` is unique (`entryDate` format: `YYYY-MM-DD`). Each user has at most one journal entry per day.
+- **Media**: Photos and file attachments link to `JournalEntryImage` and `JournalEntryAttachment`, stored in S3/storage.
 
-- Prisma schema lives in `prisma/schema.prisma`.
-- PostgreSQL is configured through `DATABASE_URL`.
-- Notes are soft-deleted with `isDeleted`; do not hard-delete except through the permanent delete flow.
-- Archived notes use `isArchived`.
-- Pinned notes use `isPinned`.
-- Labels are stored separately and connected through `NoteLabel`.
+### C. Jobs Board (`/work` - Kariyer Kapısı IT Listings)
+- **Source Scraping (`lib/jobs/source.ts`)**: Scrapes active IT listings from Kariyer Kapısı in a single request. Filters IT relevancy locally in JavaScript using Turkish case-folding (`.toLocaleLowerCase("tr-TR")`) on title, department, and employment type.
+- **Safe Sync (`lib/jobs/sync.ts`)**:
+  - Never wipe the database if the remote fetch returns empty or times out.
+  - Delete stale listings (`lastSeenAt < startedAt`) ONLY when the fetch successfully returned active listings (`listings.length > 0`).
+- **Database Query (`lib/jobs/queries.ts`)**: Queries active listings (`endDate >= now` or `null`) with pagination and search filtering.
+- **Rate Limit (`app/api/jobs/sync/route.ts`)**: 60-second window to prevent abuse on manual refresh.
 
-## UI Guidelines
+### D. Mobile REST API (`/api/mobile/*`)
+- Endpoints use Bearer token authorization: `Authorization: Bearer <token>`.
+- Token is hashed (`hashMobileToken`) and validated against the `MobileSession` table.
+- All returned entities must be scoped strictly to the authenticated `user.id`.
 
-- Preserve the Google Keep-inspired visual direction: simple, quiet, card-based, and responsive.
-- Keep desktop sidebar and mobile drawer behavior working independently.
-- Maintain accessible labels for icon-only buttons.
-- Use lucide-react icons for toolbar and navigation actions.
-- Keep animations subtle and respect `prefers-reduced-motion`.
-- Avoid large unrelated redesigns when implementing feature fixes.
+### E. Storage & Media
+- Files are stored via `lib/storage/`. Controlled by `STORAGE_DRIVER` (`"s3"` vs local).
+- Endpoints serving media (`/api/note-attachments/[id]`, `/api/journal-images/[id]`, etc.) must authenticate user ownership before streaming.
 
-## Internationalization
+### F. Internationalization (i18n)
+- 10 supported languages: `en` (default), `tr`, `de`, `es`, `fr`, `ar`, `ru`, `pt`, `hi`, `zh`.
+- Language stored in `localStorage` and `keep-notes-language` cookie.
+- Source keys defined in `lib/i18n/locales/en.ts`. Any new key must satisfy `TranslationDictionary` in all 10 locales.
+- Turkish strings must always use proper Turkish letters (`ç`, `ğ`, `ı`, `İ`, `ö`, `ş`, `ü`).
 
-- English is the default language.
-- The current language is stored in both `localStorage` and the `keep-notes-language` cookie.
-- When adding new UI text, define the source key in `lib/i18n/locales/en.ts` and add it to every locale. The `TranslationDictionary` contract must remain satisfied.
-- Turkish translations must use proper Turkish characters such as `ç`, `ğ`, `ı`, `İ`, `ö`, `ş`, and `ü`.
+---
 
-## Validation Rules
+## 5. PostgreSQL & Turkish Locale Considerations
 
-Preserve these application rules:
+- In PostgreSQL default collations, `ILIKE` on `'bilişim'` does NOT match uppercase `'BİLİŞİM'` because dotted `İ` does not ASCII-fold to `i`.
+- Prefer filtering Turkish text in application code using `toLocaleLowerCase("tr-TR")` before saving to DB, or construct explicit character variations when querying.
 
-- Do not save empty notes.
-- A note must have a title or content.
-- Do not allow empty label names.
-- Do not create duplicate labels.
-- Do not show deleted notes in normal lists.
-- Do not show archived notes on the home page.
-- Display pinned notes before other active notes.
+---
 
-## Verification
+## 6. Development & Verification Checklist
 
-After meaningful changes, run:
+After any meaningful code change, always run:
+1. `pnpm lint` — must pass cleanly without lint errors.
+2. If `prisma/schema.prisma` was modified: run `pnpm prisma generate`.
+3. `pnpm build` — ensure TypeScript and Next.js build succeed.
 
-```bash
-pnpm lint
-pnpm build
-```
-
-If Prisma schema or generated client behavior changes, also run:
-
-```bash
-pnpm prisma generate
-```
-
-For database schema changes, create a migration with:
-
-```bash
-pnpm prisma migrate dev
-```
-
-## Development Notes
-
-- Do not commit generated `.next` output.
-- Do not commit database dumps or environment files containing credentials unless explicitly requested.
-- Keep changes focused and avoid unrelated refactors.
-- Prefer small, explicit components over broad abstractions.
+**Forbidden Practices**:
+- Do not commit `.env`, credentials, or database dumps.
+- Do not commit `.next` or build artifacts.
+- Do not refactor unrelated files outside the user's explicit request.
