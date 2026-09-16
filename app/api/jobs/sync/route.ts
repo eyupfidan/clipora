@@ -6,8 +6,8 @@ import { syncJobListings } from "@/lib/jobs/sync";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const forcedLimit = { limit: 3, windowMs: 10 * 60 * 1000 };
-const defaultLimit = { limit: 20, windowMs: 10 * 60 * 1000 };
+const forcedLimit = { limit: 3, windowMs: 60 * 1000 };
+const defaultLimit = { limit: 20, windowMs: 60 * 1000 };
 
 export async function POST(request: Request) {
   const userId = await getCurrentUserId();
