@@ -61,6 +61,17 @@ async function runSync({ force }: { force?: boolean }): Promise<JobSyncResult> {
 
   try {
     const listings = await fetchJobSourceListings();
+    if (listings.length === 0) {
+      return {
+        ok: true,
+        skipped: true,
+        created: 0,
+        updated: 0,
+        removed: 0,
+        lastSyncedAt: state.lastSyncedAt
+      };
+    }
+
     let created = 0;
     let updated = 0;
 
