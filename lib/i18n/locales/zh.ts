@@ -157,5 +157,22 @@ export const zh = {
   previousPage: "上一页",
   nextPage: "下一页",
   pageStatus: "第 {page} 页，共 {total} 页",
-  workRateLimited: "刷新过于频繁。请在 {seconds} 秒后重试。"
+  workRateLimited: "刷新过于频繁。请在 {seconds} 秒后重试。",
+  jobSettingsTitle: "职位跟踪与同步",
+  jobSettingsMenuDesc: "配置职位同步的 Cron 周期和请求频率限制。",
+  jobSettingsConfigure: "配置限制与计划",
+  jobSettingsCronTitle: "自动同步计划",
+  jobSettingsCronDesc: "Clipora 在后台自动抓取最新职位的频率。",
+  jobSettingsCronIntervalHours: "同步间隔",
+  hoursUnit: "小时",
+  jobSettingsRateLimitsTitle: "频率限制",
+  jobSettingsForceRateLimitTitle: "手动刷新限制",
+  jobSettingsForceRateLimitDesc: "点击刷新按钮时应用的限制。",
+  jobSettingsAutoRateLimitTitle: "自动刷新限制",
+  jobSettingsAutoRateLimitDesc: "后台页面检查时应用的限制。",
+  jobSettingsMaxRequests: "最大请求数",
+  jobSettingsWindowSeconds: "时间窗口（秒）",
+  jobSettingsSaved: "设置已成功保存。",
+  jobSettingsResetSuccess: "设置已恢复为默认值。",
+  resetToDefaults: "恢复默认值"
 } satisfies TranslationDictionary;

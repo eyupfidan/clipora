@@ -2,12 +2,10 @@ import { NextResponse } from "next/server";
 import { getCurrentUserId } from "@/lib/auth/current-user";
 import { consumeRateLimit } from "@/lib/jobs/rate-limit";
 import { syncJobListings, type JobSector } from "@/lib/jobs/sync";
+import { getJobSettings } from "@/lib/jobs/settings";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-const forcedLimit = { limit: 3, windowMs: 60 * 1000 };
-const defaultLimit = { limit: 20, windowMs: 60 * 1000 };
 
 export async function POST(request: Request) {
   const userId = await getCurrentUserId();
@@ -20,7 +18,11 @@ export async function POST(request: Request) {
   const rawSector = url.searchParams.get("sector");
   const sector: JobSector = rawSector === "ozel" ? "ozel" : "devlet";
 
-  const { limit, windowMs } = force ? forcedLimit : defaultLimit;
+  const settings = await getJobSettings();
+  const limit = force ? settings.rateLimitForceMaxReq : settings.rateLimitAutoMaxReq;
+  const windowMs =
+    (force ? settings.rateLimitForceWindowSec : settings.rateLimitAutoWindowSec) * 1000;
+
   const rateLimit = consumeRateLimit(
     `jobs-sync:${sector}:${force ? "force" : "auto"}:${userId}`,
     limit,

@@ -3,6 +3,7 @@ import { requireUserId } from "@/lib/auth/current-user";
 import { getJobListings } from "@/lib/jobs/queries";
 import { jobLogoUrl } from "@/lib/jobs/source";
 import { getJobSyncState } from "@/lib/jobs/sync";
+import { getJobSettings } from "@/lib/jobs/settings";
 import type { JobListItem, JobSector } from "@/types/jobs";
 
 export const dynamic = "force-dynamic";
@@ -22,9 +23,10 @@ export default async function WorkPage({ searchParams }: WorkPageProps) {
   const page = Number.parseInt(params?.page ?? "1", 10) || 1;
   const sector: JobSector = params?.sector === "ozel" ? "ozel" : "devlet";
 
-  const [result, state] = await Promise.all([
+  const [result, state, settings] = await Promise.all([
     getJobListings({ page, query: params?.q, sector }),
-    getJobSyncState(sector)
+    getJobSyncState(sector),
+    getJobSettings()
   ]);
 
   const jobs: JobListItem[] = result.items.map((item) => {
@@ -59,6 +61,7 @@ export default async function WorkPage({ searchParams }: WorkPageProps) {
       lastError={state?.lastStatus === "error" ? state.lastError : ""}
       searchQuery={params?.q}
       sector={sector}
+      cronIntervalHours={settings.cronIntervalHours}
     />
   );
 }

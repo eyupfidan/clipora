@@ -211,5 +211,22 @@ export const en = {
   previousPage: "Previous",
   nextPage: "Next",
   pageStatus: "Page {page} of {total}",
-  workRateLimited: "Too many refreshes. Try again in {seconds}s."
+  workRateLimited: "Too many refreshes. Try again in {seconds}s.",
+  jobSettingsTitle: "Job Tracking & Sync",
+  jobSettingsMenuDesc: "Configure cron intervals and rate limits for job syncing.",
+  jobSettingsConfigure: "Configure Limits & Schedule",
+  jobSettingsCronTitle: "Automatic Sync Schedule",
+  jobSettingsCronDesc: "How often Clipora automatically scrapes new job listings in the background.",
+  jobSettingsCronIntervalHours: "Sync Interval",
+  hoursUnit: "hours",
+  jobSettingsRateLimitsTitle: "Rate Limits",
+  jobSettingsForceRateLimitTitle: "Manual Refresh Limit",
+  jobSettingsForceRateLimitDesc: "Rate limit applied when clicking the refresh button.",
+  jobSettingsAutoRateLimitTitle: "Auto Refresh Limit",
+  jobSettingsAutoRateLimitDesc: "Rate limit applied to background page checks.",
+  jobSettingsMaxRequests: "Max Requests",
+  jobSettingsWindowSeconds: "Time Window (seconds)",
+  jobSettingsSaved: "Settings saved successfully.",
+  jobSettingsResetSuccess: "Settings reset to defaults.",
+  resetToDefaults: "Reset to defaults"
 };

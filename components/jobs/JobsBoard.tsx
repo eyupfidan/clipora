@@ -11,8 +11,6 @@ import { JobCard } from "@/components/jobs/JobCard";
 import { JobsPagination } from "@/components/jobs/JobsPagination";
 import type { JobListItem, JobSector } from "@/types/jobs";
 
-const staleAfterMs = 6 * 60 * 60 * 1000;
-
 type JobsBoardProps = {
   jobs: JobListItem[];
   page: number;
@@ -22,6 +20,7 @@ type JobsBoardProps = {
   lastError: string;
   searchQuery?: string;
   sector: JobSector;
+  cronIntervalHours?: number;
 };
 
 export function JobsBoard({
@@ -32,8 +31,10 @@ export function JobsBoard({
   lastSyncedAt,
   lastError,
   searchQuery,
-  sector
+  sector,
+  cronIntervalHours = 6
 }: JobsBoardProps) {
+  const staleAfterMs = cronIntervalHours * 60 * 60 * 1000;
   const { t, language } = useLanguage();
   const router = useRouter();
   const [refreshing, setRefreshing] = useState(false);
@@ -54,7 +55,7 @@ export function JobsBoard({
     void fetch(`/api/jobs/sync?sector=${sector}`, { method: "POST" })
       .then(() => router.refresh())
       .catch(() => undefined);
-  }, [lastSyncedAt, router, sector]);
+  }, [lastSyncedAt, router, sector, staleAfterMs]);
 
   async function refresh() {
     setRefreshing(true);

@@ -157,5 +157,22 @@ export const ar = {
   previousPage: "السابق",
   nextPage: "التالي",
   pageStatus: "الصفحة {page} من {total}",
-  workRateLimited: "عدد كبير من التحديثات. حاول بعد {seconds} ث."
+  workRateLimited: "عدد كبير من التحديثات. حاول بعد {seconds} ث.",
+  jobSettingsTitle: "تتبع الوظائف والمزامنة",
+  jobSettingsMenuDesc: "تكوين فترات cron وحدود المعدل لمزامنة الوظائف.",
+  jobSettingsConfigure: "ضبط الحدود والجدول",
+  jobSettingsCronTitle: "جدول المزامنة التلقائي",
+  jobSettingsCronDesc: "كم مرة يقوم Clipora بجلب إعلانات الوظائف الجديدة تلقائياً في الخلفية.",
+  jobSettingsCronIntervalHours: "فترة المزامنة",
+  hoursUnit: "ساعات",
+  jobSettingsRateLimitsTitle: "حدود المعدل",
+  jobSettingsForceRateLimitTitle: "حد التحديث اليدوي",
+  jobSettingsForceRateLimitDesc: "الحد المطبق عند النقر فوق زر التحديث.",
+  jobSettingsAutoRateLimitTitle: "حد التحديث التلقائي",
+  jobSettingsAutoRateLimitDesc: "الحد المطبق على الفحوصات في الخلفية.",
+  jobSettingsMaxRequests: "الحد الأقصى للطلبات",
+  jobSettingsWindowSeconds: "النافذة الزمنية (ثواني)",
+  jobSettingsSaved: "تم حفظ الإعدادات بنجاح.",
+  jobSettingsResetSuccess: "تمت استعادة الإعدادات الافتراضية.",
+  resetToDefaults: "استعادة الافتراضيات"
 } satisfies TranslationDictionary;

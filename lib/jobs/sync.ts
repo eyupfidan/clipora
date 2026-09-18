@@ -1,8 +1,14 @@
 import { prisma } from "@/lib/database/prisma";
 import { fetchJobSourceListings } from "@/lib/jobs/source";
 import { fetchHiringCafeListings } from "@/lib/jobs/source-ozel";
+import { getJobSettings } from "@/lib/jobs/settings";
 
 export const JOB_SYNC_INTERVAL_MS = 6 * 60 * 60 * 1000;
+
+export async function getJobSyncIntervalMs(): Promise<number> {
+  const settings = await getJobSettings();
+  return settings.cronIntervalHours * 60 * 60 * 1000;
+}
 
 export type JobSector = "devlet" | "ozel";
 
@@ -38,9 +44,12 @@ export async function getJobSyncState(sector: JobSector) {
 }
 
 export async function isJobDataStale(sector: JobSector): Promise<boolean> {
-  const state = await getOrCreateState(sector);
+  const [state, intervalMs] = await Promise.all([
+    getOrCreateState(sector),
+    getJobSyncIntervalMs()
+  ]);
   if (!state.lastSyncedAt) return true;
-  return Date.now() - state.lastSyncedAt.getTime() >= JOB_SYNC_INTERVAL_MS;
+  return Date.now() - state.lastSyncedAt.getTime() >= intervalMs;
 }
 
 export function syncJobListings(
@@ -68,12 +77,15 @@ async function runSync(
   sector: JobSector,
   { force }: { force?: boolean }
 ): Promise<JobSyncResult> {
-  const state = await getOrCreateState(sector);
+  const [state, intervalMs] = await Promise.all([
+    getOrCreateState(sector),
+    getJobSyncIntervalMs()
+  ]);
 
   if (
     !force &&
     state.lastSyncedAt &&
-    Date.now() - state.lastSyncedAt.getTime() < JOB_SYNC_INTERVAL_MS
+    Date.now() - state.lastSyncedAt.getTime() < intervalMs
   ) {
     return {
       ok: true,

@@ -157,5 +157,22 @@ export const ru = {
   previousPage: "Предыдущая",
   nextPage: "Следующая",
   pageStatus: "Страница {page} из {total}",
-  workRateLimited: "Слишком много обновлений. Повторите через {seconds} с."
+  workRateLimited: "Слишком много обновлений. Повторите через {seconds} с.",
+  jobSettingsTitle: "Отслеживание вакансий и синхронизация",
+  jobSettingsMenuDesc: "Настройка интервалов cron и ограничений запросов для синхронизации вакансий.",
+  jobSettingsConfigure: "Настроить лимиты и расписание",
+  jobSettingsCronTitle: "Расписание автосинхронизации",
+  jobSettingsCronDesc: "Как часто Clipora автоматически проверяет новые вакансии в фоновом режиме.",
+  jobSettingsCronIntervalHours: "Интервал синхронизации",
+  hoursUnit: "часов",
+  jobSettingsRateLimitsTitle: "Лимиты запросов",
+  jobSettingsForceRateLimitTitle: "Лимит ручного обновления",
+  jobSettingsForceRateLimitDesc: "Лимит при нажатии кнопки обновления.",
+  jobSettingsAutoRateLimitTitle: "Лимит автообновления",
+  jobSettingsAutoRateLimitDesc: "Лимит для фоновых проверок страницы.",
+  jobSettingsMaxRequests: "Макс. запросов",
+  jobSettingsWindowSeconds: "Временное окно (секунды)",
+  jobSettingsSaved: "Настройки успешно сохранены.",
+  jobSettingsResetSuccess: "Настройки сброшены до значений по умолчанию.",
+  resetToDefaults: "Сбросить по умолчанию"
 } satisfies TranslationDictionary;

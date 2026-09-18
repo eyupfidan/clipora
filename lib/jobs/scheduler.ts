@@ -1,6 +1,7 @@
-import { JOB_SYNC_INTERVAL_MS, syncJobListings } from "@/lib/jobs/sync";
+import { syncJobListings } from "@/lib/jobs/sync";
 
 const initialDelayMs = 20 * 1000;
+const SCHEDULER_CHECK_INTERVAL_MS = 60 * 1000; // Check every 60s for stale data
 
 let started = false;
 
@@ -8,15 +9,13 @@ export function startJobSyncScheduler(): void {
   if (started) return;
   started = true;
 
-  const runDevlet = async () => {
+  const checkAndRun = async () => {
     try {
       await syncJobListings("devlet");
     } catch (error) {
       console.error("[jobs] devlet sync failed", error);
     }
-  };
 
-  const runOzel = async () => {
     try {
       await syncJobListings("ozel");
     } catch (error) {
@@ -24,10 +23,9 @@ export function startJobSyncScheduler(): void {
     }
   };
 
-  // Both sectors start independently with a small stagger
-  setTimeout(runDevlet, initialDelayMs).unref?.();
-  setTimeout(runOzel, initialDelayMs + 5000).unref?.();
+  // Initial delay
+  setTimeout(checkAndRun, initialDelayMs).unref?.();
 
-  setInterval(runDevlet, JOB_SYNC_INTERVAL_MS).unref?.();
-  setInterval(runOzel, JOB_SYNC_INTERVAL_MS).unref?.();
+  // Periodic check: syncJobListings will skip if not yet stale based on current settings
+  setInterval(checkAndRun, SCHEDULER_CHECK_INTERVAL_MS).unref?.();
 }

@@ -157,5 +157,22 @@ export const hi = {
   previousPage: "पिछला",
   nextPage: "अगला",
   pageStatus: "पृष्ठ {page} / {total}",
-  workRateLimited: "बहुत ज़्यादा रिफ़्रेश। {seconds} सेकंड बाद प्रयास करें।"
+  workRateLimited: "बहुत ज़्यादा रिफ़्रेश। {seconds} सेकंड बाद प्रयास करें।",
+  jobSettingsTitle: "नौकरी ट्रैकिंग और सिंक",
+  jobSettingsMenuDesc: "नौकरी सिंक के लिए क्रॉन अंतराल और दर सीमा कॉन्फ़िगर करें।",
+  jobSettingsConfigure: "सीमाएँ और अनुसूची कॉन्फ़िगर करें",
+  jobSettingsCronTitle: "स्वचालित सिंक अनुसूची",
+  jobSettingsCronDesc: "Clipora पृष्ठभूमि में कितनी बार स्वचालित रूप से नई नौकरियों की खोज करता है।",
+  jobSettingsCronIntervalHours: "सिंक अंतराल",
+  hoursUnit: "घंटे",
+  jobSettingsRateLimitsTitle: "दर सीमाएं (Rate Limits)",
+  jobSettingsForceRateLimitTitle: "मैनुअल रिफ्रेश सीमा",
+  jobSettingsForceRateLimitDesc: "रिफ्रेश बटन पर क्लिक करने पर लागू सीमा।",
+  jobSettingsAutoRateLimitTitle: "ऑटो रिफ्रेश सीमा",
+  jobSettingsAutoRateLimitDesc: "पृष्ठभूमि जांच पर लागू सीमा।",
+  jobSettingsMaxRequests: "अधिकतम अनुरोध",
+  jobSettingsWindowSeconds: "समय विंडो (सेकंड)",
+  jobSettingsSaved: "सेटिंग्स सफलतापूर्वक सहेजी गईं।",
+  jobSettingsResetSuccess: "सेटिंग्स डिफ़ॉल्ट पर रीसेट कर दी गईं।",
+  resetToDefaults: "डिफ़ॉल्ट रीसेट करें"
 } satisfies TranslationDictionary;

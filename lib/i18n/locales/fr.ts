@@ -157,5 +157,22 @@ export const fr = {
   previousPage: "Précédent",
   nextPage: "Suivant",
   pageStatus: "Page {page} sur {total}",
-  workRateLimited: "Trop d'actualisations. Réessayez dans {seconds} s."
+  workRateLimited: "Trop de rafraîchissements. Réessayez dans {seconds} s.",
+  jobSettingsTitle: "Suivi des emplois et synchronisation",
+  jobSettingsMenuDesc: "Configurer les intervalles cron et les limites de requêtes.",
+  jobSettingsConfigure: "Configurer les limites et le planning",
+  jobSettingsCronTitle: "Planification automatique",
+  jobSettingsCronDesc: "Fréquence à laquelle Clipora recherche automatiquement les nouvelles offres.",
+  jobSettingsCronIntervalHours: "Intervalle de synchronisation",
+  hoursUnit: "heures",
+  jobSettingsRateLimitsTitle: "Limites de requêtes",
+  jobSettingsForceRateLimitTitle: "Limite de rafraîchissement manuel",
+  jobSettingsForceRateLimitDesc: "Limite appliquée lors du clic sur le bouton rafraîchir.",
+  jobSettingsAutoRateLimitTitle: "Limite de rafraîchissement auto",
+  jobSettingsAutoRateLimitDesc: "Limite appliquée aux vérifications en arrière-plan.",
+  jobSettingsMaxRequests: "Requêtes max.",
+  jobSettingsWindowSeconds: "Fenêtre temporelle (secondes)",
+  jobSettingsSaved: "Paramètres enregistrés avec succès.",
+  jobSettingsResetSuccess: "Paramètres réinitialisés par défaut.",
+  resetToDefaults: "Rétablir les valeurs par défaut"
 } satisfies TranslationDictionary;

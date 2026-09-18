@@ -213,5 +213,22 @@ export const tr = {
   previousPage: "Önceki",
   nextPage: "Sonraki",
   pageStatus: "Sayfa {page} / {total}",
-  workRateLimited: "Çok fazla yenileme. {seconds} sn sonra tekrar dene."
+  workRateLimited: "Çok fazla yenileme. {seconds} sn sonra tekrar dene.",
+  jobSettingsTitle: "İş İlanları & Zamanlama",
+  jobSettingsMenuDesc: "İş ilanları için cron sürelerini ve rate limitleri yapılandırın.",
+  jobSettingsConfigure: "Zamanlama ve Limitleri Ayarla",
+  jobSettingsCronTitle: "Otomatik Senkronizasyon Zamanı",
+  jobSettingsCronDesc: "Clipora'nın arka planda yeni iş ilanlarını ne sıklıkla otomatik tarayacağını belirler.",
+  jobSettingsCronIntervalHours: "Tarama Sıklığı",
+  hoursUnit: "saat",
+  jobSettingsRateLimitsTitle: "Rate Limit Ayarları",
+  jobSettingsForceRateLimitTitle: "Manuel Yenileme Limiti",
+  jobSettingsForceRateLimitDesc: "Yenile butonuna tıklandığında uygulanan sınır.",
+  jobSettingsAutoRateLimitTitle: "Otomatik Yenileme Limiti",
+  jobSettingsAutoRateLimitDesc: "Arka plan kontrollerinde uygulanan sınır.",
+  jobSettingsMaxRequests: "Maksimum İstek",
+  jobSettingsWindowSeconds: "Zaman Penceresi (saniye)",
+  jobSettingsSaved: "Ayarlar başarıyla kaydedildi.",
+  jobSettingsResetSuccess: "Ayarlar varsayılana sıfırlandı.",
+  resetToDefaults: "Varsayılana sıfırla"
 } satisfies TranslationDictionary;

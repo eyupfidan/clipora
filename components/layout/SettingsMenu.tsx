@@ -1,18 +1,20 @@
 "use client";
 
-import { Check, LoaderCircle, Monitor, Moon, RotateCcw, Settings, Sun } from "lucide-react";
+import { Check, LoaderCircle, Monitor, Moon, RotateCcw, Settings, Sliders, Sun } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { restoreDefaultLabels } from "@/app/actions/note-actions";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { LANGUAGES, type LanguageCode } from "@/lib/i18n";
 import { useTheme, type ThemePreference } from "@/components/providers/ThemeProvider";
+import { JobSettingsModal } from "@/components/jobs/JobSettingsModal";
 
 export function SettingsMenu() {
   const router = useRouter();
   const { language, setLanguage, t } = useLanguage();
   const { theme, setTheme } = useTheme();
   const [isOpen, setIsOpen] = useState(false);
+  const [isJobSettingsOpen, setIsJobSettingsOpen] = useState(false);
   const [restoreMessage, setRestoreMessage] = useState("");
   const [restoreError, setRestoreError] = useState(false);
   const [isRestoring, startRestoreTransition] = useTransition();
@@ -165,8 +167,33 @@ export function SettingsMenu() {
               </p>
             ) : null}
           </div>
+          <div className="mt-2 border-t border-[#e0e0e0] px-3 pb-2 pt-3">
+            <p className="text-sm font-medium text-[#3c4043]">
+              {t("jobSettingsTitle")}
+            </p>
+            <p className="mt-1 text-xs leading-5 text-[#5f6368]">
+              {t("jobSettingsMenuDesc")}
+            </p>
+            <button
+              type="button"
+              role="menuitem"
+              className="mt-3 flex w-full items-center justify-center gap-2 rounded-full border border-[#dadce0] px-3 py-2 text-sm font-medium text-[#1a73e8] transition hover:bg-[#f8fafd]"
+              onClick={() => {
+                setIsOpen(false);
+                setIsJobSettingsOpen(true);
+              }}
+            >
+              <Sliders size={16} aria-hidden />
+              <span>{t("jobSettingsConfigure")}</span>
+            </button>
+          </div>
         </div>
       ) : null}
+
+      <JobSettingsModal
+        isOpen={isJobSettingsOpen}
+        onClose={() => setIsJobSettingsOpen(false)}
+      />
     </div>
   );
 }

@@ -184,6 +184,16 @@ model JobSyncState {
   updatedAt    DateTime  @updatedAt
 }
 
+model JobSettings {
+  id                      String   @id @default("singleton")
+  cronIntervalHours       Int      @default(6)
+  rateLimitForceWindowSec Int      @default(60)
+  rateLimitForceMaxReq    Int      @default(3)
+  rateLimitAutoWindowSec  Int      @default(60)
+  rateLimitAutoMaxReq     Int      @default(20)
+  updatedAt               DateTime @updatedAt
+}
+
 model Account {
   id                String  @id @default(cuid())
   userId            String
