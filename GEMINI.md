@@ -40,7 +40,7 @@ Use `pnpm` (or `corepack pnpm`):
 pnpm install              # Install dependencies
 pnpm dev                  # Run dev server
 pnpm build                # Build production bundle
-pnpm lint                 # Run ESLint
+pnpm lint                 # Run linter (Oxlint)
 pnpm prisma generate      # Generate Prisma client
 pnpm prisma migrate dev   # Apply DB migrations
 ```

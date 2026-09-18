@@ -67,7 +67,7 @@ Always use `pnpm`. If unavailable, use `corepack pnpm`. Never introduce `npm` or
 pnpm install              # Install dependencies
 pnpm dev                  # Run local development server
 pnpm build                # Production build
-pnpm lint                 # Run ESLint checks
+pnpm lint                 # Run linter (Oxlint) checks
 pnpm prisma generate      # Regenerate Prisma Client (required after schema edits)
 pnpm prisma migrate dev   # Create and run migrations in development
 ```
