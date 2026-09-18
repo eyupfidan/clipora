@@ -1,7 +1,4 @@
-import { execFile } from "node:child_process";
-import path from "node:path";
-
-export type HiringCafeListing = {
+type HiringCafeListing = {
   externalId: string;
   title: string;
   institution: string;
@@ -16,53 +13,153 @@ export type HiringCafeListing = {
   logoPath: string;
 };
 
-type ScraperOutput = {
-  ok: boolean;
-  error?: string;
-  count?: number;
-  items: HiringCafeListing[];
+type RawHit = {
+  objectID?: string;
+  requisition_id?: string;
+  job_information?: { title?: string };
+  enriched_company_data?: { name?: string; homepage_uri?: string };
+  v5_processed_job_data?: {
+    core_job_title?: string;
+    company_name?: string;
+    company_website?: string;
+    formatted_workplace_location?: string;
+    workplace_type?: string;
+    commitment?: string | string[];
+    estimated_publish_date?: string;
+  };
+  attributed_org?: { website?: string; name?: string };
+  apply_url?: string;
+  is_expired?: boolean;
 };
 
-const HIRINGCAFE_SEARCH_URL = process.env.HIRINGCAFE_SEARCH_URL
+type NextData = {
+  props?: {
+    pageProps?: {
+      ssrHits?: RawHit[];
+    };
+  };
+};
+
+const HIRINGCAFE_URL = process.env.HIRINGCAFE_SEARCH_URL
   ?? "https://hiringcafe.com/?searchState=%7B%22searchQuery%22%3A%22php%22%7D";
 
-const SCRIPT_PATH = path.join(process.cwd(), "lib", "jobs", "fetch_hiringcafe.py");
+const SCRAPE_DO_API = "https://api.scrape.do/";
 
+function normalizeHit(hit: RawHit): HiringCafeListing | null {
+  const id = hit.objectID ?? hit.requisition_id;
+  if (!id) return null;
+  if (hit.is_expired) return null;
+
+  const info = hit.job_information ?? {};
+  const company = hit.enriched_company_data ?? {};
+  const processed = hit.v5_processed_job_data ?? {};
+  const org = hit.attributed_org ?? {};
+
+  const title = (info.title ?? processed.core_job_title ?? "İlan").trim();
+  const institution = (
+    company.name ?? processed.company_name ?? org.name ?? "Özel Sektör"
+  ).trim();
+
+  const workplaceType = (processed.workplace_type ?? "").trim();
+  const location = (processed.formatted_workplace_location ?? "").trim();
+  const department = [workplaceType, location].filter(Boolean).join(" • ");
+
+  const rawCommitment = processed.commitment ?? [];
+  const employmentType = Array.isArray(rawCommitment)
+    ? rawCommitment.join(", ")
+    : String(rawCommitment);
+
+  const rawWebsite = (
+    company.homepage_uri ?? processed.company_website ?? org.website ?? ""
+  ).trim();
+  const domain = rawWebsite.replace(/^https?:\/\//, "").split("/")[0];
+  const logoPath = domain
+    ? `https://www.google.com/s2/favicons?domain=${domain}&sz=128`
+    : "";
+
+  const applyUrl = hit.apply_url ?? `https://hiringcafe.com/job/${id}`;
+  const pubDate = processed.estimated_publish_date
+    ? new Date(processed.estimated_publish_date)
+    : null;
+
+  return {
+    externalId: `hiringcafe_${id}`,
+    title,
+    institution,
+    department,
+    employmentType,
+    listingType: 2,
+    status: "Aktif",
+    keyword: "php",
+    startDate: pubDate,
+    endDate: null,
+    applyUrl,
+    logoPath,
+  };
+}
 
 /**
- * Fetches listings from HiringCafe via the Python nodriver script.
+ * Fetches PHP job listings from HiringCafe via the scrape.do API.
  * Returns an empty array on any failure so the sync never crashes.
  */
 export async function fetchHiringCafeListings(): Promise<HiringCafeListing[]> {
-  return new Promise((resolve) => {
-    execFile(
-      "python",
-      [SCRIPT_PATH, HIRINGCAFE_SEARCH_URL],
-      { timeout: 60_000 },
-      (error, stdout, stderr) => {
-        if (error) {
-          console.error("[hiringcafe] python script error:", error.message, stderr);
-          resolve([]);
-          return;
-        }
+  const token = process.env.SCRAPE_DO_TOKEN;
+  if (!token) {
+    console.error("[hiringcafe] SCRAPE_DO_TOKEN is not set");
+    return [];
+  }
 
-        let parsed: ScraperOutput;
-        try {
-          parsed = JSON.parse(stdout.trim()) as ScraperOutput;
-        } catch {
-          console.error("[hiringcafe] invalid JSON from script:", stdout.slice(0, 200));
-          resolve([]);
-          return;
-        }
+  const apiUrl =
+    `${SCRAPE_DO_API}?token=${encodeURIComponent(token)}&url=${encodeURIComponent(HIRINGCAFE_URL)}&render=true`;
 
-        if (!parsed.ok || !Array.isArray(parsed.items)) {
-          console.error("[hiringcafe] script returned error:", parsed.error);
-          resolve([]);
-          return;
-        }
+  let html: string;
+  try {
+    const res = await fetch(apiUrl, {
+      method: "GET",
+      headers: { Accept: "text/html" },
+      signal: AbortSignal.timeout(60_000),
+    });
 
-        resolve(parsed.items);
-      }
-    );
-  });
+    if (!res.ok) {
+      console.error(`[hiringcafe] scrape.do returned ${res.status}`);
+      return [];
+    }
+
+    html = await res.text();
+  } catch (err) {
+    console.error("[hiringcafe] fetch failed:", err);
+    return [];
+  }
+
+  const marker = '<script id="__NEXT_DATA__" type="application/json">';
+  const markerIdx = html.indexOf(marker);
+  if (markerIdx === -1) {
+    console.error("[hiringcafe] __NEXT_DATA__ not found in response");
+    return [];
+  }
+
+  const jsonStart = markerIdx + marker.length;
+  const jsonEnd = html.indexOf("</script>", jsonStart);
+  if (jsonEnd === -1) {
+    console.error("[hiringcafe] closing </script> not found");
+    return [];
+  }
+
+  let data: NextData;
+  try {
+    data = JSON.parse(html.slice(jsonStart, jsonEnd)) as NextData;
+  } catch {
+    console.error("[hiringcafe] failed to parse __NEXT_DATA__ JSON");
+    return [];
+  }
+
+  const ssrHits = data?.props?.pageProps?.ssrHits ?? [];
+  const listings: HiringCafeListing[] = [];
+
+  for (const hit of ssrHits) {
+    const normalized = normalizeHit(hit);
+    if (normalized) listings.push(normalized);
+  }
+
+  return listings;
 }
