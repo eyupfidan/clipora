@@ -110,7 +110,7 @@ export async function fetchHiringCafeListings(): Promise<HiringCafeListing[]> {
   }
 
   const apiUrl =
-    `${SCRAPE_DO_API}?token=${encodeURIComponent(token)}&url=${encodeURIComponent(HIRINGCAFE_URL)}&render=true`;
+    `${SCRAPE_DO_API}?token=${encodeURIComponent(token)}&url=${encodeURIComponent(HIRINGCAFE_URL)}&geoCode=tr&render=true`;
 
   let html: string;
   try {
