@@ -6,6 +6,7 @@ export type JobSettingsData = {
   rateLimitForceMaxReq: number;
   rateLimitAutoWindowSec: number;
   rateLimitAutoMaxReq: number;
+  hiringCafeUrl: string;
 };
 
 export const DEFAULT_JOB_SETTINGS: JobSettingsData = {
@@ -13,7 +14,10 @@ export const DEFAULT_JOB_SETTINGS: JobSettingsData = {
   rateLimitForceWindowSec: 60,
   rateLimitForceMaxReq: 3,
   rateLimitAutoWindowSec: 60,
-  rateLimitAutoMaxReq: 20
+  rateLimitAutoMaxReq: 20,
+  hiringCafeUrl:
+    process.env.HIRINGCAFE_SEARCH_URL ??
+    "https://hiringcafe.com/?searchState=%7B%22searchQuery%22%3A%22php%22%7D"
 };
 
 let cachedSettings: JobSettingsData | null = null;
@@ -41,7 +45,9 @@ export async function getJobSettings(): Promise<JobSettingsData> {
       rateLimitForceWindowSec: Math.max(1, record.rateLimitForceWindowSec),
       rateLimitForceMaxReq: Math.max(1, record.rateLimitForceMaxReq),
       rateLimitAutoWindowSec: Math.max(1, record.rateLimitAutoWindowSec),
-      rateLimitAutoMaxReq: Math.max(1, record.rateLimitAutoMaxReq)
+      rateLimitAutoMaxReq: Math.max(1, record.rateLimitAutoMaxReq),
+      hiringCafeUrl:
+        record.hiringCafeUrl?.trim() || DEFAULT_JOB_SETTINGS.hiringCafeUrl
     };
     cacheExpiry = now + CACHE_TTL_MS;
     return cachedSettings;
@@ -71,6 +77,12 @@ export async function updateJobSettings(
   if (typeof input.rateLimitAutoMaxReq === "number") {
     sanitized.rateLimitAutoMaxReq = Math.min(500, Math.max(1, Math.round(input.rateLimitAutoMaxReq)));
   }
+  if (typeof input.hiringCafeUrl === "string") {
+    const trimmedUrl = input.hiringCafeUrl.trim();
+    if (trimmedUrl.startsWith("http://") || trimmedUrl.startsWith("https://")) {
+      sanitized.hiringCafeUrl = trimmedUrl;
+    }
+  }
 
   const record = await prisma.jobSettings.upsert({
     where: { id: "singleton" },
@@ -87,7 +99,9 @@ export async function updateJobSettings(
     rateLimitForceWindowSec: record.rateLimitForceWindowSec,
     rateLimitForceMaxReq: record.rateLimitForceMaxReq,
     rateLimitAutoWindowSec: record.rateLimitAutoWindowSec,
-    rateLimitAutoMaxReq: record.rateLimitAutoMaxReq
+    rateLimitAutoMaxReq: record.rateLimitAutoMaxReq,
+    hiringCafeUrl:
+      record.hiringCafeUrl?.trim() || DEFAULT_JOB_SETTINGS.hiringCafeUrl
   };
   cacheExpiry = Date.now() + CACHE_TTL_MS;
 

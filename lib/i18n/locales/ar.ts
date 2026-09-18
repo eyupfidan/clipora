@@ -174,5 +174,8 @@ export const ar = {
   jobSettingsWindowSeconds: "النافذة الزمنية (ثواني)",
   jobSettingsSaved: "تم حفظ الإعدادات بنجاح.",
   jobSettingsResetSuccess: "تمت استعادة الإعدادات الافتراضية.",
-  resetToDefaults: "استعادة الافتراضيات"
+  resetToDefaults: "استعادة الافتراضيات",
+  jobSettingsHiringCafeTitle: "رابط بحث القطاع الخاص (HiringCafe)",
+  jobSettingsHiringCafeDesc: "الصق رابط البحث من HiringCafe.com لجلب وظائف محددة.",
+  jobSettingsHiringCafeUrlLabel: "رابط البحث"
 } satisfies TranslationDictionary;

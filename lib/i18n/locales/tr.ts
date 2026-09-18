@@ -230,5 +230,8 @@ export const tr = {
   jobSettingsWindowSeconds: "Zaman Penceresi (saniye)",
   jobSettingsSaved: "Ayarlar başarıyla kaydedildi.",
   jobSettingsResetSuccess: "Ayarlar varsayılana sıfırlandı.",
-  resetToDefaults: "Varsayılana sıfırla"
+  resetToDefaults: "Varsayılana sıfırla",
+  jobSettingsHiringCafeTitle: "Özel Sektör Arama Linki (HiringCafe)",
+  jobSettingsHiringCafeDesc: "HiringCafe.com üzerinde yaptığınız aramanın linkini buraya yapıştırın (örn: PHP, React, Remote aramaları).",
+  jobSettingsHiringCafeUrlLabel: "Arama Linki (URL)"
 } satisfies TranslationDictionary;

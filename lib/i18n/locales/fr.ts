@@ -174,5 +174,8 @@ export const fr = {
   jobSettingsWindowSeconds: "Fenêtre temporelle (secondes)",
   jobSettingsSaved: "Paramètres enregistrés avec succès.",
   jobSettingsResetSuccess: "Paramètres réinitialisés par défaut.",
-  resetToDefaults: "Rétablir les valeurs par défaut"
+  resetToDefaults: "Rétablir les valeurs par défaut",
+  jobSettingsHiringCafeTitle: "URL de recherche secteur privé (HiringCafe)",
+  jobSettingsHiringCafeDesc: "Collez l'URL de recherche HiringCafe.com pour extraire des offres spécifiques.",
+  jobSettingsHiringCafeUrlLabel: "URL de recherche"
 } satisfies TranslationDictionary;

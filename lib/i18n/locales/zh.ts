@@ -174,5 +174,8 @@ export const zh = {
   jobSettingsWindowSeconds: "时间窗口（秒）",
   jobSettingsSaved: "设置已成功保存。",
   jobSettingsResetSuccess: "设置已恢复为默认值。",
-  resetToDefaults: "恢复默认值"
+  resetToDefaults: "恢复默认值",
+  jobSettingsHiringCafeTitle: "私营部门搜索链接 (HiringCafe)",
+  jobSettingsHiringCafeDesc: "粘贴来自 HiringCafe.com 的搜索链接以抓取特定职位。",
+  jobSettingsHiringCafeUrlLabel: "搜索链接"
 } satisfies TranslationDictionary;

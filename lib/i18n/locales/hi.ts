@@ -174,5 +174,8 @@ export const hi = {
   jobSettingsWindowSeconds: "समय विंडो (सेकंड)",
   jobSettingsSaved: "सेटिंग्स सफलतापूर्वक सहेजी गईं।",
   jobSettingsResetSuccess: "सेटिंग्स डिफ़ॉल्ट पर रीसेट कर दी गईं।",
-  resetToDefaults: "डिफ़ॉल्ट रीसेट करें"
+  resetToDefaults: "डिफ़ॉल्ट रीसेट करें",
+  jobSettingsHiringCafeTitle: "निजी क्षेत्र खोज URL (HiringCafe)",
+  jobSettingsHiringCafeDesc: "विशिष्ट नौकरियों को स्क्रैप करने के लिए HiringCafe.com से खोज URL चिपकाएँ।",
+  jobSettingsHiringCafeUrlLabel: "खोज URL"
 } satisfies TranslationDictionary;

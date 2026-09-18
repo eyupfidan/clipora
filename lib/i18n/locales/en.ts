@@ -228,5 +228,8 @@ export const en = {
   jobSettingsWindowSeconds: "Time Window (seconds)",
   jobSettingsSaved: "Settings saved successfully.",
   jobSettingsResetSuccess: "Settings reset to defaults.",
-  resetToDefaults: "Reset to defaults"
+  resetToDefaults: "Reset to defaults",
+  jobSettingsHiringCafeTitle: "Private Sector Search URL (HiringCafe)",
+  jobSettingsHiringCafeDesc: "Paste the search URL from HiringCafe.com to scrape specific jobs (e.g. PHP, React, Remote).",
+  jobSettingsHiringCafeUrlLabel: "Search URL"
 };

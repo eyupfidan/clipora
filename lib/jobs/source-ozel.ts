@@ -40,8 +40,11 @@ type NextData = {
   };
 };
 
-const HIRINGCAFE_URL = process.env.HIRINGCAFE_SEARCH_URL
-  ?? "https://hiringcafe.com/?searchState=%7B%22searchQuery%22%3A%22php%22%7D";
+import { getJobSettings } from "@/lib/jobs/settings";
+
+const HIRINGCAFE_FALLBACK_URL =
+  process.env.HIRINGCAFE_SEARCH_URL ??
+  "https://hiringcafe.com/?searchState=%7B%22searchQuery%22%3A%22php%22%7D";
 
 const SCRAPE_DO_API = "https://api.scrape.do/";
 
@@ -109,8 +112,11 @@ export async function fetchHiringCafeListings(): Promise<HiringCafeListing[]> {
     return [];
   }
 
+  const settings = await getJobSettings();
+  const targetUrl = settings.hiringCafeUrl || HIRINGCAFE_FALLBACK_URL;
+
   const apiUrl =
-    `${SCRAPE_DO_API}?token=${encodeURIComponent(token)}&url=${encodeURIComponent(HIRINGCAFE_URL)}&geoCode=tr&render=true`;
+    `${SCRAPE_DO_API}?token=${encodeURIComponent(token)}&url=${encodeURIComponent(targetUrl)}&geoCode=tr&render=true`;
 
   let html: string;
   try {

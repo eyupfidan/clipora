@@ -174,5 +174,8 @@ export const ru = {
   jobSettingsWindowSeconds: "Временное окно (секунды)",
   jobSettingsSaved: "Настройки успешно сохранены.",
   jobSettingsResetSuccess: "Настройки сброшены до значений по умолчанию.",
-  resetToDefaults: "Сбросить по умолчанию"
+  resetToDefaults: "Сбросить по умолчанию",
+  jobSettingsHiringCafeTitle: "URL поиска частного сектора (HiringCafe)",
+  jobSettingsHiringCafeDesc: "Вставьте URL поиска с HiringCafe.com для сбора определенных вакансий.",
+  jobSettingsHiringCafeUrlLabel: "URL поиска"
 } satisfies TranslationDictionary;

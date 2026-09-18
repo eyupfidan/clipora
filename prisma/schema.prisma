@@ -191,6 +191,7 @@ model JobSettings {
   rateLimitForceMaxReq    Int      @default(3)
   rateLimitAutoWindowSec  Int      @default(60)
   rateLimitAutoMaxReq     Int      @default(20)
+  hiringCafeUrl           String   @default("https://hiringcafe.com/?searchState=%7B%22searchQuery%22%3A%22php%22%7D")
   updatedAt               DateTime @updatedAt
 }
 

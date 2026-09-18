@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
-import { Clock, LoaderCircle, RotateCcw, Sliders, X } from "lucide-react";
+import { Clock, Globe, LoaderCircle, RotateCcw, Sliders, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import {
   getJobSettingsAction,
@@ -173,6 +173,39 @@ export function JobSettingsModal({ isOpen, onClose }: JobSettingsModalProps) {
                     />
                     <span className="text-xs text-[#5f6368]">{t("hoursUnit")}</span>
                   </div>
+                </div>
+              </div>
+
+              {/* Section 2: HiringCafe Search URL */}
+              <div className="rounded-xl border border-[#e8eaed] bg-[#f8fafd] p-4">
+                <div className="flex items-center gap-2 text-sm font-medium text-[#202124]">
+                  <Globe size={16} className="text-[#1a73e8]" />
+                  <span>{t("jobSettingsHiringCafeTitle")}</span>
+                </div>
+                <p className="mt-1 text-xs text-[#5f6368]">
+                  {t("jobSettingsHiringCafeDesc")}
+                </p>
+
+                <div className="mt-3">
+                  <label
+                    htmlFor="hiringCafeUrl"
+                    className="block text-xs font-medium text-[#3c4043]"
+                  >
+                    {t("jobSettingsHiringCafeUrlLabel")}
+                  </label>
+                  <input
+                    id="hiringCafeUrl"
+                    type="url"
+                    value={settings.hiringCafeUrl}
+                    onChange={(e) =>
+                      setSettings((prev) => ({
+                        ...prev,
+                        hiringCafeUrl: e.target.value
+                      }))
+                    }
+                    placeholder="https://hiringcafe.com/?searchState=..."
+                    className="mt-1 w-full rounded-lg border border-[#dadce0] bg-white px-3 py-1.5 text-xs text-[#202124] focus:border-[#1a73e8] focus:outline-none focus:ring-1 focus:ring-[#1a73e8]"
+                  />
                 </div>
               </div>
 
