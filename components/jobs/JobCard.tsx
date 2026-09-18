@@ -4,7 +4,7 @@ import { Building2, CalendarClock, ExternalLink } from "lucide-react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import type { JobListItem } from "@/types/jobs";
 
-export function JobCard({ job }: { job: JobListItem }) {
+export function JobCard({ job, index = 0 }: { job: JobListItem; index?: number }) {
   const { t, language } = useLanguage();
   const deadline = job.endDate
     ? new Date(job.endDate).toLocaleDateString(language, {
@@ -15,7 +15,10 @@ export function JobCard({ job }: { job: JobListItem }) {
     : null;
 
   return (
-    <article className="flex h-full flex-col rounded-xl border border-[#e0e0e0] bg-white p-4 transition-shadow hover:shadow-md">
+    <article
+      style={{ animationDelay: `${Math.min(index * 35, 300)}ms` }}
+      className="flex h-full flex-col rounded-xl border border-[#e0e0e0] bg-white p-4 shadow-sm transition-[opacity,transform,box-shadow,border-color] duration-200 animate-page-in hover:-translate-y-0.5 hover:shadow-md"
+    >
       <div className="flex items-start gap-3">
         {job.logoUrl ? (
           // eslint-disable-next-line @next/next/no-img-element

@@ -41,9 +41,11 @@ export function JobsBoard({
   const [refreshing, setRefreshing] = useState(false);
   const [notice, setNotice] = useState("");
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [optimisticSector, setOptimisticSector] = useState<JobSector>(sector);
   const autoTriggered = useRef(false);
 
   useEffect(() => {
+    setOptimisticSector(sector);
     autoTriggered.current = false;
   }, [sector]);
 
@@ -140,13 +142,22 @@ export function JobsBoard({
       </div>
 
       {/* Tab navigation */}
-      <div className="mb-6 flex gap-1 rounded-xl bg-[#f1f3f4] p-1">
+      <div className="relative mb-6 flex rounded-xl bg-[#f1f3f4] p-1">
+        {/* Animated sliding indicator pill */}
+        <div
+          className={clsx(
+            "pointer-events-none absolute inset-y-1 w-[calc(50%-4px)] rounded-lg bg-white shadow-sm transition-all duration-300 ease-out",
+            optimisticSector === "devlet" ? "left-1" : "left-[50%]"
+          )}
+          aria-hidden
+        />
         <Link
           href={buildHref("devlet")}
+          onClick={() => setOptimisticSector("devlet")}
           className={clsx(
-            "flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-all",
-            sector === "devlet"
-              ? "bg-white text-[#1a73e8] shadow-sm"
+            "relative z-10 flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors duration-200",
+            optimisticSector === "devlet"
+              ? "text-[#1a73e8]"
               : "text-[#5f6368] hover:text-[#3c4043]"
           )}
         >
@@ -155,10 +166,11 @@ export function JobsBoard({
         </Link>
         <Link
           href={buildHref("ozel")}
+          onClick={() => setOptimisticSector("ozel")}
           className={clsx(
-            "flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-all",
-            sector === "ozel"
-              ? "bg-white text-[#1a73e8] shadow-sm"
+            "relative z-10 flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors duration-200",
+            optimisticSector === "ozel"
+              ? "text-[#1a73e8]"
               : "text-[#5f6368] hover:text-[#3c4043]"
           )}
         >
@@ -175,9 +187,12 @@ export function JobsBoard({
         <EmptyState title={searchQuery ? t("emptyWorkSearch") : t("emptyWork")} />
       ) : (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {jobs.map((job) => (
-              <JobCard key={job.id} job={job} />
+          <div
+            key={`${sector}-${page}-${searchQuery ?? ""}`}
+            className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 animate-note-view-in"
+          >
+            {jobs.map((job, idx) => (
+              <JobCard key={job.id} job={job} index={idx} />
             ))}
           </div>
           <JobsPagination page={page} totalPages={totalPages} query={searchQuery} sector={sector} />
