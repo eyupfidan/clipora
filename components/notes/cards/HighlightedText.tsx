@@ -1,22 +1,20 @@
 import { Fragment } from "react";
+import { buildFlexibleSearchRegex } from "@/lib/utils/search";
 
 type HighlightedTextProps = {
   text: string;
   query?: string;
 };
 
-function escapeRegExp(value: string) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
 export function HighlightedText({ text, query }: HighlightedTextProps) {
   const trimmedQuery = query?.trim();
 
   if (!trimmedQuery) return text;
 
-  const matches = [
-    ...text.matchAll(new RegExp(escapeRegExp(trimmedQuery), "giu")),
-  ];
+  const regex = buildFlexibleSearchRegex(trimmedQuery);
+  if (!regex) return text;
+
+  const matches = [...text.matchAll(regex)];
 
   if (matches.length === 0) return text;
 

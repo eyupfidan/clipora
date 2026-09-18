@@ -103,3 +103,43 @@ export function getSearchVariations(query: string): string[] {
 
   return Array.from(variations).filter(Boolean);
 }
+
+const TURKISH_REGEX_CHAR_MAP: Record<string, string> = {
+  c: "[cçCÇ]",
+  ç: "[cçCÇ]",
+  g: "[gğGĞ]",
+  ğ: "[gğGĞ]",
+  i: "[iıİI]",
+  ı: "[iıİI]",
+  o: "[oöOÖ]",
+  ö: "[oöOÖ]",
+  s: "[sşSŞ]",
+  ş: "[sşSŞ]",
+  u: "[uüUÜ]",
+  ü: "[uüUÜ]"
+};
+
+/**
+ * Builds a RegExp that matches both exact and Turkish-interchangeable character forms
+ * (e.g., 'güre' matches 'Gure', 'Güre', 'gure', 'GÜRE').
+ */
+export function buildFlexibleSearchRegex(query: string): RegExp | null {
+  const trimmed = query.trim();
+  if (!trimmed) return null;
+
+  try {
+    const pattern = Array.from(trimmed)
+      .map((ch) => {
+        const lower = ch.toLocaleLowerCase("tr-TR");
+        if (TURKISH_REGEX_CHAR_MAP[lower]) {
+          return TURKISH_REGEX_CHAR_MAP[lower];
+        }
+        return ch.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      })
+      .join("");
+
+    return new RegExp(pattern, "giu");
+  } catch {
+    return null;
+  }
+}
