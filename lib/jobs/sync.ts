@@ -1,7 +1,10 @@
 import { prisma } from "@/lib/database/prisma";
 import { fetchJobSourceListings } from "@/lib/jobs/source";
+import { fetchHiringCafeListings } from "@/lib/jobs/source-ozel";
 
 export const JOB_SYNC_INTERVAL_MS = 6 * 60 * 60 * 1000;
+
+export type JobSector = "devlet" | "ozel";
 
 export type JobSyncResult = {
   ok: boolean;
@@ -13,40 +16,65 @@ export type JobSyncResult = {
   error?: string;
 };
 
-let activeSync: Promise<JobSyncResult> | null = null;
+// Independent active sync promises per sector
+let activeSyncDevlet: Promise<JobSyncResult> | null = null;
+let activeSyncOzel: Promise<JobSyncResult> | null = null;
 
-async function getOrCreateState() {
+function getSyncStateId(sector: JobSector): string {
+  return sector;
+}
+
+async function getOrCreateState(sector: JobSector) {
+  const id = getSyncStateId(sector);
   return prisma.jobSyncState.upsert({
-    where: { id: "singleton" },
-    create: { id: "singleton" },
+    where: { id },
+    create: { id },
     update: {}
   });
 }
 
-export async function getJobSyncState() {
-  return prisma.jobSyncState.findUnique({ where: { id: "singleton" } });
+export async function getJobSyncState(sector: JobSector) {
+  return prisma.jobSyncState.findUnique({ where: { id: getSyncStateId(sector) } });
 }
 
-export async function isJobDataStale(): Promise<boolean> {
-  const state = await getOrCreateState();
+export async function isJobDataStale(sector: JobSector): Promise<boolean> {
+  const state = await getOrCreateState(sector);
   if (!state.lastSyncedAt) return true;
   return Date.now() - state.lastSyncedAt.getTime() >= JOB_SYNC_INTERVAL_MS;
 }
 
-export function syncJobListings(options: { force?: boolean } = {}): Promise<JobSyncResult> {
-  if (!activeSync) {
-    activeSync = runSync(options).finally(() => {
-      activeSync = null;
-    });
+export function syncJobListings(
+  sector: JobSector,
+  options: { force?: boolean } = {}
+): Promise<JobSyncResult> {
+  if (sector === "devlet") {
+    if (!activeSyncDevlet) {
+      activeSyncDevlet = runSync(sector, options).finally(() => {
+        activeSyncDevlet = null;
+      });
+    }
+    return activeSyncDevlet;
+  } else {
+    if (!activeSyncOzel) {
+      activeSyncOzel = runSync(sector, options).finally(() => {
+        activeSyncOzel = null;
+      });
+    }
+    return activeSyncOzel;
   }
-
-  return activeSync;
 }
 
-async function runSync({ force }: { force?: boolean }): Promise<JobSyncResult> {
-  const state = await getOrCreateState();
+async function runSync(
+  sector: JobSector,
+  { force }: { force?: boolean }
+): Promise<JobSyncResult> {
+  const state = await getOrCreateState(sector);
 
-  if (!force && state.lastSyncedAt && Date.now() - state.lastSyncedAt.getTime() < JOB_SYNC_INTERVAL_MS) {
+  if (
+    !force &&
+    state.lastSyncedAt &&
+    Date.now() - state.lastSyncedAt.getTime() < JOB_SYNC_INTERVAL_MS
+  ) {
     return {
       ok: true,
       skipped: true,
@@ -60,7 +88,11 @@ async function runSync({ force }: { force?: boolean }): Promise<JobSyncResult> {
   const startedAt = new Date();
 
   try {
-    const listings = await fetchJobSourceListings();
+    const listings =
+      sector === "devlet"
+        ? await fetchJobSourceListings()
+        : await fetchHiringCafeListings();
+
     if (listings.length === 0) {
       return {
         ok: true,
@@ -83,23 +115,25 @@ async function runSync({ force }: { force?: boolean }): Promise<JobSyncResult> {
 
       await prisma.jobListing.upsert({
         where: { externalId: listing.externalId },
-        create: { ...listing, lastSeenAt: startedAt },
-        update: { ...listing, lastSeenAt: startedAt }
+        create: { ...listing, sector, lastSeenAt: startedAt },
+        update: { ...listing, sector, lastSeenAt: startedAt }
       });
 
       if (existing) updated += 1;
       else created += 1;
     }
 
+    // Only remove stale listings for THIS sector
     const removedResult = await prisma.jobListing.deleteMany({
       where: {
+        sector,
         lastSeenAt: { lt: startedAt }
       }
     });
 
     const lastSyncedAt = new Date();
     await prisma.jobSyncState.update({
-      where: { id: "singleton" },
+      where: { id: getSyncStateId(sector) },
       data: { lastSyncedAt, lastStatus: "ok", lastError: "" }
     });
 
@@ -116,7 +150,7 @@ async function runSync({ force }: { force?: boolean }): Promise<JobSyncResult> {
 
     await prisma.jobSyncState
       .update({
-        where: { id: "singleton" },
+        where: { id: getSyncStateId(sector) },
         data: { lastStatus: "error", lastError: message.slice(0, 500) }
       })
       .catch(() => undefined);

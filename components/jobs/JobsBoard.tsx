@@ -1,14 +1,15 @@
 "use client";
 
-import { Briefcase, RefreshCw } from "lucide-react";
+import { Briefcase, Building, Building2, RefreshCw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { clsx } from "clsx";
+import Link from "next/link";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { JobCard } from "@/components/jobs/JobCard";
 import { JobsPagination } from "@/components/jobs/JobsPagination";
-import type { JobListItem } from "@/types/jobs";
+import type { JobListItem, JobSector } from "@/types/jobs";
 
 const staleAfterMs = 6 * 60 * 60 * 1000;
 
@@ -20,6 +21,7 @@ type JobsBoardProps = {
   lastSyncedAt: string | null;
   lastError: string;
   searchQuery?: string;
+  sector: JobSector;
 };
 
 export function JobsBoard({
@@ -29,7 +31,8 @@ export function JobsBoard({
   total,
   lastSyncedAt,
   lastError,
-  searchQuery
+  searchQuery,
+  sector
 }: JobsBoardProps) {
   const { t, language } = useLanguage();
   const router = useRouter();
@@ -38,22 +41,26 @@ export function JobsBoard({
   const autoTriggered = useRef(false);
 
   useEffect(() => {
+    autoTriggered.current = false;
+  }, [sector]);
+
+  useEffect(() => {
     if (autoTriggered.current) return;
 
     const stale = !lastSyncedAt || Date.now() - new Date(lastSyncedAt).getTime() >= staleAfterMs;
     if (!stale) return;
 
     autoTriggered.current = true;
-    void fetch("/api/jobs/sync", { method: "POST" })
+    void fetch(`/api/jobs/sync?sector=${sector}`, { method: "POST" })
       .then(() => router.refresh())
       .catch(() => undefined);
-  }, [lastSyncedAt, router]);
+  }, [lastSyncedAt, router, sector]);
 
   async function refresh() {
     setRefreshing(true);
     setNotice("");
     try {
-      const response = await fetch("/api/jobs/sync?force=1", { method: "POST" });
+      const response = await fetch(`/api/jobs/sync?sector=${sector}&force=1`, { method: "POST" });
       if (response.status === 429) {
         const data = (await response.json().catch(() => null)) as { retryAfter?: number } | null;
         const seconds = data?.retryAfter && data.retryAfter > 0 ? data.retryAfter : 60;
@@ -76,16 +83,26 @@ export function JobsBoard({
       })
     : null;
 
+  const buildHref = (s: JobSector) => {
+    const params = new URLSearchParams();
+    params.set("sector", s);
+    if (searchQuery) params.set("q", searchQuery);
+    return `/work?${params.toString()}`;
+  };
+
   return (
     <div>
-      <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
+      {/* Header */}
+      <div className="mb-4 flex flex-wrap items-start justify-between gap-4">
         <div className="flex items-start gap-3">
           <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#e8f0fe] text-[#1a73e8]">
             <Briefcase size={22} />
           </span>
           <div>
             <h1 className="text-xl font-medium text-[#3c4043]">{t("work")}</h1>
-            <p className="mt-1 max-w-2xl text-sm text-[#5f6368]">{t("workSubtitle")}</p>
+            <p className="mt-1 max-w-2xl text-sm text-[#5f6368]">
+              {sector === "devlet" ? t("workPublicSubtitle") : t("workPrivateSubtitle")}
+            </p>
           </div>
         </div>
         <div className="flex flex-col items-end gap-1">
@@ -107,6 +124,34 @@ export function JobsBoard({
         </div>
       </div>
 
+      {/* Tab navigation */}
+      <div className="mb-6 flex gap-1 rounded-xl bg-[#f1f3f4] p-1">
+        <Link
+          href={buildHref("devlet")}
+          className={clsx(
+            "flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-all",
+            sector === "devlet"
+              ? "bg-white text-[#1a73e8] shadow-sm"
+              : "text-[#5f6368] hover:text-[#3c4043]"
+          )}
+        >
+          <Building size={16} aria-hidden />
+          {t("workPublic")}
+        </Link>
+        <Link
+          href={buildHref("ozel")}
+          className={clsx(
+            "flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-all",
+            sector === "ozel"
+              ? "bg-white text-[#1a73e8] shadow-sm"
+              : "text-[#5f6368] hover:text-[#3c4043]"
+          )}
+        >
+          <Building2 size={16} aria-hidden />
+          {t("workPrivate")}
+        </Link>
+      </div>
+
       {lastError && lastError.length > 0 && jobs.length === 0 ? (
         <p className="mb-4 rounded-lg bg-[#fce8e6] px-4 py-3 text-sm text-[#c5221f]">{lastError}</p>
       ) : null}
@@ -120,7 +165,7 @@ export function JobsBoard({
               <JobCard key={job.id} job={job} />
             ))}
           </div>
-          <JobsPagination page={page} totalPages={totalPages} query={searchQuery} />
+          <JobsPagination page={page} totalPages={totalPages} query={searchQuery} sector={sector} />
         </>
       )}
 

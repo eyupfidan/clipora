@@ -1,5 +1,6 @@
 import type { JobListing, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/database/prisma";
+import type { JobSector } from "@/lib/jobs/sync";
 
 export const jobsPerPage = 9;
 
@@ -12,13 +13,16 @@ export type JobListingsPage = {
 
 export async function getJobListings({
   page = 1,
-  query
+  query,
+  sector = "devlet"
 }: {
   page?: number;
   query?: string;
+  sector?: JobSector;
 }): Promise<JobListingsPage> {
   const now = new Date();
   const filters: Prisma.JobListingWhereInput[] = [
+    { sector },
     { OR: [{ endDate: null }, { endDate: { gte: now } }] }
   ];
 

@@ -8,14 +8,26 @@ export function startJobSyncScheduler(): void {
   if (started) return;
   started = true;
 
-  const run = async () => {
+  const runDevlet = async () => {
     try {
-      await syncJobListings();
+      await syncJobListings("devlet");
     } catch (error) {
-      console.error("[jobs] scheduled sync failed", error);
+      console.error("[jobs] devlet sync failed", error);
     }
   };
 
-  setTimeout(run, initialDelayMs).unref?.();
-  setInterval(run, JOB_SYNC_INTERVAL_MS).unref?.();
+  const runOzel = async () => {
+    try {
+      await syncJobListings("ozel");
+    } catch (error) {
+      console.error("[jobs] ozel sync failed", error);
+    }
+  };
+
+  // Both sectors start independently with a small stagger
+  setTimeout(runDevlet, initialDelayMs).unref?.();
+  setTimeout(runOzel, initialDelayMs + 5000).unref?.();
+
+  setInterval(runDevlet, JOB_SYNC_INTERVAL_MS).unref?.();
+  setInterval(runOzel, JOB_SYNC_INTERVAL_MS).unref?.();
 }

@@ -4,11 +4,13 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { clsx } from "clsx";
 import { useLanguage } from "@/components/providers/LanguageProvider";
+import type { JobSector } from "@/types/jobs";
 
 type JobsPaginationProps = {
   page: number;
   totalPages: number;
   query?: string;
+  sector?: JobSector;
 };
 
 function getPageWindow(current: number, total: number): Array<number | "ellipsis"> {
@@ -28,17 +30,17 @@ function getPageWindow(current: number, total: number): Array<number | "ellipsis
   return pages;
 }
 
-export function JobsPagination({ page, totalPages, query }: JobsPaginationProps) {
+export function JobsPagination({ page, totalPages, query, sector = "devlet" }: JobsPaginationProps) {
   const { t } = useLanguage();
 
   if (totalPages <= 1) return null;
 
   const buildHref = (target: number) => {
     const params = new URLSearchParams();
+    params.set("sector", sector);
     if (query) params.set("q", query);
     if (target > 1) params.set("page", String(target));
-    const search = params.toString();
-    return `/work${search ? `?${search}` : ""}`;
+    return `/work?${params.toString()}`;
   };
 
   const window = getPageWindow(page, totalPages);

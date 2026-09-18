@@ -9,7 +9,7 @@ export async function GET(request: Request) {
   const params = new URL(request.url).searchParams;
   const parsedPage = Number.parseInt(params.get("page") ?? "1", 10);
   if (!Number.isFinite(parsedPage) || parsedPage < 1) return apiError("INVALID_PAGE");
-  const [result, state] = await Promise.all([getJobListings({ page: parsedPage, query: params.get("q") ?? undefined }), getJobSyncState()]);
+  const [result, state] = await Promise.all([getJobListings({ page: parsedPage, query: params.get("q") ?? undefined, sector: "devlet" }), getJobSyncState("devlet")]);
   return NextResponse.json({
     jobs: result.items.map((item) => ({
       id: item.id, title: item.title, institution: item.institution, department: item.department,
