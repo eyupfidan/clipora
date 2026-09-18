@@ -2,6 +2,7 @@ import { Prisma } from "@prisma/client";
 import { requireUserId } from "@/lib/auth/current-user";
 import { prisma } from "@/lib/database/prisma";
 import { initializeDefaultLabels } from "@/lib/notes/default-labels";
+import { getSearchVariations } from "@/lib/utils/search";
 import type { LabelWithNoteCount, NoteWithLabels } from "@/types/note";
 
 const noteInclude = {
@@ -106,9 +107,10 @@ export async function getNotes({ mode, query, label }: GetNotesOptions): Promise
   }
 
   if (trimmedQuery) {
+    const variations = getSearchVariations(trimmedQuery);
     where.OR = [
-      { title: { contains: trimmedQuery, mode: "insensitive" } },
-      { content: { contains: trimmedQuery, mode: "insensitive" } }
+      ...variations.map((v) => ({ title: { contains: v, mode: "insensitive" as const } })),
+      ...variations.map((v) => ({ content: { contains: v, mode: "insensitive" as const } }))
     ];
   }
 

@@ -4,7 +4,7 @@ import { ArrowLeft, Grid2X2, List, LogOut, Menu, Search, UserCircle, X } from "l
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { signOut } from "next-auth/react";
 import type { Session } from "next-auth";
-import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { clsx } from "clsx";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { SettingsMenu } from "@/components/layout/SettingsMenu";
@@ -22,10 +22,13 @@ export function Header({ onMenuClick, user }: HeaderProps) {
   const { t } = useLanguage();
   const urlQuery = searchParams.get("q") ?? "";
   const [query, setQuery] = useState(urlQuery);
-  const [prevUrlQuery, setPrevUrlQuery] = useState(urlQuery);
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
+  const desktopSearchInputRef = useRef<HTMLInputElement>(null);
   const mobileSearchInputRef = useRef<HTMLInputElement>(null);
+  const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const isTypingRef = useRef(false);
+
   const view = searchParams.get("view") === "list" ? "list" : "grid";
   const isJournalPage = pathname.startsWith("/journal");
 
@@ -35,15 +38,72 @@ export function Header({ onMenuClick, user }: HeaderProps) {
     }
   }, [isMobileSearchOpen]);
 
-  if (urlQuery !== prevUrlQuery) {
-    setPrevUrlQuery(urlQuery);
-    setQuery(urlQuery);
+  // Keep local query state in sync when URL changes externally (e.g. navigation, back/forward),
+  // but NEVER overwrite the input while the user is actively typing!
+  useEffect(() => {
+    if (!isTypingRef.current) {
+      setQuery(urlQuery);
+    }
+  }, [urlQuery]);
+
+  // Cleanup pending debounce timer on unmount
+  useEffect(() => {
+    return () => {
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
+      }
+    };
+  }, []);
+
+  function applySearch(newQuery: string) {
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current);
+      debounceTimerRef.current = null;
+    }
+
+    const trimmed = newQuery.trim();
+    const params = new URLSearchParams(searchParams.toString());
+
+    if (trimmed) {
+      params.set("q", trimmed);
+    } else {
+      params.delete("q");
+    }
+    // Always reset to page 1 on new search
+    params.delete("page");
+
+    const searchStr = params.toString();
+    const newUrl = `${pathname}${searchStr ? `?${searchStr}` : ""}`;
+
+    startTransition(() => {
+      router.replace(newUrl, { scroll: false });
+      isTypingRef.current = false;
+    });
   }
 
-  const baseParams = useMemo(() => new URLSearchParams(searchParams.toString()), [searchParams]);
+  function handleSearchChange(value: string) {
+    isTypingRef.current = true;
+    setQuery(value);
+
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current);
+    }
+
+    debounceTimerRef.current = setTimeout(() => {
+      applySearch(value);
+    }, 280);
+  }
+
+  function handleClearSearch() {
+    isTypingRef.current = false;
+    setQuery("");
+    applySearch("");
+    desktopSearchInputRef.current?.focus();
+    mobileSearchInputRef.current?.focus();
+  }
 
   function updateParam(name: string, value: string | null) {
-    const params = new URLSearchParams(baseParams.toString());
+    const params = new URLSearchParams(searchParams.toString());
     if (value) {
       params.set(name, value);
     } else {
@@ -51,13 +111,8 @@ export function Header({ onMenuClick, user }: HeaderProps) {
     }
 
     startTransition(() => {
-      router.push(`${pathname}${params.toString() ? `?${params.toString()}` : ""}`);
+      router.replace(`${pathname}${params.toString() ? `?${params.toString()}` : ""}`, { scroll: false });
     });
-  }
-
-  function handleSearch(value: string) {
-    setQuery(value);
-    updateParam("q", value.trim() || null);
   }
 
   return (
@@ -82,12 +137,27 @@ export function Header({ onMenuClick, user }: HeaderProps) {
       )}>
         <Search className="pointer-events-none absolute left-4 text-[#5f6368]" size={20} />
         <input
+          ref={desktopSearchInputRef}
           value={query}
-          onChange={(event) => handleSearch(event.target.value)}
+          onChange={(event) => handleSearchChange(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") {
+              applySearch(query);
+            }
+          }}
           placeholder={t("search")}
-          className="h-12 w-full rounded-lg border border-transparent bg-[#f1f3f4] pl-12 pr-4 outline-none transition focus:border-[#dadce0] focus:bg-white focus:shadow-keep"
+          className="h-12 w-full rounded-lg border border-transparent bg-[#f1f3f4] pl-12 pr-10 outline-none transition focus:border-[#dadce0] focus:bg-white focus:shadow-keep"
         />
-        {isPending ? (
+        {query ? (
+          <button
+            type="button"
+            aria-label={t("clearSearch")}
+            className="absolute right-3 flex h-8 w-8 items-center justify-center rounded-full text-[#5f6368] transition hover:bg-[#e8eaed]"
+            onClick={handleClearSearch}
+          >
+            <X size={18} />
+          </button>
+        ) : isPending ? (
           <span className="absolute right-3 text-xs text-[#5f6368]">{t("loading")}</span>
         ) : null}
       </div>
@@ -163,7 +233,12 @@ export function Header({ onMenuClick, user }: HeaderProps) {
             <input
               ref={mobileSearchInputRef}
               value={query}
-              onChange={(event) => handleSearch(event.target.value)}
+              onChange={(event) => handleSearchChange(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  applySearch(query);
+                }
+              }}
               placeholder={t("search")}
               className="h-11 w-full bg-transparent px-2 pr-11 text-base outline-none"
             />
@@ -172,7 +247,7 @@ export function Header({ onMenuClick, user }: HeaderProps) {
                 type="button"
                 aria-label={t("clearSearch")}
                 className="absolute right-0 flex h-10 w-10 items-center justify-center rounded-full text-[#5f6368] hover:bg-[#f1f3f4]"
-                onClick={() => handleSearch("")}
+                onClick={handleClearSearch}
               >
                 <X size={21} />
               </button>

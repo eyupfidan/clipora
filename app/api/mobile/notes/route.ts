@@ -7,6 +7,7 @@ import { mobileNoteInclude, noteDTO } from "@/lib/mobile/serializers";
 import { getAttachmentFiles, stageNoteAttachments, validateAttachmentFiles, deleteStoredAttachments } from "@/lib/notes/attachments";
 import { DEFAULT_NOTE_COLOR } from "@/lib/notes/colors";
 import { getImageFiles, stageNoteImages, validateImageFiles, deleteStoredImages } from "@/lib/notes/images";
+import { getSearchVariations } from "@/lib/utils/search";
 
 type NotePayload = {
   title?: unknown; content?: unknown; color?: unknown; isPinned?: unknown;
@@ -29,10 +30,13 @@ export async function GET(request: Request) {
   else if (scope === "label" && labelId) Object.assign(where, { isDeleted: false, labels: { some: { labelId } } });
   else return apiError("INVALID_SCOPE");
 
-  if (query) where.OR = [
-    { title: { contains: query, mode: "insensitive" } },
-    { content: { contains: query, mode: "insensitive" } }
-  ];
+  if (query) {
+    const variations = getSearchVariations(query);
+    where.OR = [
+      ...variations.map((v) => ({ title: { contains: v, mode: "insensitive" as const } })),
+      ...variations.map((v) => ({ content: { contains: v, mode: "insensitive" as const } }))
+    ];
+  }
 
   const notes = await prisma.note.findMany({
     where, include: mobileNoteInclude,

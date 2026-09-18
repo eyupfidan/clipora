@@ -1,5 +1,6 @@
 import type { JobListing, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/database/prisma";
+import { getSearchVariations } from "@/lib/utils/search";
 import type { JobSector } from "@/lib/jobs/sync";
 
 export const jobsPerPage = 9;
@@ -28,12 +29,13 @@ export async function getJobListings({
 
   const trimmedQuery = query?.trim();
   if (trimmedQuery) {
+    const variations = getSearchVariations(trimmedQuery);
     filters.push({
       OR: [
-        { title: { contains: trimmedQuery, mode: "insensitive" } },
-        { institution: { contains: trimmedQuery, mode: "insensitive" } },
-        { department: { contains: trimmedQuery, mode: "insensitive" } },
-        { employmentType: { contains: trimmedQuery, mode: "insensitive" } }
+        ...variations.map((v) => ({ title: { contains: v, mode: "insensitive" as const } })),
+        ...variations.map((v) => ({ institution: { contains: v, mode: "insensitive" as const } })),
+        ...variations.map((v) => ({ department: { contains: v, mode: "insensitive" as const } })),
+        ...variations.map((v) => ({ employmentType: { contains: v, mode: "insensitive" as const } }))
       ]
     });
   }
