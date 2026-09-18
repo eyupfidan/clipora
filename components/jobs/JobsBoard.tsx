@@ -1,6 +1,6 @@
 "use client";
 
-import { Briefcase, Building, Building2, RefreshCw } from "lucide-react";
+import { Briefcase, Building, Building2, RefreshCw, Sliders } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { clsx } from "clsx";
@@ -9,6 +9,7 @@ import { useLanguage } from "@/components/providers/LanguageProvider";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { JobCard } from "@/components/jobs/JobCard";
 import { JobsPagination } from "@/components/jobs/JobsPagination";
+import { JobSettingsModal } from "@/components/jobs/JobSettingsModal";
 import type { JobListItem, JobSector } from "@/types/jobs";
 
 type JobsBoardProps = {
@@ -39,6 +40,7 @@ export function JobsBoard({
   const router = useRouter();
   const [refreshing, setRefreshing] = useState(false);
   const [notice, setNotice] = useState("");
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const autoTriggered = useRef(false);
 
   useEffect(() => {
@@ -107,15 +109,27 @@ export function JobsBoard({
           </div>
         </div>
         <div className="flex flex-col items-end gap-1">
-          <button
-            type="button"
-            onClick={refresh}
-            disabled={refreshing}
-            className="inline-flex h-9 items-center gap-2 rounded-full border border-[#dadce0] px-4 text-sm font-medium text-[#3c4043] transition hover:bg-[#f1f3f4] disabled:opacity-60"
-          >
-            <RefreshCw size={16} className={clsx(refreshing && "animate-spin")} aria-hidden />
-            {refreshing ? t("workRefreshing") : t("workRefresh")}
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setIsSettingsOpen(true)}
+              title={t("jobSettingsTitle")}
+              aria-label={t("jobSettingsTitle")}
+              className="inline-flex h-9 items-center gap-2 rounded-full border border-[#dadce0] px-3.5 text-sm font-medium text-[#3c4043] transition hover:bg-[#f1f3f4]"
+            >
+              <Sliders size={16} aria-hidden />
+              <span>{t("settings")}</span>
+            </button>
+            <button
+              type="button"
+              onClick={refresh}
+              disabled={refreshing}
+              className="inline-flex h-9 items-center gap-2 rounded-full border border-[#dadce0] px-4 text-sm font-medium text-[#3c4043] transition hover:bg-[#f1f3f4] disabled:opacity-60"
+            >
+              <RefreshCw size={16} className={clsx(refreshing && "animate-spin")} aria-hidden />
+              {refreshing ? t("workRefreshing") : t("workRefresh")}
+            </button>
+          </div>
           {updatedText ? (
             <span className="text-xs text-[#5f6368]">
               {t("workLastUpdated")}: {updatedText}
@@ -175,6 +189,11 @@ export function JobsBoard({
           {t("pageStatus").replace("{page}", String(page)).replace("{total}", String(totalPages))}
         </p>
       ) : null}
+
+      <JobSettingsModal
+        isOpen={isSettingsOpen}
+        onClose={() => setIsSettingsOpen(false)}
+      />
     </div>
   );
 }
