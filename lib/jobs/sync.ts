@@ -116,24 +116,23 @@ async function runSync(
       };
     }
 
-    let created = 0;
-    let updated = 0;
+    const existing = await prisma.jobListing.findMany({
+      where: { externalId: { in: listings.map((listing) => listing.externalId) } },
+      select: { externalId: true }
+    });
+    const existingIds = new Set(existing.map((row) => row.externalId));
+    const updated = listings.filter((listing) => existingIds.has(listing.externalId)).length;
+    const created = listings.length - updated;
 
-    for (const listing of listings) {
-      const existing = await prisma.jobListing.findUnique({
-        where: { externalId: listing.externalId },
-        select: { id: true }
-      });
-
-      await prisma.jobListing.upsert({
-        where: { externalId: listing.externalId },
-        create: { ...listing, sector, lastSeenAt: startedAt },
-        update: { ...listing, sector, lastSeenAt: startedAt }
-      });
-
-      if (existing) updated += 1;
-      else created += 1;
-    }
+    await prisma.$transaction(
+      listings.map((listing) =>
+        prisma.jobListing.upsert({
+          where: { externalId: listing.externalId },
+          create: { ...listing, sector, lastSeenAt: startedAt },
+          update: { ...listing, sector, lastSeenAt: startedAt }
+        })
+      )
+    );
 
     // Only remove stale listings for THIS sector
     const removedResult = await prisma.jobListing.deleteMany({
