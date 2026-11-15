@@ -114,7 +114,10 @@ export function NoteCard({
       style={{ backgroundColor: note.color }}
       onClick={() => onOpen(note)}
       onKeyDown={(event) => {
-        if (event.key === "Enter") onOpen(note);
+        if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) {
+          event.preventDefault();
+          onOpen(note);
+        }
       }}
     >
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden">

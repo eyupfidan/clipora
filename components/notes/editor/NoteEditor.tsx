@@ -300,7 +300,7 @@ export function NoteEditor({ labels }: NoteEditorProps) {
             type="button"
             aria-label={t("checklist")}
             title={t("checklist")}
-            className="grid h-10 w-10 place-items-center rounded-full text-[#5f6368] hover:bg-black/10"
+            className="grid h-10 w-10 max-sm:h-11 max-sm:w-11 shrink-0 place-items-center rounded-full text-[#5f6368] hover:bg-black/10"
             onClick={() => {
               setIsChecklist(true);
               openEditor();
@@ -312,7 +312,7 @@ export function NoteEditor({ labels }: NoteEditorProps) {
             type="button"
             aria-label={t("addImage")}
             title={t("addImage")}
-            className="grid h-10 w-10 place-items-center rounded-full text-[#5f6368] hover:bg-black/10"
+            className="grid h-10 w-10 max-sm:h-11 max-sm:w-11 shrink-0 place-items-center rounded-full text-[#5f6368] hover:bg-black/10"
             onClick={() => imageInputRef.current?.click()}
           >
             <ImageIcon size={20} />
@@ -321,7 +321,7 @@ export function NoteEditor({ labels }: NoteEditorProps) {
             type="button"
             aria-label={t("addFile")}
             title={t("addFile")}
-            className="grid h-10 w-10 place-items-center rounded-full text-[#5f6368] hover:bg-black/10"
+            className="grid h-10 w-10 max-sm:h-11 max-sm:w-11 shrink-0 place-items-center rounded-full text-[#5f6368] hover:bg-black/10"
             onClick={() => attachmentInputRef.current?.click()}
           >
             <Paperclip size={20} />
@@ -330,10 +330,11 @@ export function NoteEditor({ labels }: NoteEditorProps) {
       ) : (
         <div
           key="expanded-editor"
-          className={["space-y-2 p-4", isClosing ? "animate-note-editor-out" : "animate-note-editor-in"].join(" ")}
+          className={["keep-mobile-form space-y-2 p-4 max-sm:p-3", isClosing ? "animate-note-editor-out" : "animate-note-editor-in"].join(" ")}
         >
           <div className="flex items-start gap-2">
             <input
+              aria-label={t("title")}
               value={title}
               onChange={(event) => setTitle(event.target.value)}
               placeholder={t("title")}
@@ -348,6 +349,7 @@ export function NoteEditor({ labels }: NoteEditorProps) {
             <ChecklistEditor items={checklistItems} onChange={setChecklistItems} />
           ) : (
             <AutoResizeTextarea
+              aria-label={t("takeNote")}
               value={content}
               onChange={(event) => setContent(event.target.value)}
               placeholder={t("takeNote")}
@@ -364,13 +366,13 @@ export function NoteEditor({ labels }: NoteEditorProps) {
           <ColorPicker value={color} onChange={setColor} />
           {error ? <p className="text-sm text-red-600">{error}</p> : null}
           <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-            <span />
-            <div className="flex items-center gap-1">
+            <span className="max-sm:hidden" />
+            <div className="flex items-center gap-1 max-sm:w-full max-sm:flex-wrap">
               <button
                 type="button"
                 aria-label={t("addImage")}
                 title={t("addImage")}
-                className="grid h-9 w-9 place-items-center rounded-full text-[#5f6368] transition hover:bg-black/10 hover:text-[#202124]"
+                className="grid h-9 w-9 max-sm:h-11 max-sm:w-11 shrink-0 place-items-center rounded-full text-[#5f6368] transition hover:bg-black/10 hover:text-[#202124]"
                 onClick={() => imageInputRef.current?.click()}
                 disabled={isPending}
               >
@@ -380,7 +382,7 @@ export function NoteEditor({ labels }: NoteEditorProps) {
                 type="button"
                 aria-label={t("addFile")}
                 title={t("addFile")}
-                className="grid h-9 w-9 place-items-center rounded-full text-[#5f6368] transition hover:bg-black/10 hover:text-[#202124]"
+                className="grid h-9 w-9 max-sm:h-11 max-sm:w-11 shrink-0 place-items-center rounded-full text-[#5f6368] transition hover:bg-black/10 hover:text-[#202124]"
                 onClick={() => attachmentInputRef.current?.click()}
                 disabled={isPending}
               >
@@ -391,7 +393,7 @@ export function NoteEditor({ labels }: NoteEditorProps) {
                 aria-label={t("checklist")}
                 title={t("checklist")}
                 className={[
-                  "grid h-9 w-9 place-items-center rounded-full text-[#5f6368] transition hover:bg-black/10 hover:text-[#202124]",
+                  "grid h-9 w-9 max-sm:h-11 max-sm:w-11 shrink-0 place-items-center rounded-full text-[#5f6368] transition hover:bg-black/10 hover:text-[#202124]",
                   isChecklist ? "bg-black/10 text-[#202124]" : ""
                 ].join(" ")}
                 onClick={toggleChecklistMode}
@@ -401,7 +403,7 @@ export function NoteEditor({ labels }: NoteEditorProps) {
               </button>
               <button
                 type="button"
-                className="rounded px-5 py-2 text-sm font-medium hover:bg-black/10"
+                className="rounded px-5 py-2 max-sm:ml-auto max-sm:min-h-11 max-sm:px-2 text-sm font-medium hover:bg-black/10"
                 onClick={closeEditor}
                 disabled={isPending}
               >
@@ -409,7 +411,7 @@ export function NoteEditor({ labels }: NoteEditorProps) {
               </button>
               <button
                 type="button"
-                className="flex min-w-[92px] items-center justify-center gap-2 rounded bg-[#fbbc04] px-5 py-2 text-sm font-medium text-[#202124] hover:bg-[#f9ab00] disabled:opacity-60"
+                className="flex min-w-[92px] max-sm:min-h-11 max-sm:min-w-0 max-sm:px-3 items-center justify-center gap-2 rounded bg-[#fbbc04] px-5 py-2 text-sm font-medium text-[#202124] hover:bg-[#f9ab00] disabled:opacity-60"
                 onClick={saveAndCollapse}
                 disabled={isPending || !hasContent}
               >

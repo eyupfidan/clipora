@@ -10,6 +10,8 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
+import { keepFocusInside } from "@/components/ui/overlay-focus";
+import { useMobileOverlay } from "@/components/ui/use-mobile-overlay";
 import { useEffect, useRef, useState, useTransition } from "react";
 import {
   createJournalEntry,
@@ -63,6 +65,10 @@ export function JournalEntryModal({
   onClose,
 }: JournalEntryModalProps) {
   const router = useRouter();
+  const overlayRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
+  const titleInputRef = useRef<HTMLInputElement>(null);
+  useMobileOverlay(overlayRef, panelRef, titleInputRef);
   const imageInputRef = useRef<HTMLInputElement>(null);
   const attachmentInputRef = useRef<HTMLInputElement>(null);
   const initialContent = entry?.content ?? "";
@@ -107,7 +113,7 @@ export function JournalEntryModal({
 
   useEffect(() => {
     function handleEscape(event: KeyboardEvent) {
-      if (event.key === "Escape" && !isPending) onClose();
+      if (event.key === "Escape" && !event.defaultPrevented && !isPending) onClose();
     }
 
     const previousOverflow = document.body.style.overflow;
@@ -277,15 +283,19 @@ export function JournalEntryModal({
 
   return createPortal(
     <div
-      className="keep-panel fixed inset-0 z-[100] flex animate-fade-in items-center justify-center overflow-y-auto bg-[#202124]/60 p-3 backdrop-blur-[2px] sm:p-5"
+      ref={overlayRef}
+      className="keep-mobile-overlay keep-panel fixed inset-0 z-[100] flex animate-fade-in items-center justify-center overflow-y-auto bg-[#202124]/60 max-sm:overflow-hidden backdrop-blur-[2px] sm:p-5"
       onMouseDown={() => !isPending && onClose()}
     >
       <section
+        ref={panelRef}
+        tabIndex={-1}
+        onKeyDown={keepFocusInside}
         role="dialog"
         aria-modal="true"
         aria-labelledby="journal-entry-modal-title"
         className={[
-          "keep-colored-surface relative my-auto max-h-[calc(100vh-1.5rem)] w-full max-w-3xl animate-modal-panel-in overflow-y-auto rounded-2xl border shadow-[0_18px_60px_rgba(32,33,36,0.35)] transition",
+          "keep-mobile-form keep-colored-surface relative my-auto w-full max-w-3xl animate-modal-panel-in border outline-none shadow-[0_18px_60px_rgba(32,33,36,0.35)] transition max-sm:flex max-sm:h-full max-sm:flex-col sm:max-h-[calc(100vh-1.5rem)] sm:overflow-y-auto sm:rounded-2xl",
           isDraggingFiles
             ? "border-[#f9ab00] ring-4 ring-[#fbbc04]/25"
             : "border-black/10",
@@ -335,6 +345,7 @@ export function JournalEntryModal({
           }}
         />
 
+        <div className="max-sm:min-h-0 max-sm:flex-1 max-sm:overflow-y-auto max-sm:overscroll-contain sm:contents">
         <div className="relative z-30 border-b border-black/10 bg-white/35 px-5 py-4 backdrop-blur sm:px-7">
           <div className="flex items-center justify-between gap-3">
             <div>
@@ -351,7 +362,7 @@ export function JournalEntryModal({
             <button
               type="button"
               aria-label={t("close")}
-              className="grid h-10 w-10 place-items-center rounded-full text-[#5f6368] hover:bg-black/10"
+              className="grid h-10 w-10 max-sm:h-11 max-sm:w-11 shrink-0 place-items-center rounded-full text-[#5f6368] hover:bg-black/10"
               onClick={onClose}
               disabled={isPending}
             >
@@ -369,11 +380,12 @@ export function JournalEntryModal({
 
         <div className="relative z-0 px-5 pb-4 pt-5 sm:px-7 sm:pt-6">
           <input
+            ref={titleInputRef}
+            aria-label={t("journalEntryTitle")}
             value={title}
             onChange={(event) => setTitle(event.target.value)}
             placeholder={t("journalEntryTitle")}
             className="w-full bg-transparent px-1 py-2 text-xl font-medium text-[#202124] outline-none placeholder:text-[#80868b] sm:text-2xl"
-            autoFocus
           />
           <NoteImageGrid
             images={imageItems}
@@ -403,6 +415,7 @@ export function JournalEntryModal({
               />
             ) : (
               <AutoResizeTextarea
+                aria-label={t("journalEntryPlaceholder")}
                 value={content}
                 onChange={(event) => setContent(event.target.value)}
                 placeholder={t("journalEntryPlaceholder")}
@@ -414,16 +427,17 @@ export function JournalEntryModal({
           <div className="mt-5">
             <ColorPicker value={color} onChange={setColor} />
           </div>
-          {error ? <p className="mt-3 text-sm text-red-600">{error}</p> : null}
+          {error ? <p role="alert" className="mt-3 text-sm text-red-600">{error}</p> : null}
         </div>
 
-        <div className="sticky bottom-0 z-20 flex flex-wrap items-center justify-between gap-3 border-t border-black/10 bg-white/65 px-4 py-3 backdrop-blur-md sm:px-6">
+        </div>
+        <div className="sticky bottom-0 z-20 flex flex-wrap items-center justify-between gap-3 border-t border-black/10 bg-white/65 px-4 py-3 backdrop-blur-md max-sm:shrink-0 max-sm:gap-1 max-sm:px-2 max-sm:pt-1 max-sm:pb-[max(0.25rem,env(safe-area-inset-bottom))] sm:px-6">
           <div className="flex items-center gap-1">
             <button
               type="button"
               aria-label={t("addImage")}
               title={t("addImage")}
-              className="grid h-10 w-10 place-items-center rounded-full text-[#5f6368] hover:bg-black/10 hover:text-[#202124]"
+              className="grid h-10 w-10 max-sm:h-11 max-sm:w-11 shrink-0 place-items-center rounded-full text-[#5f6368] hover:bg-black/10 hover:text-[#202124]"
               onClick={() => imageInputRef.current?.click()}
               disabled={isPending}
             >
@@ -433,7 +447,7 @@ export function JournalEntryModal({
               type="button"
               aria-label={t("addFile")}
               title={t("addFile")}
-              className="grid h-10 w-10 place-items-center rounded-full text-[#5f6368] hover:bg-black/10 hover:text-[#202124]"
+              className="grid h-10 w-10 max-sm:h-11 max-sm:w-11 shrink-0 place-items-center rounded-full text-[#5f6368] hover:bg-black/10 hover:text-[#202124]"
               onClick={() => attachmentInputRef.current?.click()}
               disabled={isPending}
             >
@@ -444,7 +458,7 @@ export function JournalEntryModal({
               aria-label={t("checklist")}
               title={t("checklist")}
               className={[
-                "grid h-10 w-10 place-items-center rounded-full text-[#5f6368] hover:bg-black/10 hover:text-[#202124]",
+                "grid h-10 w-10 max-sm:h-11 max-sm:w-11 shrink-0 place-items-center rounded-full text-[#5f6368] hover:bg-black/10 hover:text-[#202124]",
                 isChecklist ? "bg-black/10 text-[#202124]" : "",
               ].join(" ")}
               onClick={toggleChecklistMode}
@@ -457,7 +471,7 @@ export function JournalEntryModal({
                 type="button"
                 aria-label={t("deleteJournalEntry")}
                 title={t("deleteJournalEntry")}
-                className="grid h-10 w-10 place-items-center rounded-full text-[#d93025] hover:bg-[#fce8e6]"
+                className="grid h-10 w-10 max-sm:h-11 max-sm:w-11 shrink-0 place-items-center rounded-full text-[#d93025] hover:bg-[#fce8e6]"
                 onClick={remove}
                 disabled={isPending}
               >
@@ -468,7 +482,7 @@ export function JournalEntryModal({
           <div className="ml-auto flex items-center gap-2">
             <button
               type="button"
-              className="rounded-lg px-4 py-2 text-sm font-medium hover:bg-black/10"
+              className="rounded-lg px-4 py-2 text-sm font-medium max-sm:min-h-11 max-sm:px-2 hover:bg-black/10"
               onClick={onClose}
               disabled={isPending}
             >
@@ -476,7 +490,7 @@ export function JournalEntryModal({
             </button>
             <button
               type="button"
-              className="flex min-w-24 items-center justify-center gap-2 rounded-lg bg-[#fbbc04] px-5 py-2 text-sm font-medium text-[#202124] shadow-sm hover:bg-[#f9ab00] disabled:opacity-60"
+              className="flex min-w-24 max-sm:min-h-11 items-center justify-center gap-2 rounded-lg bg-[#fbbc04] px-5 py-2 text-sm font-medium text-[#202124] shadow-sm hover:bg-[#f9ab00] disabled:opacity-60"
               onClick={save}
               disabled={isPending || !hasContent || !entryDate}
             >

@@ -66,7 +66,7 @@ function SortableChecklistItem({
     <div
       ref={setNodeRef}
       className={clsx(
-        "group relative flex min-h-12 items-center gap-2 px-5",
+        "group relative flex min-h-12 items-center gap-2 px-5 max-sm:gap-1 max-sm:px-0",
         !quiet && "border-b border-black/10 last:border-b-0",
         "transition-[background,box-shadow,opacity,transform] duration-200 ease-out",
         isDragging
@@ -81,7 +81,7 @@ function SortableChecklistItem({
       <button
         type="button"
         aria-label={t("reorderListItem")}
-        className="grid h-8 w-8 shrink-0 touch-none cursor-grab select-none place-items-center rounded-full text-[#5f6368] opacity-70 transition hover:bg-black/10 hover:opacity-100 focus-visible:bg-black/10 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fbbc04] active:cursor-grabbing active:bg-black/10 md:opacity-35 md:group-hover:opacity-100"
+        className="grid h-8 w-8 max-sm:h-11 max-sm:w-11 shrink-0 touch-none cursor-grab select-none place-items-center rounded-full text-[#5f6368] opacity-70 transition hover:bg-black/10 hover:opacity-100 focus-visible:bg-black/10 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fbbc04] active:cursor-grabbing active:bg-black/10 md:opacity-35 md:group-hover:opacity-100"
         {...attributes}
         {...listeners}
       >
@@ -91,7 +91,7 @@ function SortableChecklistItem({
         type="checkbox"
         aria-label={t("toggleListItem")}
         checked={item.checked}
-        className="h-4 w-4 shrink-0 accent-[#5f6368]"
+        className="h-4 w-4 max-sm:h-6 max-sm:w-6 shrink-0 accent-[#5f6368]"
         onChange={(event) =>
           onUpdate(index, { ...item, checked: event.target.checked })
         }
@@ -108,6 +108,7 @@ function SortableChecklistItem({
             onAdd(index);
           }
         }}
+        aria-label={t("listItem")}
         placeholder={t("listItem")}
         className={[
           "min-w-0 flex-1 bg-transparent py-3 text-sm outline-none placeholder:text-[#5f6368]",
@@ -117,7 +118,7 @@ function SortableChecklistItem({
       <button
         type="button"
         aria-label={t("removeListItem")}
-        className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-[#5f6368] opacity-100 hover:bg-black/10 md:opacity-0 md:group-hover:opacity-100"
+        className="grid h-8 w-8 max-sm:h-11 max-sm:w-11 shrink-0 place-items-center rounded-full text-[#5f6368] opacity-100 hover:bg-black/10 md:opacity-0 md:group-hover:opacity-100"
         onClick={() => onRemove(index)}
       >
         <X size={18} />

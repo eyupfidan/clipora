@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
+import { keepFocusInside } from "@/components/ui/overlay-focus";
+import { useMobileOverlay } from "@/components/ui/use-mobile-overlay";
 import { Clock, Globe, LoaderCircle, RotateCcw, Sliders, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import {
@@ -27,6 +29,8 @@ export function JobSettingsModal({ isOpen, onClose }: JobSettingsModalProps) {
   const [isSaving, startSaveTransition] = useTransition();
   const [isResetting, startResetTransition] = useTransition();
   const modalRef = useRef<HTMLDivElement>(null);
+  const overlayRef = useRef<HTMLDivElement>(null);
+  useMobileOverlay(overlayRef, modalRef, undefined, isOpen);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -103,16 +107,18 @@ export function JobSettingsModal({ isOpen, onClose }: JobSettingsModalProps) {
   }
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs animate-page-in">
+    <div ref={overlayRef} className="keep-mobile-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs animate-page-in max-sm:p-0">
       <div
         ref={modalRef}
-        className="w-full max-w-lg rounded-2xl border border-[#dadce0] bg-white shadow-2xl transition-all"
+        className="keep-mobile-form w-full max-w-lg border border-[#dadce0] bg-white shadow-2xl transition-all outline-none max-sm:flex max-sm:h-full max-sm:flex-col sm:rounded-2xl"
+        tabIndex={-1}
+        onKeyDown={keepFocusInside}
         role="dialog"
         aria-modal="true"
         aria-labelledby="job-settings-title"
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[#dadce0] px-6 py-4">
+        <div className="flex items-center justify-between border-b border-[#dadce0] px-6 py-4 max-sm:shrink-0 max-sm:px-3 max-sm:py-2">
           <div className="flex items-center gap-2.5">
             <span className="grid h-9 w-9 place-items-center rounded-full bg-[#e8f0fe] text-[#1a73e8]">
               <Sliders size={18} />
@@ -124,7 +130,7 @@ export function JobSettingsModal({ isOpen, onClose }: JobSettingsModalProps) {
           <button
             type="button"
             onClick={onClose}
-            className="flex h-8 w-8 items-center justify-center rounded-full text-[#5f6368] transition hover:bg-[#f1f3f4]"
+            className="flex h-8 w-8 max-sm:h-11 max-sm:w-11 shrink-0 items-center justify-center rounded-full text-[#5f6368] transition hover:bg-[#f1f3f4]"
             aria-label={t("close")}
           >
             <X size={18} />
@@ -137,8 +143,8 @@ export function JobSettingsModal({ isOpen, onClose }: JobSettingsModalProps) {
             <LoaderCircle size={28} className="animate-spin text-[#1a73e8]" />
           </div>
         ) : (
-          <form onSubmit={handleSave}>
-            <div className="max-h-[70vh] space-y-6 overflow-y-auto px-6 py-5">
+          <form onSubmit={handleSave} className="max-sm:flex max-sm:min-h-0 max-sm:flex-1 max-sm:flex-col">
+            <div className="space-y-6 overflow-y-auto px-6 py-5 max-sm:min-h-0 max-sm:flex-1 max-sm:overscroll-contain max-sm:px-3 sm:max-h-[70vh]">
               {/* Section 1: Cron / Sync Interval */}
               <div className="rounded-xl border border-[#e8eaed] bg-[#f8fafd] p-4">
                 <div className="flex items-center gap-2 text-sm font-medium text-[#202124]">
@@ -224,7 +230,7 @@ export function JobSettingsModal({ isOpen, onClose }: JobSettingsModalProps) {
                     {t("jobSettingsForceRateLimitDesc")}
                   </p>
 
-                  <div className="mt-3 grid grid-cols-2 gap-3">
+                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
                     <div>
                       <label
                         htmlFor="rateLimitForceMaxReq"
@@ -282,7 +288,7 @@ export function JobSettingsModal({ isOpen, onClose }: JobSettingsModalProps) {
                     {t("jobSettingsAutoRateLimitDesc")}
                   </p>
 
-                  <div className="mt-3 grid grid-cols-2 gap-3">
+                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
                     <div>
                       <label
                         htmlFor="rateLimitAutoMaxReq"
@@ -347,12 +353,12 @@ export function JobSettingsModal({ isOpen, onClose }: JobSettingsModalProps) {
             </div>
 
             {/* Footer */}
-            <div className="flex items-center justify-between border-t border-[#dadce0] px-6 py-3">
+            <div className="flex items-center justify-between border-t border-[#dadce0] px-6 py-3 max-sm:shrink-0 max-sm:flex-wrap max-sm:gap-x-2 max-sm:px-3 max-sm:pt-1 max-sm:pb-[max(0.25rem,env(safe-area-inset-bottom))]">
               <button
                 type="button"
                 disabled={isResetting || isSaving}
                 onClick={handleReset}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5f6368] transition hover:text-[#202124] disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 text-xs font-medium max-sm:min-h-11 text-[#5f6368] transition hover:text-[#202124] disabled:opacity-50"
               >
                 {isResetting ? (
                   <LoaderCircle size={14} className="animate-spin" />
@@ -362,18 +368,18 @@ export function JobSettingsModal({ isOpen, onClose }: JobSettingsModalProps) {
                 <span>{t("resetToDefaults")}</span>
               </button>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 max-sm:ml-auto">
                 <button
                   type="button"
                   onClick={onClose}
-                  className="rounded-full px-4 py-2 text-sm font-medium text-[#5f6368] transition hover:bg-[#f1f3f4]"
+                  className="rounded-full px-4 py-2 max-sm:min-h-11 text-sm font-medium text-[#5f6368] transition hover:bg-[#f1f3f4]"
                 >
                   {t("cancel")}
                 </button>
                 <button
                   type="submit"
                   disabled={isSaving || isResetting}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#1a73e8] px-5 py-2 text-sm font-medium text-white transition hover:bg-[#1557b0] disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 rounded-full max-sm:min-h-11 bg-[#1a73e8] px-5 py-2 text-sm font-medium text-white transition hover:bg-[#1557b0] disabled:opacity-60"
                 >
                   {isSaving ? (
                     <LoaderCircle size={16} className="animate-spin" />

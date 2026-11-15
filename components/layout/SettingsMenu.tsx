@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, LoaderCircle, Monitor, Moon, RotateCcw, Settings, Sun } from "lucide-react";
+import { Check, LoaderCircle, LogOut, Monitor, Moon, RotateCcw, Settings, Sun } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { restoreDefaultLabels } from "@/app/actions/note-actions";
@@ -8,7 +8,7 @@ import { useLanguage } from "@/components/providers/LanguageProvider";
 import { LANGUAGES, type LanguageCode } from "@/lib/i18n";
 import { useTheme, type ThemePreference } from "@/components/providers/ThemeProvider";
 
-export function SettingsMenu() {
+export function SettingsMenu({ onSignOut }: { onSignOut: () => void }) {
   const router = useRouter();
   const { language, setLanguage, t } = useLanguage();
   const { theme, setTheme } = useTheme();
@@ -16,6 +16,7 @@ export function SettingsMenu() {
   const [restoreMessage, setRestoreMessage] = useState("");
   const [restoreError, setRestoreError] = useState(false);
   const [isRestoring, startRestoreTransition] = useTransition();
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
 
   function handleRestoreDefaultLabels() {
@@ -52,7 +53,10 @@ export function SettingsMenu() {
     }
 
     function closeOnEscape(event: KeyboardEvent) {
-      if (event.key === "Escape") setIsOpen(false);
+      if (event.key === "Escape") {
+        setIsOpen(false);
+        triggerRef.current?.focus({ preventScroll: true });
+      }
     }
 
     document.addEventListener("mousedown", closeOnOutsideClick);
@@ -65,14 +69,15 @@ export function SettingsMenu() {
   }, [isOpen]);
 
   return (
-    <div ref={menuRef} className="relative">
+    <div ref={menuRef} className="sm:relative">
       <button
         type="button"
+        ref={triggerRef}
+        aria-controls={isOpen ? "app-settings-panel" : undefined}
         aria-label={t("settings")}
         aria-expanded={isOpen}
-        aria-haspopup="menu"
         title={t("settings")}
-        className="flex h-10 w-10 items-center justify-center rounded-full text-[#5f6368] transition hover:bg-[#f1f3f4] sm:h-11 sm:w-11"
+        className="flex h-11 w-11 items-center justify-center rounded-full text-[#5f6368] transition hover:bg-[#f1f3f4] sm:h-11 sm:w-11"
         onClick={() => setIsOpen((value) => !value)}
       >
         <Settings size={21} />
@@ -80,8 +85,10 @@ export function SettingsMenu() {
 
       {isOpen ? (
         <div
-          role="menu"
-          className="absolute right-0 top-[calc(100%+0.5rem)] z-50 max-h-[calc(100vh-5rem)] w-72 overflow-y-auto rounded-2xl border border-[#dadce0] bg-white p-2 shadow-[0_8px_28px_rgba(60,64,67,0.24)] animate-page-in"
+          id="app-settings-panel"
+          role="region"
+          aria-label={t("settings")}
+          className="absolute right-0 top-[calc(100%+0.5rem)] z-50 max-h-[calc(100vh-5rem)] max-sm:left-2 max-sm:right-2 max-sm:max-h-[calc(100dvh-5rem-env(safe-area-inset-bottom))] sm:w-72 overscroll-contain overflow-y-auto rounded-2xl border border-[#dadce0] bg-white p-2 shadow-[0_8px_28px_rgba(60,64,67,0.24)] animate-page-in"
         >
           <p className="px-3 pb-2 pt-1 text-xs font-semibold uppercase tracking-wide text-[#5f6368]">
             {t("appearance")}
@@ -95,8 +102,7 @@ export function SettingsMenu() {
               <button
                 key={value}
                 type="button"
-                role="menuitemradio"
-                aria-checked={theme === value}
+                aria-pressed={theme === value}
                 className={[
                   "flex flex-col items-center gap-1.5 rounded-xl px-2 py-2.5 text-xs text-[#3c4043] transition hover:bg-[#f1f3f4]",
                   theme === value ? "bg-[#e8f0fe] text-[#1a73e8]" : ""
@@ -112,17 +118,17 @@ export function SettingsMenu() {
           <p className="px-3 pb-2 pt-1 text-xs font-semibold uppercase tracking-wide text-[#5f6368]">
             {t("language")}
           </p>
-          <div className="max-h-72 overflow-y-auto">
+          <div className="sm:max-h-72 sm:overflow-y-auto">
             {LANGUAGES.map((item) => (
               <button
                 key={item.code}
                 type="button"
-                role="menuitemradio"
-                aria-checked={language === item.code}
-                className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm text-[#3c4043] transition hover:bg-[#f1f3f4]"
+                aria-pressed={language === item.code}
+                className="flex min-h-11 sm:min-h-0 w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm text-[#3c4043] transition hover:bg-[#f1f3f4]"
                 onClick={() => {
                   setLanguage(item.code as LanguageCode);
                   setIsOpen(false);
+                  triggerRef.current?.focus({ preventScroll: true });
                 }}
               >
                 <span>{item.name}</span>
@@ -139,7 +145,6 @@ export function SettingsMenu() {
             </p>
             <button
               type="button"
-              role="menuitem"
               disabled={isRestoring}
               className="mt-3 flex w-full items-center justify-center gap-2 rounded-full border border-[#dadce0] px-3 py-2 text-sm font-medium text-[#1a73e8] transition hover:bg-[#f8fafd] disabled:cursor-wait disabled:opacity-60"
               onClick={handleRestoreDefaultLabels}
@@ -165,6 +170,14 @@ export function SettingsMenu() {
               </p>
             ) : null}
           </div>
+          <button
+            type="button"
+            className="mt-2 flex min-h-11 w-full items-center gap-2 rounded-xl border-t border-[#e0e0e0] px-3 py-2 text-left text-sm text-[#3c4043] hover:bg-[#f1f3f4] sm:hidden"
+            onClick={onSignOut}
+          >
+            <LogOut size={18} aria-hidden />
+            {t("signOut")}
+          </button>
         </div>
       ) : null}
     </div>

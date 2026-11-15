@@ -70,13 +70,14 @@ export function LabelPicker({
               addDraft();
             }
           }}
+          aria-label={t("addLabel")}
           placeholder={t("addLabel")}
-          className="h-9 min-w-0 flex-1 rounded border border-[#dadce0] bg-white/70 px-3 text-sm outline-none focus:border-[#1a73e8]"
+          className="h-9 max-sm:h-11 min-w-0 flex-1 rounded border border-[#dadce0] bg-white/70 px-3 text-sm outline-none focus:border-[#1a73e8]"
         />
         <button
           type="button"
           aria-label={t("addLabel")}
-          className="grid h-9 w-9 place-items-center rounded-full hover:bg-black/10"
+          className="grid h-9 w-9 max-sm:h-11 max-sm:w-11 shrink-0 place-items-center rounded-full hover:bg-black/10"
           onClick={addDraft}
         >
           <Plus size={18} />
@@ -88,7 +89,7 @@ export function LabelPicker({
             <button
               key={label.id}
               type="button"
-              className="rounded-full border border-[#dadce0] px-3 py-1 text-xs hover:bg-black/5"
+              className="rounded-full border border-[#dadce0] px-3 py-1 max-sm:min-h-9 text-xs hover:bg-black/5"
               onClick={() => toggleLabel(label.name)}
             >
               {label.name}

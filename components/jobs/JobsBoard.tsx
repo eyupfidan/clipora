@@ -110,14 +110,14 @@ export function JobsBoard({
             </p>
           </div>
         </div>
-        <div className="flex flex-col items-end gap-1">
-          <div className="flex items-center gap-2">
+        <div className="flex min-w-0 flex-col items-end gap-1 max-sm:items-start">
+          <div className="flex items-center gap-2 max-sm:flex-wrap">
             <button
               type="button"
               onClick={() => setIsSettingsOpen(true)}
               title={t("jobSettingsTitle")}
               aria-label={t("jobSettingsTitle")}
-              className="inline-flex h-9 items-center gap-2 rounded-full border border-[#dadce0] px-3.5 text-sm font-medium text-[#3c4043] transition hover:bg-[#f1f3f4]"
+              className="inline-flex h-9 max-sm:h-auto max-sm:min-h-11 items-center gap-2 rounded-full border border-[#dadce0] px-3.5 text-sm font-medium text-[#3c4043] transition hover:bg-[#f1f3f4]"
             >
               <Sliders size={16} aria-hidden />
               <span>{t("settings")}</span>
@@ -126,7 +126,7 @@ export function JobsBoard({
               type="button"
               onClick={refresh}
               disabled={refreshing}
-              className="inline-flex h-9 items-center gap-2 rounded-full border border-[#dadce0] px-4 text-sm font-medium text-[#3c4043] transition hover:bg-[#f1f3f4] disabled:opacity-60"
+              className="inline-flex h-9 max-sm:h-auto max-sm:min-h-11 items-center gap-2 rounded-full border border-[#dadce0] px-4 text-sm font-medium text-[#3c4043] transition hover:bg-[#f1f3f4] disabled:opacity-60"
             >
               <RefreshCw size={16} className={clsx(refreshing && "animate-spin")} aria-hidden />
               {refreshing ? t("workRefreshing") : t("workRefresh")}
@@ -152,6 +152,7 @@ export function JobsBoard({
           aria-hidden
         />
         <Link
+          aria-current={sector === "devlet" ? "page" : undefined}
           href={buildHref("devlet")}
           onClick={() => setOptimisticSector("devlet")}
           className={clsx(
@@ -165,6 +166,7 @@ export function JobsBoard({
           {t("workPublic")}
         </Link>
         <Link
+          aria-current={sector === "ozel" ? "page" : undefined}
           href={buildHref("ozel")}
           onClick={() => setOptimisticSector("ozel")}
           className={clsx(

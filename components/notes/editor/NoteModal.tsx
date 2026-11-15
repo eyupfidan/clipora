@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { ImageIcon, ListChecks, LoaderCircle, Paperclip, X } from "lucide-react";
 import { createPortal } from "react-dom";
+import { keepFocusInside } from "@/components/ui/overlay-focus";
+import { useMobileOverlay } from "@/components/ui/use-mobile-overlay";
 import { useEffect, useRef, useState, useTransition } from "react";
 import {
   hardDeleteNote,
@@ -41,6 +43,10 @@ type NoteModalProps = {
 
 export function NoteModal({ note, labels, onClose }: NoteModalProps) {
   const router = useRouter();
+  const overlayRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
+  const titleInputRef = useRef<HTMLInputElement>(null);
+  useMobileOverlay(overlayRef, panelRef, titleInputRef);
   const imageInputRef = useRef<HTMLInputElement>(null);
   const attachmentInputRef = useRef<HTMLInputElement>(null);
   const autosaveTimerRef = useRef<number | null>(null);
@@ -255,7 +261,7 @@ export function NoteModal({ note, labels, onClose }: NoteModalProps) {
 
   useEffect(() => {
     function handleEscape(event: KeyboardEvent) {
-      if (event.key === "Escape") requestCloseRef.current();
+      if (event.key === "Escape" && !event.defaultPrevented) requestCloseRef.current();
     }
 
     const previousOverflow = document.body.style.overflow;
@@ -319,27 +325,23 @@ export function NoteModal({ note, labels, onClose }: NoteModalProps) {
 
   return createPortal(
     <div
-      className="keep-panel fixed inset-0 z-[100] flex animate-fade-in items-center justify-center overflow-y-auto bg-black/55 p-5 sm:p-4"
+      ref={overlayRef}
+      className="keep-mobile-overlay keep-panel fixed inset-0 z-[100] flex animate-fade-in items-center justify-center overflow-y-auto bg-black/55 max-sm:overflow-hidden sm:p-4"
       onMouseDown={requestClose}
     >
       <div
-        className="relative my-auto w-full max-w-2xl animate-modal-panel-in"
+        className="relative my-auto w-full max-w-2xl max-sm:h-full animate-modal-panel-in"
         onMouseDown={(event) => event.stopPropagation()}
       >
-        <button
-          type="button"
-          aria-label={t("close")}
-          title={t("close")}
-          className="absolute -right-5 -top-5 z-30 flex h-10 w-10 items-center justify-center rounded-full text-[#5f6368] shadow-[0_2px_8px_rgba(60,64,67,0.3)] ring-1 ring-black/10 backdrop-blur transition hover:bg-black/10 active:scale-95 sm:hidden"
-          style={{ backgroundColor: color }}
-          onClick={requestClose}
-          disabled={isActionPending}
-        >
-          <X size={21} />
-        </button>
         <section
+          ref={panelRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label={t("notes")}
+          tabIndex={-1}
+          onKeyDown={keepFocusInside}
           className={[
-            "keep-colored-surface relative max-h-[calc(100vh-2.5rem)] w-full overflow-y-auto rounded-lg border p-5 shadow-keep transition-[border-color,box-shadow] sm:max-h-[calc(100vh-2rem)]",
+            "keep-mobile-form keep-colored-surface relative w-full border shadow-keep outline-none transition-[border-color,box-shadow] max-sm:flex max-sm:h-full max-sm:flex-col sm:max-h-[calc(100vh-2rem)] sm:overflow-y-auto sm:rounded-lg sm:p-5",
             isDraggingFiles ? "border-[#f9ab00] ring-4 ring-[#fbbc04]/20" : "border-[#dadce0]"
           ].join(" ")}
           style={{ backgroundColor: color }}
@@ -362,6 +364,17 @@ export function NoteModal({ note, labels, onClose }: NoteModalProps) {
             addDroppedFiles(event.dataTransfer.files);
           }}
         >
+        <button
+          type="button"
+          aria-label={t("close")}
+          title={t("close")}
+          className="absolute right-2 top-2 z-30 flex h-11 w-11 items-center justify-center rounded-full text-[#5f6368] shadow-[0_2px_8px_rgba(60,64,67,0.3)] ring-1 ring-black/10 backdrop-blur transition hover:bg-black/10 active:scale-95 sm:hidden"
+          style={{ backgroundColor: color }}
+          onClick={requestClose}
+          disabled={isActionPending}
+        >
+          <X size={21} />
+        </button>
         {isDraggingFiles ? (
           <div className="pointer-events-none absolute inset-0 z-40 grid place-items-center bg-white/80 backdrop-blur-[2px]">
             <div className="rounded-xl border-2 border-dashed border-[#f9ab00] bg-[#fff8e1] px-8 py-6 text-center text-sm font-medium text-[#8a4b00] shadow-sm">
@@ -390,13 +403,15 @@ export function NoteModal({ note, labels, onClose }: NoteModalProps) {
             event.target.value = "";
           }}
         />
-        <div className="flex items-start gap-3">
+        <div className="max-sm:min-h-0 max-sm:flex-1 max-sm:overflow-y-auto max-sm:overscroll-contain max-sm:px-3 max-sm:pb-3 max-sm:pt-4 sm:contents">
+        <div className="flex items-start gap-3 max-sm:pr-12">
           <input
+            ref={titleInputRef}
+            aria-label={t("title")}
             value={title}
             onChange={(event) => setTitle(event.target.value)}
             placeholder={t("title")}
             className="min-w-0 flex-1 bg-transparent text-lg font-medium outline-none placeholder:text-[#5f6368]"
-            autoFocus
           />
           <div>
             <NoteToolbar
@@ -429,6 +444,7 @@ export function NoteModal({ note, labels, onClose }: NoteModalProps) {
           <ChecklistEditor items={checklistItems} onChange={setChecklistItems} />
         ) : (
           <AutoResizeTextarea
+            aria-label={t("takeNote")}
             value={content}
             onChange={(event) => setContent(event.target.value)}
             placeholder={t("takeNote")}
@@ -446,15 +462,16 @@ export function NoteModal({ note, labels, onClose }: NoteModalProps) {
           />
           <ColorPicker value={color} onChange={setColor} />
         </div>
-        {error ? <p className="mt-3 text-sm text-red-600">{error}</p> : null}
+        {error ? <p role="alert" className="mt-3 text-sm text-red-600">{error}</p> : null}
         <div className="mt-3 flex justify-end pr-2">
           <NoteTimestamp
             createdAt={note.createdAt}
             updatedAt={lastEditedAt}
           />
         </div>
-        <div className="mt-1 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-1">
+        </div>
+        <div className="mt-1 flex flex-wrap items-center justify-between gap-3 max-sm:shrink-0 max-sm:gap-x-2 max-sm:gap-y-1 max-sm:border-t max-sm:border-black/10 max-sm:px-3 max-sm:pt-1 max-sm:pb-[max(0.25rem,env(safe-area-inset-bottom))]">
+          <div className="flex items-center gap-1 max-sm:flex-wrap">
             <NoteToolbar
               isPinned={isPinned}
               isArchived={isArchived}
@@ -470,7 +487,7 @@ export function NoteModal({ note, labels, onClose }: NoteModalProps) {
               type="button"
               aria-label={t("addImage")}
               title={t("addImage")}
-              className="grid h-9 w-9 place-items-center rounded-full text-[#5f6368] transition hover:bg-black/10 hover:text-[#202124]"
+              className="grid h-9 w-9 max-sm:h-11 max-sm:w-11 place-items-center rounded-full text-[#5f6368] transition hover:bg-black/10 hover:text-[#202124]"
               onClick={() => imageInputRef.current?.click()}
               disabled={isPending}
             >
@@ -480,7 +497,7 @@ export function NoteModal({ note, labels, onClose }: NoteModalProps) {
               type="button"
               aria-label={t("addFile")}
               title={t("addFile")}
-              className="grid h-9 w-9 place-items-center rounded-full text-[#5f6368] transition hover:bg-black/10 hover:text-[#202124]"
+              className="grid h-9 w-9 max-sm:h-11 max-sm:w-11 place-items-center rounded-full text-[#5f6368] transition hover:bg-black/10 hover:text-[#202124]"
               onClick={() => attachmentInputRef.current?.click()}
               disabled={isPending}
             >
@@ -491,7 +508,7 @@ export function NoteModal({ note, labels, onClose }: NoteModalProps) {
               aria-label={t("checklist")}
               title={t("checklist")}
               className={[
-                "grid h-9 w-9 place-items-center rounded-full text-[#5f6368] transition hover:bg-black/10 hover:text-[#202124]",
+                "grid h-9 w-9 max-sm:h-11 max-sm:w-11 place-items-center rounded-full text-[#5f6368] transition hover:bg-black/10 hover:text-[#202124]",
                 isChecklist ? "bg-black/10 text-[#202124]" : ""
               ].join(" ")}
               onClick={toggleChecklistMode}
@@ -509,7 +526,7 @@ export function NoteModal({ note, labels, onClose }: NoteModalProps) {
             ) : null}
             <button
               type="button"
-              className="rounded px-5 py-2 text-sm font-medium hover:bg-black/10"
+              className="rounded px-5 py-2 text-sm font-medium max-sm:min-h-11 hover:bg-black/10"
               onClick={requestClose}
               disabled={isActionPending}
             >

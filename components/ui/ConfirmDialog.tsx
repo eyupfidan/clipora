@@ -107,7 +107,7 @@ export function ConfirmDialogProvider({ children }: { children: React.ReactNode 
                 aria-modal="true"
                 aria-labelledby="confirm-dialog-title"
                 aria-describedby="confirm-dialog-description"
-                className="w-full max-w-md rounded-2xl border border-[#dadce0] bg-white p-6 shadow-[0_18px_52px_rgba(32,33,36,0.3)] animate-page-in"
+                className="w-full max-w-md max-sm:max-h-[calc(100dvh-2rem)] max-sm:overflow-y-auto max-sm:overscroll-contain rounded-2xl border border-[#dadce0] bg-white p-6 shadow-[0_18px_52px_rgba(32,33,36,0.3)] animate-page-in"
               >
                 <div className="flex items-start gap-4">
                   <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#fce8e6] text-[#d93025]">
@@ -117,23 +117,23 @@ export function ConfirmDialogProvider({ children }: { children: React.ReactNode 
                     <h2 id="confirm-dialog-title" className="text-lg font-medium text-[#202124]">
                       {pending.title ?? t("confirmationTitle")}
                     </h2>
-                    <p id="confirm-dialog-description" className="mt-2 text-sm leading-6 text-[#5f6368]">
+                    <p id="confirm-dialog-description" className="mt-2 text-sm leading-6 text-[#5f6368] max-sm:[overflow-wrap:anywhere]">
                       {pending.message}
                     </p>
                   </div>
                 </div>
-                <div className="mt-6 flex justify-end gap-2">
+                <div className="mt-6 flex justify-end gap-2 max-sm:flex-wrap">
                   <button
                     ref={cancelButtonRef}
                     type="button"
-                    className="rounded-full px-4 py-2 text-sm font-medium text-[#3c4043] transition hover:bg-[#f1f3f4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a73e8]"
+                    className="rounded-full px-4 py-2 max-sm:min-h-11 text-sm font-medium text-[#3c4043] transition hover:bg-[#f1f3f4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a73e8]"
                     onClick={() => close(false)}
                   >
                     {t("cancel")}
                   </button>
                   <button
                     type="button"
-                    className="rounded-full bg-[#d93025] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#b3261e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a73e8]"
+                    className="rounded-full bg-[#d93025] px-4 py-2 max-sm:min-h-11 text-sm font-medium text-white transition hover:bg-[#b3261e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a73e8]"
                     onClick={() => close(true)}
                   >
                     {pending.confirmLabel ?? t("confirm")}

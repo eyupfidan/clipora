@@ -12,10 +12,11 @@ import { Brand } from "@/components/ui/Brand";
 
 type HeaderProps = {
   onMenuClick: () => void;
+  mobileMenuOpen: boolean;
   user: Session["user"] | null;
 };
 
-export function Header({ onMenuClick, user }: HeaderProps) {
+export function Header({ onMenuClick, mobileMenuOpen, user }: HeaderProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -25,6 +26,8 @@ export function Header({ onMenuClick, user }: HeaderProps) {
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const desktopSearchInputRef = useRef<HTMLInputElement>(null);
+  const isComposingMobileSearch = useRef(false);
+  const mobileSearchTriggerRef = useRef<HTMLButtonElement>(null);
   const mobileSearchInputRef = useRef<HTMLInputElement>(null);
   const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
   const isTypingRef = useRef(false);
@@ -37,6 +40,11 @@ export function Header({ onMenuClick, user }: HeaderProps) {
       mobileSearchInputRef.current?.focus();
     }
   }, [isMobileSearchOpen]);
+
+  function closeMobileSearch() {
+    setIsMobileSearchOpen(false);
+    requestAnimationFrame(() => mobileSearchTriggerRef.current?.focus({ preventScroll: true }));
+  }
 
   // Keep local query state in sync when URL changes externally (e.g. navigation, back/forward),
   // but NEVER overwrite the input while the user is actively typing!
@@ -116,21 +124,26 @@ export function Header({ onMenuClick, user }: HeaderProps) {
   }
 
   return (
-    <header className="sticky top-0 z-40 flex h-16 items-center gap-1 border-b border-[#e0e0e0] bg-white/95 px-2 backdrop-blur sm:gap-3 sm:px-4 md:px-6">
+    <header inert={mobileMenuOpen} data-mobile-search={isMobileSearchOpen && !isJournalPage} className="keep-app-header sticky top-0 z-40 flex h-16 items-center gap-1 border-b border-[#e0e0e0] bg-white/95 px-2 backdrop-blur sm:gap-3 sm:px-4 md:px-6">
       <button
         type="button"
+        id="mobile-navigation-trigger"
+        data-search-background
+        aria-controls="app-navigation"
         aria-label={t("menuOpen")}
-        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#5f6368] hover:bg-[#f1f3f4] sm:h-11 sm:w-11"
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#5f6368] hover:bg-[#f1f3f4]"
         onClick={onMenuClick}
       >
         <Menu size={22} />
       </button>
-      <Brand
-        name={t("appTitle")}
-        hideNameOnMobile
-        className="min-w-10 text-xl font-medium text-[#3c4043] sm:min-w-[132px]"
-        markClassName="h-8 w-8 sm:h-9 sm:w-9"
-      />
+      <div data-search-background className="contents">
+        <Brand
+          name={t("appTitle")}
+          hideNameOnMobile
+          className="min-w-10 text-xl font-medium text-[#3c4043] sm:min-w-[132px]"
+          markClassName="h-8 w-8 sm:h-9 sm:w-9"
+        />
+      </div>
       <div className={clsx(
         "relative mx-auto max-w-3xl flex-1 items-center",
         isJournalPage ? "hidden" : "hidden sm:flex"
@@ -162,31 +175,36 @@ export function Header({ onMenuClick, user }: HeaderProps) {
         ) : null}
       </div>
       {isJournalPage ? <div className="flex-1" /> : null}
-      <div className="ml-auto flex shrink-0 items-center gap-0.5 sm:ml-0 sm:gap-2 md:gap-3">
+      <div data-search-background className="ml-auto flex shrink-0 items-center gap-0.5 sm:ml-0 sm:gap-2 md:gap-3">
         {!isJournalPage ? (
           <button
             type="button"
+            ref={mobileSearchTriggerRef}
             aria-label={t("search")}
-            className="flex h-10 w-10 items-center justify-center rounded-full text-[#5f6368] hover:bg-[#f1f3f4] sm:hidden"
+            className={clsx(
+              "flex h-11 w-11 items-center justify-center rounded-full text-[#5f6368] hover:bg-[#f1f3f4] sm:hidden",
+              urlQuery && "bg-[#e8f0fe] text-[#1a73e8]"
+            )}
             onClick={() => setIsMobileSearchOpen(true)}
           >
             <Search size={21} />
           </button>
         ) : null}
-        <SettingsMenu />
+        <SettingsMenu onSignOut={() => signOut({ callbackUrl: "/auth/login" })} />
         {!isJournalPage ? <div className="relative flex items-center rounded-full">
           <span
             aria-hidden="true"
             className={clsx(
-              "absolute left-0 top-0 h-10 w-10 rounded-full bg-[#e8f0fe] transition-transform duration-200 ease-out sm:h-11 sm:w-11",
+              "absolute left-0 top-0 h-11 w-11 rounded-full bg-[#e8f0fe] transition-transform duration-200 ease-out",
               view === "list" && "translate-x-full"
             )}
           />
           <button
             type="button"
             aria-label={t("gridView")}
+            aria-pressed={view === "grid"}
             className={clsx(
-              "relative z-10 flex h-10 w-10 items-center justify-center rounded-full text-[#5f6368] transition-colors duration-150 hover:bg-[#f1f3f4] sm:h-11 sm:w-11",
+              "relative z-10 flex h-11 w-11 items-center justify-center rounded-full text-[#5f6368] transition-colors duration-150 hover:bg-[#f1f3f4]",
               view === "grid" && "text-[#1a73e8]"
             )}
             onClick={() => updateParam("view", "grid")}
@@ -196,8 +214,9 @@ export function Header({ onMenuClick, user }: HeaderProps) {
           <button
             type="button"
             aria-label={t("listView")}
+            aria-pressed={view === "list"}
             className={clsx(
-              "relative z-10 flex h-10 w-10 items-center justify-center rounded-full text-[#5f6368] transition-colors duration-150 hover:bg-[#f1f3f4] sm:h-11 sm:w-11",
+              "relative z-10 flex h-11 w-11 items-center justify-center rounded-full text-[#5f6368] transition-colors duration-150 hover:bg-[#f1f3f4]",
               view === "list" && "text-[#1a73e8]"
             )}
             onClick={() => updateParam("view", "list")}
@@ -213,7 +232,7 @@ export function Header({ onMenuClick, user }: HeaderProps) {
           type="button"
           aria-label={t("signOut")}
           title={t("signOut")}
-          className="flex h-10 w-10 items-center justify-center rounded-full text-[#5f6368] hover:bg-[#f1f3f4] sm:h-11 sm:w-11"
+          className="hidden h-11 w-11 items-center justify-center rounded-full text-[#5f6368] hover:bg-[#f1f3f4] sm:flex"
           onClick={() => signOut({ callbackUrl: "/auth/login" })}
         >
           <LogOut size={20} />
@@ -224,35 +243,57 @@ export function Header({ onMenuClick, user }: HeaderProps) {
           <button
             type="button"
             aria-label={t("back")}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#5f6368] hover:bg-[#f1f3f4]"
-            onClick={() => setIsMobileSearchOpen(false)}
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#5f6368] hover:bg-[#f1f3f4]"
+            onClick={closeMobileSearch}
           >
             <ArrowLeft size={22} />
           </button>
           <div className="relative flex min-w-0 flex-1 items-center">
             <input
               ref={mobileSearchInputRef}
+              aria-label={t("search")}
+              type="search"
+              enterKeyHint="search"
               value={query}
-              onChange={(event) => handleSearchChange(event.target.value)}
+              onCompositionStart={() => {
+                isComposingMobileSearch.current = true;
+                if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
+              }}
+              onCompositionEnd={(event) => {
+                isComposingMobileSearch.current = false;
+                handleSearchChange(event.currentTarget.value);
+              }}
+              onChange={(event) => {
+                if (isComposingMobileSearch.current) {
+                  isTypingRef.current = true;
+                  setQuery(event.target.value);
+                } else {
+                  handleSearchChange(event.target.value);
+                }
+              }}
               onKeyDown={(event) => {
+                if (event.nativeEvent.isComposing) return;
                 if (event.key === "Enter") {
                   applySearch(query);
+                  event.currentTarget.blur();
+                } else if (event.key === "Escape") {
+                  closeMobileSearch();
                 }
               }}
               placeholder={t("search")}
-              className="h-11 w-full bg-transparent px-2 pr-11 text-base outline-none"
+              className="h-11 w-full bg-transparent px-2 pr-11 rounded-lg text-base outline-none focus-visible:ring-2 focus-visible:ring-[#1a73e8]"
             />
             {query ? (
               <button
                 type="button"
                 aria-label={t("clearSearch")}
-                className="absolute right-0 flex h-10 w-10 items-center justify-center rounded-full text-[#5f6368] hover:bg-[#f1f3f4]"
+                className="absolute right-0 flex h-11 w-11 items-center justify-center rounded-full text-[#5f6368] hover:bg-[#f1f3f4]"
                 onClick={handleClearSearch}
               >
                 <X size={21} />
               </button>
             ) : null}
-            {isPending ? (
+            {isPending && !query ? (
               <span className="absolute right-3 text-xs text-[#5f6368]">{t("loading")}</span>
             ) : null}
           </div>

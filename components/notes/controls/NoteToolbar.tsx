@@ -34,7 +34,8 @@ export function NoteToolbar({
   const { t } = useLanguage();
   const buttonClass = clsx(
     "grid place-items-center rounded-full text-[#5f6368] transition hover:bg-black/10 hover:text-[#202124]",
-    compact ? "h-8 w-8" : "h-9 w-9"
+    compact ? "h-8 w-8" : "h-9 w-9",
+    "max-sm:h-11 max-sm:w-11 shrink-0"
   );
 
   return (

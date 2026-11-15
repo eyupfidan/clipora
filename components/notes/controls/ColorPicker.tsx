@@ -17,9 +17,10 @@ export function ColorPicker({ value, onChange }: ColorPickerProps) {
           key={color.value}
           type="button"
           title={color.name}
+          aria-pressed={value === color.value}
           aria-label={color.name}
           className={clsx(
-            "grid h-8 w-8 place-items-center rounded-full border transition hover:scale-105",
+            "grid h-8 w-8 max-sm:h-10 max-sm:w-10 place-items-center rounded-full border transition hover:scale-105",
             value === color.value ? "border-[#202124]" : "border-[#dadce0]"
           )}
           style={{ backgroundColor: color.value }}

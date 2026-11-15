@@ -230,3 +230,37 @@ textarea {
     transition-duration: 1ms !important;
   }
 }
+
+@media (max-width: 767px) {
+  body:has(.keep-sidebar[data-mobile-open="true"]) {
+    overflow: hidden;
+  }
+
+  .keep-mobile-form :is(input:not([type="checkbox"]):not([type="radio"]), textarea, select) {
+    font-size: max(16px, 1em);
+  }
+
+  .keep-mobile-form :is(input, textarea, select):focus-visible {
+    outline: 2px solid #1a73e8;
+    outline-offset: 2px;
+  }
+}
+
+@media (max-width: 639px) {
+  .keep-app-header[data-mobile-search="true"] [data-search-background] {
+    visibility: hidden;
+  }
+
+  .keep-app-header input[type="search"]::-webkit-search-cancel-button {
+    display: none;
+  }
+}
+
+@media (max-width: 639px) {
+  .keep-mobile-overlay {
+    top: var(--overlay-top, 0px);
+    bottom: auto;
+    height: var(--overlay-height, 100vh);
+    height: var(--overlay-height, 100dvh);
+  }
+}

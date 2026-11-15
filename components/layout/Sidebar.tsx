@@ -35,12 +35,14 @@ import {
   Ruler,
   Tag,
   Trash2,
-  Trophy
+  Trophy,
+  X
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { keepFocusInside } from "@/components/ui/overlay-focus";
 import { clsx } from "clsx";
 import { deleteLabel, reorderLabels } from "@/app/actions/note-actions";
 import { useLanguage } from "@/components/providers/LanguageProvider";
@@ -138,7 +140,7 @@ function SortableLabel({
         aria-label={`${reorderText}: ${label.name}`}
         title={reorderText}
         className={clsx(
-          "grid h-11 w-9 shrink-0 touch-none cursor-grab select-none place-items-center rounded-full text-[#5f6368] transition hover:bg-black/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fbbc04] active:cursor-grabbing",
+          "grid h-11 w-9 max-md:w-11 shrink-0 touch-none cursor-grab select-none place-items-center rounded-full text-[#5f6368] transition hover:bg-black/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fbbc04] active:cursor-grabbing",
           "opacity-100 md:opacity-0 md:group-hover/label:opacity-100 md:focus-visible:opacity-100",
           isDesktopCollapsed && "md:hidden"
         )}
@@ -151,6 +153,7 @@ function SortableLabel({
         href={href}
         onClick={onNavigate}
         title={label.name}
+        aria-current={active ? "page" : undefined}
         className={clsx(
           "flex h-full min-w-0 flex-1 items-center gap-3",
           isDesktopCollapsed && "md:flex-none md:justify-center md:gap-0 md:pl-0"
@@ -179,7 +182,7 @@ function SortableLabel({
         title={deleteText}
         disabled={isPending}
         className={clsx(
-          "mr-1 grid h-9 w-9 shrink-0 place-items-center rounded-full text-[#5f6368] opacity-100 transition hover:bg-black/10 hover:text-[#d93025] disabled:opacity-40 md:opacity-0 md:group-hover/label:opacity-100 md:focus-visible:opacity-100",
+          "mr-1 grid h-9 w-9 max-md:h-11 max-md:w-11 shrink-0 place-items-center rounded-full text-[#5f6368] opacity-100 transition hover:bg-black/10 hover:text-[#d93025] disabled:opacity-40 md:opacity-0 md:group-hover/label:opacity-100 md:focus-visible:opacity-100",
           isDesktopCollapsed && "md:hidden"
         )}
         onClick={onDelete}
@@ -200,6 +203,7 @@ export function Sidebar({ labels, isMobileOpen, isDesktopCollapsed, onNavigate }
   const [orderedLabels, setOrderedLabels] = useState(labels);
   const [knownLabelOrder, setKnownLabelOrder] = useState(incomingLabelOrder);
   const [activeLabelId, setActiveLabelId] = useState<string | null>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
   const saveQueue = useRef(Promise.resolve());
   const { t } = useLanguage();
   const confirm = useConfirmDialog();
@@ -211,6 +215,13 @@ export function Sidebar({ labels, isMobileOpen, isDesktopCollapsed, onNavigate }
       coordinateGetter: sortableKeyboardCoordinates
     })
   );
+
+  useEffect(() => {
+    if (!isMobileOpen) return;
+    const trigger = document.getElementById("mobile-navigation-trigger");
+    closeButtonRef.current?.focus({ preventScroll: true });
+    return () => trigger?.focus({ preventScroll: true });
+  }, [isMobileOpen]);
 
   if (incomingLabelOrder !== knownLabelOrder) {
     setKnownLabelOrder(incomingLabelOrder);
@@ -270,12 +281,39 @@ export function Sidebar({ labels, isMobileOpen, isDesktopCollapsed, onNavigate }
 
   return (
     <aside
+      id="app-navigation"
+      role={isMobileOpen ? "dialog" : undefined}
+      aria-modal={isMobileOpen || undefined}
+      aria-label={isMobileOpen ? t("menuOpen") : undefined}
+      data-mobile-open={isMobileOpen}
+      onKeyDown={(event) => {
+        if (!isMobileOpen || event.defaultPrevented) return;
+        if (event.key === "Escape" && !activeLabelId) {
+          event.preventDefault();
+          onNavigate();
+        } else {
+          keepFocusInside(event);
+        }
+      }}
       className={clsx(
         "keep-sidebar fixed bottom-0 left-0 top-16 z-30 w-72 overflow-y-auto overscroll-contain border-r border-[#e0e0e0] bg-white py-2 transition-[transform,width,border-color] duration-200 ease-out md:translate-x-0",
-        isMobileOpen ? "translate-x-0" : "-translate-x-full",
+        isMobileOpen
+          ? "translate-x-0 max-md:top-0 max-md:z-50 max-md:w-[min(18rem,calc(100%-3rem))] max-md:pb-[max(0.5rem,env(safe-area-inset-bottom))]"
+          : "-translate-x-full max-md:invisible",
         isDesktopCollapsed && "md:w-20 md:border-transparent"
       )}
     >
+      <div className="flex items-center justify-end px-3 md:hidden">
+        <button
+          ref={closeButtonRef}
+          type="button"
+          aria-label={t("close")}
+          className="grid h-11 w-11 place-items-center rounded-full text-[#5f6368] hover:bg-[#f1f3f4]"
+          onClick={onNavigate}
+        >
+          <X size={22} aria-hidden />
+        </button>
+      </div>
       <nav
         className={clsx(
           "keep-sidebar-nav space-y-1",
@@ -291,6 +329,7 @@ export function Sidebar({ labels, isMobileOpen, isDesktopCollapsed, onNavigate }
               href={item.href}
               onClick={onNavigate}
               title={t(item.labelKey)}
+              aria-current={active ? "page" : undefined}
               className={clsx(
                 "keep-sidebar-link flex h-12 items-center gap-5 rounded-r-full px-6 text-sm font-medium transition",
                 isDesktopCollapsed && "md:justify-center md:gap-0 md:rounded-full md:px-0",

@@ -28,6 +28,7 @@ function getLocalDate() {
 
 export function JournalDatePicker({ value, onChange, disabled }: JournalDatePickerProps) {
   const { language, t } = useLanguage();
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [visibleMonth, setVisibleMonth] = useState(() => monthKeyFromDate(value));
@@ -76,12 +77,25 @@ export function JournalDatePicker({ value, onChange, disabled }: JournalDatePick
     const nextValue = `${calendar.year}-${String(calendar.month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
     onChange(nextValue);
     setIsOpen(false);
+    triggerRef.current?.focus({ preventScroll: true });
   }
 
   return (
-    <div ref={wrapperRef} className="relative">
+    <div
+      ref={wrapperRef}
+      className="relative"
+      onKeyDown={(event) => {
+        if (isOpen && event.key === "Escape") {
+          event.preventDefault();
+          setIsOpen(false);
+          triggerRef.current?.focus({ preventScroll: true });
+        }
+      }}
+    >
       <button
+        ref={triggerRef}
         type="button"
+        aria-expanded={isOpen}
         className="flex w-full items-center gap-3 rounded-xl border border-black/10 bg-white/65 px-4 py-3 text-left shadow-sm transition hover:bg-white/85 focus:outline-none focus:ring-2 focus:ring-[#fbbc04] disabled:opacity-60"
         onClick={() => {
           setVisibleMonth(monthKeyFromDate(value));
@@ -101,7 +115,7 @@ export function JournalDatePicker({ value, onChange, disabled }: JournalDatePick
       </button>
 
       {isOpen ? (
-        <div className="absolute left-0 top-[calc(100%+0.5rem)] z-50 w-[min(21rem,calc(100vw-3rem))] animate-note-editor-in rounded-2xl border border-[#dadce0] bg-white p-4 shadow-[0_12px_36px_rgba(60,64,67,0.24)]">
+        <div className="relative z-50 mt-2 w-full max-sm:p-2 sm:absolute sm:left-0 sm:top-[calc(100%+0.5rem)] sm:mt-0 sm:w-[min(21rem,calc(100vw-3rem))] animate-note-editor-in rounded-2xl border border-[#dadce0] bg-white p-4 shadow-[0_12px_36px_rgba(60,64,67,0.24)]">
           <div className="flex items-center justify-between gap-2">
             <button
               type="button"
@@ -136,6 +150,8 @@ export function JournalDatePicker({ value, onChange, disabled }: JournalDatePick
               return (
                 <button
                   key={dateValue}
+                  aria-pressed={selected}
+                  aria-current={isToday ? "date" : undefined}
                   type="button"
                   className={[
                     "grid aspect-square place-items-center rounded-full text-sm transition",
@@ -158,6 +174,7 @@ export function JournalDatePicker({ value, onChange, disabled }: JournalDatePick
               onChange(today);
               setVisibleMonth(today.slice(0, 7));
               setIsOpen(false);
+              triggerRef.current?.focus({ preventScroll: true });
             }}
           >
             {t("today")}

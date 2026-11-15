@@ -20,7 +20,7 @@ export function AuthPanel({
   footerLinkText
 }: AuthPanelProps) {
   return (
-    <main className="relative isolate flex min-h-screen items-center justify-center overflow-hidden bg-[#f8fafd] px-4 py-6 text-[#202124] sm:py-10 lg:px-8">
+    <main className="keep-mobile-form relative isolate flex min-h-screen max-sm:min-h-[100dvh] items-center justify-center overflow-hidden bg-[#f8fafd] px-4 py-6 text-[#202124] sm:py-10 lg:px-8">
       <div className="absolute inset-0 -z-20 bg-[radial-gradient(circle_at_10%_18%,#fff3c4_0,transparent_30%),radial-gradient(circle_at_90%_82%,#e8f0fe_0,transparent_28%),linear-gradient(180deg,#fff_0%,#f8fafd_100%)]" />
       <div className="absolute -left-24 bottom-10 -z-10 h-72 w-72 rounded-full border-[42px] border-white/50" />
       <div className="absolute -right-20 top-10 -z-10 h-64 w-64 rounded-full bg-white/30 blur-3xl" />
@@ -83,12 +83,12 @@ export function AuthPanel({
         </aside>
 
         <div className="flex min-w-0 flex-col p-5 sm:p-8 lg:p-12">
-          <Link href="/" className="mb-8 w-fit text-xl font-semibold text-[#3c4043] lg:hidden">
+          <Link href="/" className="mb-8 max-sm:mb-5 w-fit text-xl font-semibold text-[#3c4043] lg:hidden">
             <Brand markClassName="h-10 w-10" />
           </Link>
 
           <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-2">
-            <div className="mb-7">
+            <div className="mb-7 max-sm:mb-5">
               <span className="mb-5 grid h-11 w-11 place-items-center rounded-2xl bg-[#feefc3] text-[#b06000]">
                 <Sparkles size={20} />
               </span>

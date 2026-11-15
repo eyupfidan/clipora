@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState, useSyncExternalStore } from "react";
+import { Suspense, useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import type { Session } from "next-auth";
 import { Header } from "@/components/layout/Header";
@@ -63,6 +63,17 @@ export function AppShell({
     () => initialSidebarCollapsed
   );
 
+  const closeMobileSidebar = useCallback(() => setIsMobileSidebarOpen(false), []);
+  useEffect(() => {
+    if (!isMobileSidebarOpen) return;
+    const desktop = window.matchMedia("(min-width: 768px)");
+    const closeOnResize = () => {
+      if (desktop.matches) closeMobileSidebar();
+    };
+    desktop.addEventListener("change", closeOnResize);
+    return () => desktop.removeEventListener("change", closeOnResize);
+  }, [closeMobileSidebar, isMobileSidebarOpen]);
+
   function handleMenuClick() {
     if (window.matchMedia("(min-width: 768px)").matches) {
       setSidebarPreference(!isDesktopSidebarCollapsed);
@@ -95,25 +106,25 @@ export function AppShell({
               <div className="sticky top-0 z-40 h-16 border-b border-[#e0e0e0] bg-white" />
             }
           >
-            <Header onMenuClick={handleMenuClick} user={user} />
+            <Header onMenuClick={handleMenuClick} mobileMenuOpen={isMobileSidebarOpen} user={user} />
           </Suspense>
           <div className="flex">
             {isMobileSidebarOpen ? (
-              <button
-                type="button"
-                aria-label="Close menu"
-                className="fixed inset-0 z-20 animate-fade-in bg-black/20 md:hidden"
-                onClick={() => setIsMobileSidebarOpen(false)}
+              <div
+                aria-hidden="true"
+                className="fixed inset-0 z-[45] animate-fade-in bg-black/40 md:hidden"
+                onClick={closeMobileSidebar}
               />
             ) : null}
             <Sidebar
               labels={labels}
               isMobileOpen={isMobileSidebarOpen}
               isDesktopCollapsed={isDesktopSidebarCollapsed}
-              onNavigate={() => setIsMobileSidebarOpen(false)}
+              onNavigate={closeMobileSidebar}
             />
             <main
               key={pathname}
+              inert={isMobileSidebarOpen}
               className={[
                 "keep-main min-w-0 flex-1 px-4 py-6 transition-[margin] duration-200 ease-out md:px-8",
                 isDesktopSidebarCollapsed ? "md:ml-20" : "md:ml-72",
