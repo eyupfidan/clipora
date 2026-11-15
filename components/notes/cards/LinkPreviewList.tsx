@@ -1,7 +1,7 @@
 "use client";
 
 import { ExternalLink } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { extractUrls, type LinkPreview } from "@/lib/notes/note-content";
 
 type LinkPreviewListProps = {
@@ -85,12 +85,27 @@ export function LinkPreviewList({ content, compact }: LinkPreviewListProps) {
     [content, compact]
   );
   const urls = useMemo(() => (urlKey ? urlKey.split("\n") : []), [urlKey]);
+  const anchorRef = useRef<HTMLDivElement>(null);
+  const [isNearViewport, setIsNearViewport] = useState(false);
   const [previews, setPreviews] = useState<LinkPreview[]>(() => getCachedPreviews(urls));
 
   useEffect(() => {
-    if (!urlKey) {
-      return;
-    }
+    const anchor = anchorRef.current?.closest("article") ?? anchorRef.current;
+    if (!compact || !urlKey || !anchor || isNearViewport) return;
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry?.isIntersecting) {
+        setIsNearViewport(true);
+        observer.disconnect();
+      }
+    }, { rootMargin: "200px" });
+    observer.observe(anchor);
+
+    return () => observer.disconnect();
+  }, [compact, isNearViewport, urlKey]);
+
+  useEffect(() => {
+    if (!urlKey || (compact && !isNearViewport)) return;
 
     const requestUrls = urlKey.split("\n");
     const missingUrls = requestUrls.filter((url) => {
@@ -122,12 +137,14 @@ export function LinkPreviewList({ content, compact }: LinkPreviewListProps) {
         writeStoredPreview(url, nextPreviewByUrl.get(url) ?? null);
       }
       if (isCurrent) setPreviews(getCachedPreviews(requestUrls));
+    }).catch(() => {
+      // Leave the preview uncached so it can be retried when the card remounts.
     });
 
     return () => {
       isCurrent = false;
     };
-  }, [urlKey]);
+  }, [compact, isNearViewport, urlKey]);
 
   if (urls.length === 0) return null;
 
@@ -136,10 +153,12 @@ export function LinkPreviewList({ content, compact }: LinkPreviewListProps) {
     .map((url) => currentPreviews.find((preview) => preview.url === url))
     .filter((preview): preview is LinkPreview => Boolean(preview));
 
-  if (visiblePreviews.length === 0) return null;
+  if (visiblePreviews.length === 0) {
+    return compact && !isNearViewport ? <div ref={anchorRef} aria-hidden="true" /> : null;
+  }
 
   return (
-    <div className={compact ? "border-t border-[#e0e0e0]" : "mt-5 space-y-3"}>
+    <div ref={anchorRef} className={compact ? "border-t border-[#e0e0e0]" : "mt-5 space-y-3"}>
       {visiblePreviews.map((preview) => (
         <a
           key={preview.url}

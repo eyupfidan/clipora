@@ -1,9 +1,9 @@
 "use client";
 
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useContext, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  DEFAULT_LANGUAGE,
-  translations,
+  loadTranslations,
+  type TranslationDictionary,
   type LanguageCode,
   type TranslationKey
 } from "@/lib/i18n";
@@ -18,31 +18,42 @@ const LanguageContext = createContext<LanguageContextValue | null>(null);
 
 export function LanguageProvider({
   children,
-  initialLanguage = DEFAULT_LANGUAGE
+  initialLanguage,
+  initialTranslations
 }: {
   children: React.ReactNode;
-  initialLanguage?: LanguageCode;
+  initialLanguage: LanguageCode;
+  initialTranslations: TranslationDictionary;
 }) {
-  const [language, setLanguageState] = useState<LanguageCode>(initialLanguage);
+  const [{ language, dictionary }, setLocale] = useState({
+    language: initialLanguage,
+    dictionary: initialTranslations
+  });
+  const latestRequest = useRef(0);
 
   useEffect(() => {
     window.localStorage.setItem("keep-notes-language", language);
     document.documentElement.lang = language;
   }, [language]);
 
-  function setLanguage(nextLanguage: LanguageCode) {
-    setLanguageState(nextLanguage);
-    window.localStorage.setItem("keep-notes-language", nextLanguage);
-    document.cookie = `keep-notes-language=${nextLanguage}; path=/; max-age=31536000; samesite=lax`;
-  }
+  const setLanguage = useCallback((nextLanguage: LanguageCode) => {
+    const request = ++latestRequest.current;
+    void loadTranslations(nextLanguage).then((nextDictionary) => {
+      if (request !== latestRequest.current) return;
+      document.cookie = `keep-notes-language=${nextLanguage}; path=/; max-age=31536000; samesite=lax`;
+      setLocale({ language: nextLanguage, dictionary: nextDictionary });
+    }).catch(() => {
+      // Keep the current language if the requested dictionary cannot be loaded.
+    });
+  }, []);
 
   const value = useMemo(
     () => ({
       language,
       setLanguage,
-      t: (key: TranslationKey) => translations[language][key] ?? translations.en[key]
+      t: (key: TranslationKey) => dictionary[key]
     }),
-    [language]
+    [dictionary, language, setLanguage]
   );
 
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;

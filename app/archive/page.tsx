@@ -6,20 +6,22 @@ type ArchivePageProps = {
   searchParams?: Promise<{
     q?: string;
     view?: string;
+    limit?: string;
   }>;
 };
 
 export default async function ArchivePage({ searchParams }: ArchivePageProps) {
   const params = await searchParams;
   const view: NotesViewMode = params?.view === "list" ? "list" : "grid";
-  const [notes, labels] = await Promise.all([
-    getNotes({ mode: "archive", query: params?.q }),
+  const [result, labels] = await Promise.all([
+    getNotes({ mode: "archive", query: params?.q }, params?.limit),
     getLabels()
   ]);
 
   return (
     <NotesBoard
-      notes={notes}
+      notes={result.notes}
+      nextLimit={result.nextLimit}
       labels={labels}
       view={view}
       page="archive"

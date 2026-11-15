@@ -7,6 +7,7 @@ export const de = {
   search: "Suchen",
   back: "Zurück",
   clearSearch: "Suche löschen",
+  loadMoreNotes: "Weitere Notizen laden",
   loading: "Wird geladen...",
   pageNotFoundBody: "Die gesuchte Seite existiert nicht oder wurde verschoben.",
   backToHome: "Zurück zur Startseite",

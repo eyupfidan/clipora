@@ -7,6 +7,7 @@ export const ru = {
   search: "Поиск",
   back: "Назад",
   clearSearch: "Очистить поиск",
+  loadMoreNotes: "Загрузить ещё заметки",
   loading: "Загрузка...",
   pageNotFoundBody: "Запрашиваемая страница не существует или была перемещена.",
   backToHome: "Вернуться на главную",

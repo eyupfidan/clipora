@@ -1,9 +1,12 @@
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth/config";
 
+export const getCurrentSession = cache(() => getServerSession(authOptions));
+
 export async function getCurrentUserId() {
-  const session = await getServerSession(authOptions);
+  const session = await getCurrentSession();
   return session?.user?.id ?? null;
 }
 

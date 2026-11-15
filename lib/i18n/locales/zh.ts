@@ -7,6 +7,7 @@ export const zh = {
   search: "搜索",
   back: "返回",
   clearSearch: "清除搜索",
+  loadMoreNotes: "加载更多笔记",
   loading: "加载中...",
   pageNotFoundBody: "你查找的页面不存在或可能已被移动。",
   backToHome: "返回首页",

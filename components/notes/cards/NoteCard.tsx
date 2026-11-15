@@ -26,12 +26,12 @@ import {
   serializeChecklistItems,
   setChecklistItemChecked,
 } from "@/lib/notes/note-content";
-import type { NotesViewMode, NoteWithLabels } from "@/types/note";
+import type { NotesViewMode, NoteCardSummary } from "@/types/note";
 
 type NoteCardProps = {
-  note: NoteWithLabels;
+  note: NoteCardSummary;
   view: NotesViewMode;
-  onOpen: (note: NoteWithLabels) => void;
+  onOpen: (note: NoteCardSummary) => void;
   isDragging?: boolean;
   searchQuery?: string;
 };

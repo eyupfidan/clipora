@@ -7,6 +7,7 @@ export const ar = {
   search: "بحث",
   back: "رجوع",
   clearSearch: "مسح البحث",
+  loadMoreNotes: "تحميل المزيد من الملاحظات",
   loading: "جار التحميل...",
   pageNotFoundBody: "الصفحة التي تبحث عنها غير موجودة أو ربما تم نقلها.",
   backToHome: "العودة إلى الرئيسية",

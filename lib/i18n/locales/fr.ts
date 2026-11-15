@@ -7,6 +7,7 @@ export const fr = {
   search: "Rechercher",
   back: "Retour",
   clearSearch: "Effacer la recherche",
+  loadMoreNotes: "Charger plus de notes",
   loading: "Chargement...",
   pageNotFoundBody: "La page recherchée n’existe pas ou a peut-être été déplacée.",
   backToHome: "Retour à l’accueil",

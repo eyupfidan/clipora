@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { Inter } from "next/font/google";
-import { getServerSession } from "next-auth";
 import "./globals.css";
 import { AppShell } from "@/components/layout/AppShell";
-import { authOptions } from "@/lib/auth/config";
-import { DEFAULT_LANGUAGE, LANGUAGES, type LanguageCode } from "@/lib/i18n";
+import { getCurrentSession } from "@/lib/auth/current-user";
+import { DEFAULT_LANGUAGE, LANGUAGES, loadTranslations, type LanguageCode } from "@/lib/i18n";
 import { getLabelsForUser } from "@/lib/notes/queries";
 import { DEFAULT_DESCRIPTION, getSiteUrl, SITE_NAME } from "@/lib/seo/site";
 import type { ThemePreference } from "@/components/providers/ThemeProvider";
@@ -53,7 +52,10 @@ export default async function RootLayout({
   const initialLanguage: LanguageCode = LANGUAGES.some((language) => language.code === storedLanguage)
     ? (storedLanguage as LanguageCode)
     : DEFAULT_LANGUAGE;
-  const session = await getServerSession(authOptions);
+  const [session, initialTranslations] = await Promise.all([
+    getCurrentSession(),
+    loadTranslations(initialLanguage)
+  ]);
   const labels = session?.user?.id ? await getLabelsForUser(session.user.id) : [];
 
   return (
@@ -74,6 +76,7 @@ export default async function RootLayout({
         <AppShell
           labels={labels}
           initialLanguage={initialLanguage}
+          initialTranslations={initialTranslations}
           initialSidebarCollapsed={initialSidebarCollapsed}
           initialTheme={initialTheme}
           user={session?.user ?? null}

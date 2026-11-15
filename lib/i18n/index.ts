@@ -1,13 +1,3 @@
-import { ar } from "@/lib/i18n/locales/ar";
-import { de } from "@/lib/i18n/locales/de";
-import { en } from "@/lib/i18n/locales/en";
-import { es } from "@/lib/i18n/locales/es";
-import { fr } from "@/lib/i18n/locales/fr";
-import { hi } from "@/lib/i18n/locales/hi";
-import { pt } from "@/lib/i18n/locales/pt";
-import { ru } from "@/lib/i18n/locales/ru";
-import { tr } from "@/lib/i18n/locales/tr";
-import { zh } from "@/lib/i18n/locales/zh";
 import type { TranslationDictionary } from "@/lib/i18n/types";
 
 export const LANGUAGES = [
@@ -27,17 +17,21 @@ export type LanguageCode = (typeof LANGUAGES)[number]["code"];
 
 export const DEFAULT_LANGUAGE: LanguageCode = "en";
 
-export const translations = {
-  en,
-  tr,
-  es,
-  fr,
-  de,
-  ar,
-  hi,
-  zh,
-  pt,
-  ru
-} satisfies Record<LanguageCode, TranslationDictionary>;
+const localeLoaders = {
+  en: () => import("@/lib/i18n/locales/en").then((module) => module.en),
+  tr: () => import("@/lib/i18n/locales/tr").then((module) => module.tr),
+  es: () => import("@/lib/i18n/locales/es").then((module) => module.es),
+  fr: () => import("@/lib/i18n/locales/fr").then((module) => module.fr),
+  de: () => import("@/lib/i18n/locales/de").then((module) => module.de),
+  ar: () => import("@/lib/i18n/locales/ar").then((module) => module.ar),
+  hi: () => import("@/lib/i18n/locales/hi").then((module) => module.hi),
+  zh: () => import("@/lib/i18n/locales/zh").then((module) => module.zh),
+  pt: () => import("@/lib/i18n/locales/pt").then((module) => module.pt),
+  ru: () => import("@/lib/i18n/locales/ru").then((module) => module.ru),
+} satisfies Record<LanguageCode, () => Promise<TranslationDictionary>>;
+
+export async function loadTranslations(language: LanguageCode): Promise<TranslationDictionary> {
+  return localeLoaders[language]();
+}
 
 export type { TranslationDictionary, TranslationKey } from "@/lib/i18n/types";

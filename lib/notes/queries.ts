@@ -1,9 +1,10 @@
+import { cache } from "react";
 import { Prisma } from "@prisma/client";
 import { requireUserId } from "@/lib/auth/current-user";
 import { prisma } from "@/lib/database/prisma";
 import { initializeDefaultLabels } from "@/lib/notes/default-labels";
 import { getSearchVariations } from "@/lib/utils/search";
-import type { LabelWithNoteCount, NoteWithLabels } from "@/types/note";
+import type { LabelWithNoteCount, NoteCardSummary, NotesScope, NoteWithLabels } from "@/types/note";
 
 const noteInclude = {
   labels: {
@@ -35,8 +36,12 @@ function mapNote(note: Prisma.NoteGetPayload<{ include: typeof noteInclude }>): 
   };
 }
 
-export async function getLabelsForUser(userId: string): Promise<LabelWithNoteCount[]> {
-  await initializeDefaultLabels(userId);
+export const getLabelsForUser = cache(async (userId: string): Promise<LabelWithNoteCount[]> => {
+  const uninitialized = await prisma.user.findUnique({
+    where: { id: userId, defaultLabelsInitialized: false },
+    select: { id: true }
+  });
+  if (uninitialized) await initializeDefaultLabels(userId);
 
   const labels = await prisma.label.findMany({
     where: { userId },
@@ -62,21 +67,22 @@ export async function getLabelsForUser(userId: string): Promise<LabelWithNoteCou
     ...label,
     noteCount: _count.notes
   }));
-}
+});
 
 export async function getLabels(): Promise<LabelWithNoteCount[]> {
   const userId = await requireUserId();
   return getLabelsForUser(userId);
 }
 
-type GetNotesOptions = {
-  mode: "active" | "archive" | "trash" | "label";
-  query?: string;
-  label?: string;
-};
+const notesPageSize = 40;
+export const noteBoardOrder = [
+  { isPinned: "desc" },
+  { position: "asc" },
+  { updatedAt: "desc" },
+  { id: "asc" }
+] satisfies Prisma.NoteOrderByWithRelationInput[];
 
-export async function getNotes({ mode, query, label }: GetNotesOptions): Promise<NoteWithLabels[]> {
-  const userId = await requireUserId();
+export function getNoteBoardFilter(userId: string, { mode, query, label }: NotesScope) {
   const trimmedQuery = query?.trim();
   const where: Prisma.NoteWhereInput = { userId };
 
@@ -114,15 +120,58 @@ export async function getNotes({ mode, query, label }: GetNotesOptions): Promise
     ];
   }
 
-  const notes = await prisma.note.findMany({
-    where,
-    include: noteInclude,
-    orderBy: [
-      { isPinned: "desc" },
-      { position: "asc" },
-      { updatedAt: "desc" }
-    ]
+  return where;
+}
+
+export async function getNotes(scope: NotesScope, requestedLimit?: string) {
+  const userId = await requireUserId();
+  const parsed = Number(requestedLimit);
+  const limit = Number.isSafeInteger(parsed) && parsed >= notesPageSize
+    ? Math.min(parsed, 2_147_483_646)
+    : notesPageSize;
+
+  const rows = await prisma.note.findMany({
+    where: getNoteBoardFilter(userId, scope),
+    orderBy: noteBoardOrder,
+    take: limit + 1,
+    select: {
+      id: true,
+      title: true,
+      content: true,
+      color: true,
+      isPinned: true,
+      isArchived: true,
+      isDeleted: true,
+      labels: {
+        select: { label: { select: { id: true, name: true } } },
+        orderBy: { label: { name: "asc" } }
+      },
+      images: {
+        select: { id: true, originalName: true },
+        orderBy: { createdAt: "asc" }
+      },
+      attachments: {
+        select: { id: true, originalName: true, size: true },
+        orderBy: { createdAt: "asc" }
+      }
+    }
   });
 
-  return notes.map(mapNote);
+  const notes: NoteCardSummary[] = rows.slice(0, limit).map(({ labels, ...note }) => ({
+    ...note,
+    labels: labels.map(({ label }) => label)
+  }));
+  return {
+    notes,
+    nextLimit: rows.length > limit ? limit + notesPageSize : null
+  };
+}
+
+export async function getNoteForUser(userId: string, id: string) {
+  const note = await prisma.note.findUnique({
+    where: { id, userId },
+    include: noteInclude
+  });
+
+  return note ? mapNote(note) : null;
 }

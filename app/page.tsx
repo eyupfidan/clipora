@@ -1,9 +1,8 @@
-import { getServerSession } from "next-auth";
 import type { Metadata } from "next";
 import { LandingPage } from "@/components/landing/LandingPage";
 import { NotesBoard } from "@/components/notes/board/NotesBoard";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { authOptions } from "@/lib/auth/config";
+import { getCurrentSession } from "@/lib/auth/current-user";
 import { getLabels, getNotes } from "@/lib/notes/queries";
 import { createPublicPageMetadata } from "@/lib/seo/site";
 import { getLandingStructuredData } from "@/lib/seo/structured-data";
@@ -13,6 +12,7 @@ type HomePageProps = {
   searchParams?: Promise<{
     q?: string;
     view?: string;
+    limit?: string;
   }>;
 };
 
@@ -24,7 +24,7 @@ export const metadata: Metadata = createPublicPageMetadata({
 });
 
 export default async function HomePage({ searchParams }: HomePageProps) {
-  const session = await getServerSession(authOptions);
+  const session = await getCurrentSession();
 
   if (!session?.user) {
     return (
@@ -37,14 +37,15 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
   const params = await searchParams;
   const view: NotesViewMode = params?.view === "list" ? "list" : "grid";
-  const [notes, labels] = await Promise.all([
-    getNotes({ mode: "active", query: params?.q }),
+  const [result, labels] = await Promise.all([
+    getNotes({ mode: "active", query: params?.q }, params?.limit),
     getLabels()
   ]);
 
   return (
     <NotesBoard
-      notes={notes}
+      notes={result.notes}
+      nextLimit={result.nextLimit}
       labels={labels}
       view={view}
       page="active"

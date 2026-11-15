@@ -7,6 +7,7 @@ export const es = {
   search: "Buscar",
   back: "Atrás",
   clearSearch: "Borrar búsqueda",
+  loadMoreNotes: "Cargar más notas",
   loading: "Cargando...",
   pageNotFoundBody: "La página que buscas no existe o puede haberse movido.",
   backToHome: "Volver al inicio",

@@ -15,7 +15,11 @@ export type JournalEntrySummary = {
 export type JournalMonthSummary = {
   month: string;
   entryCount: number;
-  latestEntry: JournalEntrySummary;
+  latestEntry: Pick<JournalEntrySummary, "title" | "content" | "color"> & {
+    image: Pick<NoteImageSummary, "id" | "originalName"> | null;
+    imageCount: number;
+    attachmentCount: number;
+  };
 };
 
 export type JournalEntryInput = {

@@ -3,6 +3,7 @@ export const en = {
   search: "Search",
   back: "Back",
   clearSearch: "Clear search",
+  loadMoreNotes: "Load more notes",
   loading: "Loading...",
   pageNotFoundBody: "The page you are looking for does not exist or may have moved.",
   backToHome: "Back to home",

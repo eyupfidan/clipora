@@ -57,3 +57,18 @@ export type NoteMutationInput = {
 };
 
 export type NotesViewMode = "grid" | "list";
+
+export type NoteCardSummary = Pick<
+  NoteWithLabels,
+  "id" | "title" | "content" | "color" | "isPinned" | "isArchived" | "isDeleted"
+> & {
+  labels: Pick<LabelSummary, "id" | "name">[];
+  images: Pick<NoteImageSummary, "id" | "originalName">[];
+  attachments: Pick<NoteAttachmentSummary, "id" | "originalName" | "size">[];
+};
+
+export type NotesScope = {
+  mode: "active" | "archive" | "trash" | "label";
+  query?: string;
+  label?: string;
+};

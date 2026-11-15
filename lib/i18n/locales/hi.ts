@@ -7,6 +7,7 @@ export const hi = {
   search: "खोजें",
   back: "वापस",
   clearSearch: "खोज साफ़ करें",
+  loadMoreNotes: "और नोट लोड करें",
   loading: "लोड हो रहा है...",
   pageNotFoundBody: "आप जिस पृष्ठ को खोज रहे हैं वह मौजूद नहीं है या स्थानांतरित हो गया है।",
   backToHome: "होम पर वापस जाएं",

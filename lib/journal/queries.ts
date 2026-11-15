@@ -54,23 +54,55 @@ export async function getJournalEntries(month?: string): Promise<JournalEntrySum
 }
 
 export async function getJournalMonths(): Promise<JournalMonthSummary[]> {
-  const entries = await getJournalEntries();
-  const months = new Map<string, JournalMonthSummary>();
+  const userId = await requireUserId();
+  const months = await prisma.$queryRaw<Array<{
+    month: string;
+    entryCount: number;
+    title: string;
+    content: string;
+    color: string;
+    imageId: string | null;
+    imageName: string | null;
+    imageCount: number;
+    attachmentCount: number;
+  }>>`
+    WITH monthly AS (
+      SELECT LEFT("entryDate", 7) AS month,
+             COUNT(*)::int AS "entryCount",
+             MAX("entryDate") AS "latestDate"
+      FROM "JournalEntry"
+      WHERE "userId" = ${userId}
+      GROUP BY LEFT("entryDate", 7)
+    )
+    SELECT monthly.month, monthly."entryCount",
+           entry.title, entry.content, entry.color,
+           image.id AS "imageId", image."originalName" AS "imageName",
+           COALESCE(image.total, 0) AS "imageCount",
+           (SELECT COUNT(*)::int FROM "JournalEntryAttachment"
+            WHERE "journalEntryId" = entry.id) AS "attachmentCount"
+    FROM monthly
+    JOIN "JournalEntry" AS entry ON entry."userId" = ${userId}
+                                AND entry."entryDate" = monthly."latestDate"
+    LEFT JOIN LATERAL (
+      SELECT id, "originalName", COUNT(*) OVER ()::int AS total
+      FROM "JournalEntryImage"
+      WHERE "journalEntryId" = entry.id
+      ORDER BY "createdAt", id
+      LIMIT 1
+    ) AS image ON true
+    ORDER BY monthly.month DESC
+  `;
 
-  for (const entry of entries) {
-    const month = entry.entryDate.slice(0, 7);
-    const existing = months.get(month);
-
-    if (existing) {
-      existing.entryCount += 1;
-    } else {
-      months.set(month, {
-        month,
-        entryCount: 1,
-        latestEntry: entry
-      });
+  return months.map(({ month, entryCount, title, content, color, imageId, imageName, imageCount, attachmentCount }) => ({
+    month,
+    entryCount,
+    latestEntry: {
+      title,
+      content,
+      color,
+      image: imageId !== null && imageName !== null ? { id: imageId, originalName: imageName } : null,
+      imageCount,
+      attachmentCount
     }
-  }
-
-  return Array.from(months.values());
+  }));
 }

@@ -18,7 +18,8 @@ import {
   stageNoteImages,
   validateImageFiles
 } from "@/lib/notes/images";
-import type { NoteMutationInput } from "@/types/note";
+import { getNoteBoardFilter, getNoteForUser, noteBoardOrder } from "@/lib/notes/queries";
+import type { NoteMutationInput, NotesScope } from "@/types/note";
 
 function normalizeText(value?: string) {
   return value?.trim() ?? "";
@@ -440,34 +441,62 @@ export async function reorderLabels(labelIds: string[]) {
   return { ok: true };
 }
 
-export async function reorderNotes(noteIds: string[]) {
-  const userId = await requireUserId();
-  const orderedIds = [...new Set(noteIds)];
+export async function getNoteDetails(id: string) {
+  return getNoteForUser(await requireUserId(), id);
+}
 
-  if (orderedIds.length !== noteIds.length) {
+export async function reorderNotes(
+  noteIds: string[],
+  scope: NotesScope,
+  pinned?: boolean
+) {
+  const userId = await requireUserId();
+  const orderedIds = new Set(noteIds);
+
+  if (orderedIds.size !== noteIds.length) {
     return { ok: false, error: "Invalid note order." };
   }
 
-  const ownedNoteCount = await prisma.note.count({
-    where: {
-      id: { in: orderedIds },
-      userId
+  const saved = await prisma.$transaction(async (transaction) => {
+    const notes = await transaction.note.findMany({
+      where: {
+        ...getNoteBoardFilter(userId, scope),
+        ...(scope.mode === "active" ? { isPinned: pinned } : {})
+      },
+      orderBy: noteBoardOrder,
+      select: { id: true, position: true }
+    });
+    const matchingIds = new Set(notes.map((note) => note.id));
+    if (noteIds.some((id) => !matchingIds.has(id))) return false;
+
+    // Keep unloaded cards in their existing order after the cards the user reordered.
+    const remaining = notes.filter((note) => !orderedIds.has(note.id));
+    let lastPosition = noteIds.length - 1;
+    const updates = [
+      ...noteIds.map((id, position) => ({ id, position, moved: true })),
+      ...remaining.flatMap((note) => {
+        const position = Math.max(note.position, lastPosition + 1);
+        lastPosition = position;
+        return position === note.position ? [] : [{ id: note.id, position, moved: false }];
+      })
+    ];
+
+    // One statement avoids a round trip for each affected note.
+    if (updates.length > 0) {
+      await transaction.$executeRaw`
+        UPDATE "Note" AS note
+        SET "position" = reordered.position,
+            "updatedAt" = CASE WHEN reordered.moved THEN CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+                               ELSE note."updatedAt" END
+        FROM jsonb_to_recordset(${JSON.stringify(updates)}::jsonb)
+          AS reordered(id text, position integer, moved boolean)
+        WHERE note.id = reordered.id AND note."userId" = ${userId}
+      `;
     }
+    return true;
   });
 
-  if (ownedNoteCount !== orderedIds.length) {
-    return { ok: false, error: "Note not found." };
-  }
-
-  await prisma.$transaction(
-    orderedIds.map((id, position) =>
-      prisma.note.updateMany({
-        where: { id, userId },
-        data: { position }
-      })
-    )
-  );
-
+  if (!saved) return { ok: false, error: "Note not found." };
   revalidateAll();
   return { ok: true };
 }

@@ -23,13 +23,15 @@ import { useRef, useState } from "react";
 import { reorderNotes } from "@/app/actions/note-actions";
 import { NoteCard } from "@/components/notes/cards/NoteCard";
 import { MasonryGrid } from "@/components/ui/MasonryGrid";
-import type { NotesViewMode, NoteWithLabels } from "@/types/note";
+import type { NotesViewMode, NoteCardSummary, NotesScope } from "@/types/note";
 
 type SortableNotesGridProps = {
   id: string;
-  notes: NoteWithLabels[];
+  notes: NoteCardSummary[];
   view: NotesViewMode;
-  onOpen: (note: NoteWithLabels) => void;
+  scope: NotesScope;
+  pinned?: boolean;
+  onOpen: (note: NoteCardSummary) => void;
   searchQuery?: string;
 };
 
@@ -39,9 +41,9 @@ function SortableNote({
   onOpen,
   searchQuery,
 }: {
-  note: NoteWithLabels;
+  note: NoteCardSummary;
   view: NotesViewMode;
-  onOpen: (note: NoteWithLabels) => void;
+  onOpen: (note: NoteCardSummary) => void;
   searchQuery?: string;
 }) {
   const {
@@ -92,6 +94,8 @@ export function SortableNotesGrid({
   id,
   notes,
   view,
+  scope,
+  pinned,
   onOpen,
   searchQuery,
 }: SortableNotesGridProps) {
@@ -118,7 +122,7 @@ export function SortableNotesGrid({
   const notesById = new Map(notes.map((note) => [note.id, note]));
   const orderedNotes = orderedIds
     .map((id) => notesById.get(id))
-    .filter((note): note is NoteWithLabels => Boolean(note));
+    .filter((note): note is NoteCardSummary => Boolean(note));
 
   function handleDragEnd({ active, over }: DragEndEvent) {
     if (!over || active.id === over.id) return;
@@ -131,7 +135,12 @@ export function SortableNotesGrid({
     setOrderedIds(nextIds);
 
     saveQueue.current = saveQueue.current.then(async () => {
-      await reorderNotes(nextIds);
+      try {
+        const result = await reorderNotes(nextIds, scope, pinned);
+        if (!result.ok) setOrderedIds(incomingIds);
+      } catch {
+        setOrderedIds(incomingIds);
+      }
     });
   }
 

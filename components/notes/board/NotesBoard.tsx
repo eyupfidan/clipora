@@ -1,16 +1,26 @@
 "use client";
 
-import { useState } from "react";
+import dynamic from "next/dynamic";
+import Link from "next/link";
+import { usePathname, useSearchParams } from "next/navigation";
+import { useRef, useState } from "react";
+import { getNoteDetails } from "@/app/actions/note-actions";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { NoteEditor } from "@/components/notes/editor/NoteEditor";
-import { NoteModal } from "@/components/notes/editor/NoteModal";
 import { SortableNotesGrid } from "@/components/notes/board/SortableNotesGrid";
 import type { TranslationKey } from "@/lib/i18n";
-import type { LabelSummary, NotesViewMode, NoteWithLabels } from "@/types/note";
+import type { LabelSummary, NoteCardSummary, NotesViewMode, NoteWithLabels } from "@/types/note";
+
+const loadNoteModal = () => import("@/components/notes/editor/NoteModal");
+const NoteModal = dynamic(() =>
+  import("@/components/notes/editor/NoteModal").then(({ NoteModal }) => NoteModal)
+);
 
 type NotesBoardProps = {
-  notes: NoteWithLabels[];
+  notes: NoteCardSummary[];
+  nextLimit: number | null;
+  label?: string;
   labels: LabelSummary[];
   view: NotesViewMode;
   page: "active" | "archive" | "trash" | "label";
@@ -22,6 +32,8 @@ type NotesBoardProps = {
 
 export function NotesBoard({
   notes,
+  nextLimit,
+  label,
   labels,
   view,
   page,
@@ -32,6 +44,28 @@ export function NotesBoard({
 }: NotesBoardProps) {
   const [selectedNote, setSelectedNote] = useState<NoteWithLabels | null>(null);
   const { t } = useLanguage();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const [noteStatus, setNoteStatus] = useState<"loading" | "error" | null>(null);
+  const latestRequest = useRef(0);
+  const scope = { mode: page, label, query: searchQuery };
+  const nextParams = new URLSearchParams(searchParams.toString());
+  if (nextLimit !== null) nextParams.set("limit", String(nextLimit));
+
+  async function openNote({ id }: NoteCardSummary) {
+    const request = ++latestRequest.current;
+    setNoteStatus("loading");
+
+    try {
+      const [note] = await Promise.all([getNoteDetails(id), loadNoteModal()]);
+      if (request !== latestRequest.current) return;
+      setSelectedNote(note);
+      setNoteStatus(note ? null : "error");
+    } catch {
+      if (request === latestRequest.current) setNoteStatus("error");
+    }
+  }
+
   const pinnedNotes = notes.filter((note) => note.isPinned && page === "active");
   const otherNotes = page === "active" ? notes.filter((note) => !note.isPinned) : notes;
 
@@ -56,7 +90,9 @@ export function NotesBoard({
                 id={`notes-board-${page}-pinned`}
                 notes={pinnedNotes}
                 view={view}
-                onOpen={setSelectedNote}
+                scope={scope}
+                pinned={true}
+                onOpen={openNote}
                 searchQuery={searchQuery}
               />
             </section>
@@ -72,15 +108,38 @@ export function NotesBoard({
                 id={`notes-board-${page}-other`}
                 notes={otherNotes}
                 view={view}
-                onOpen={setSelectedNote}
+                scope={scope}
+                pinned={page === "active" ? false : undefined}
+                onOpen={openNote}
                 searchQuery={searchQuery}
               />
             </section>
           ) : null}
         </div>
       )}
+      {nextLimit !== null ? (
+        <div className="mt-6 flex justify-center">
+          <Link
+            href={`${pathname}?${nextParams}`}
+            prefetch={false}
+            replace
+            scroll={false}
+            className="rounded-full border border-[#dadce0] px-4 py-2 text-sm hover:bg-[#f1f3f4]"
+          >
+            {t("loadMoreNotes")}
+          </Link>
+        </div>
+      ) : null}
+      {noteStatus ? (
+        <p
+          role={noteStatus === "error" ? "alert" : "status"}
+          className="fixed bottom-4 right-4 z-50 rounded-lg bg-[#202124] px-4 py-2 text-sm text-white shadow-lg"
+        >
+          {t(noteStatus === "error" ? "errorTitle" : "loading")}
+        </p>
+      ) : null}
       {selectedNote ? (
-        <NoteModal note={selectedNote} labels={labels} onClose={() => setSelectedNote(null)} />
+        <NoteModal key={selectedNote.id} note={selectedNote} labels={labels} onClose={() => setSelectedNote(null)} />
       ) : null}
     </div>
   );

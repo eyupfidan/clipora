@@ -5,6 +5,7 @@ export const tr = {
   search: "Ara",
   back: "Geri",
   clearSearch: "Aramayı temizle",
+  loadMoreNotes: "Daha fazla not yükle",
   loading: "Yükleniyor...",
   pageNotFoundBody: "Aradığın sayfa mevcut değil veya başka bir yere taşınmış olabilir.",
   backToHome: "Ana sayfaya dön",

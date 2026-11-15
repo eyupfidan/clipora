@@ -79,6 +79,7 @@ export function Header({ onMenuClick, mobileMenuOpen, user }: HeaderProps) {
     }
     // Always reset to page 1 on new search
     params.delete("page");
+    params.delete("limit");
 
     const searchStr = params.toString();
     const newUrl = `${pathname}${searchStr ? `?${searchStr}` : ""}`;

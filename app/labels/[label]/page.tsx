@@ -9,6 +9,7 @@ type LabelPageProps = {
   searchParams?: Promise<{
     q?: string;
     view?: string;
+    limit?: string;
   }>;
 };
 
@@ -17,14 +18,16 @@ export default async function LabelPage({ params, searchParams }: LabelPageProps
   const queryParams = await searchParams;
   const label = decodeURIComponent(routeParams.label);
   const view: NotesViewMode = queryParams?.view === "list" ? "list" : "grid";
-  const [notes, labels] = await Promise.all([
-    getNotes({ mode: "label", label, query: queryParams?.q }),
+  const [result, labels] = await Promise.all([
+    getNotes({ mode: "label", label, query: queryParams?.q }, queryParams?.limit),
     getLabels()
   ]);
 
   return (
     <NotesBoard
-      notes={notes}
+      notes={result.notes}
+      nextLimit={result.nextLimit}
+      label={label}
       labels={labels}
       view={view}
       page="label"

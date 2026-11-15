@@ -90,12 +90,12 @@ export function JournalOverview({ months }: { months: JournalMonthSummary[] }) {
                 style={{ backgroundColor: month.latestEntry.color }}
               />
               <div className="flex items-start gap-3 pl-2">
-                {month.latestEntry.images[0] ? (
+                {month.latestEntry.image ? (
                   <span className="h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-black/10 bg-[#f8fafd]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={`/api/journal-images/${month.latestEntry.images[0].id}?variant=thumbnail`}
-                      alt={month.latestEntry.images[0].originalName}
+                      src={`/api/journal-images/${month.latestEntry.image.id}?variant=thumbnail`}
+                      alt={month.latestEntry.image.originalName}
                       className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.04]"
                     />
                   </span>
@@ -121,19 +121,19 @@ export function JournalOverview({ months }: { months: JournalMonthSummary[] }) {
                   <p className="mt-2 line-clamp-2 whitespace-pre-wrap break-words text-sm leading-5 text-[#5f6368] [overflow-wrap:anywhere]">
                     {getEntryExcerpt(month.latestEntry)}
                   </p>
-                  {month.latestEntry.images.length > 0 ||
-                  month.latestEntry.attachments.length > 0 ? (
+                  {month.latestEntry.imageCount > 0 ||
+                  month.latestEntry.attachmentCount > 0 ? (
                     <div className="mt-3 flex items-center gap-2 text-xs text-[#5f6368]">
-                      {month.latestEntry.images.length > 0 ? (
+                      {month.latestEntry.imageCount > 0 ? (
                         <span className="inline-flex items-center gap-1 rounded-full bg-[#f1f3f4] px-2 py-1">
                           <ImageIcon size={13} />
-                          {month.latestEntry.images.length}
+                          {month.latestEntry.imageCount}
                         </span>
                       ) : null}
-                      {month.latestEntry.attachments.length > 0 ? (
+                      {month.latestEntry.attachmentCount > 0 ? (
                         <span className="inline-flex items-center gap-1 rounded-full bg-[#f1f3f4] px-2 py-1">
                           <Paperclip size={13} />
-                          {month.latestEntry.attachments.length}
+                          {month.latestEntry.attachmentCount}
                         </span>
                       ) : null}
                     </div>
