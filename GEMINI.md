@@ -7,7 +7,7 @@ Mirrors the system guidelines defined in `AGENTS.md`.
 
 ## 1. Project Overview & Tech Stack
 
-Clipora is a self-hosted Google Keep-style note application with daily journaling, Kariyer Kapısı IT job tracking, and an iOS companion app.
+Clipora is a self-hosted Google Keep-style note application with daily journaling, HiringCafe job tracking, and an iOS companion app.
 
 - **Framework**: Next.js 16 (App Router), React 19, TypeScript
 - **Database & ORM**: PostgreSQL via Prisma Client (`lib/database/prisma.ts`, `prisma/schema.prisma`)
@@ -51,7 +51,7 @@ pnpm prisma migrate dev   # Apply DB migrations
 
 - **Notes**: Soft delete via `isDeleted = true`. Pinned notes (`isPinned = true`) appear first. Never save empty notes.
 - **Journal**: `[userId, entryDate]` is unique per day. Media attachments handled via S3 storage.
-- **Jobs Board (`/work`)**: IT jobs from Kariyer Kapısı. Never wipe database listings on fetch failure/timeout. Filter with Turkish case sensitivity (`.toLocaleLowerCase("tr-TR")`). Rate limited with 60-second window.
+- **Jobs Board (`/work`)**: Jobs from HiringCafe. Never wipe database listings on fetch failure/timeout. Rate limited with 60-second window.
 - **Mobile API**: Bearer tokens validated against `MobileSession.tokenHash`. Scoped strictly to authenticated user.
 - **i18n**: 10 languages (`en`, `tr`, `de`, `es`, `fr`, `ar`, `ru`, `pt`, `hi`, `zh`). Source keys in `lib/i18n/locales/en.ts`. Turkish strings must preserve Turkish characters (`ç`, `ğ`, `ı`, `İ`, `ö`, `ş`, `ü`).
 - **PostgreSQL**: Standard `ILIKE` fails on Turkish dotted `İ` vs `i`. Normalize in JavaScript using `tr-TR` locale.

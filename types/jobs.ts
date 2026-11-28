@@ -10,5 +10,3 @@ export type JobListItem = {
   applyUrl: string;
   logoUrl: string;
 };
-
-export type JobSector = "devlet" | "ozel";

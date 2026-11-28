@@ -33,7 +33,7 @@ clipora/
 │   ├── journal/               # Daily journal calendar & entries page
 │   ├── labels/                # Filter notes by label page
 │   ├── trash/                 # Soft-deleted notes & permanent delete page
-│   ├── work/                  # Kariyer Kapısı IT job board page
+│   ├── work/                  # HiringCafe job board page
 │   └── layout.tsx, page.tsx   # Root layout & active notes board
 ├── components/
 │   ├── auth/                  # Auth forms (login, register) & shared auth UI
@@ -47,7 +47,7 @@ clipora/
 │   ├── auth/                  # Web auth options, password hashing, mobile auth helpers
 │   ├── database/              # prisma.ts (shared singleton PrismaClient)
 │   ├── i18n/                  # Language registry & 10 locale files (/locales/<code>.ts)
-│   ├── jobs/                  # Source scraping, background sync, queries, proxies, rate limits
+│   ├── jobs/                  # Source scraping, background sync, queries, rate limits
 │   ├── journal/               # Journal CRUD helpers & date parsing
 │   ├── mobile/                # Mobile response formatting & token verification
 │   ├── notes/                 # Note mutations, queries, default labels, trash logic
@@ -86,8 +86,8 @@ pnpm prisma migrate dev   # Create and run migrations in development
 - **Key Constraint**: `[userId, entryDate]` is unique (`entryDate` format: `YYYY-MM-DD`). Each user has at most one journal entry per day.
 - **Media**: Photos and file attachments link to `JournalEntryImage` and `JournalEntryAttachment`, stored in S3/storage.
 
-### C. Jobs Board (`/work` - Kariyer Kapısı IT Listings)
-- **Source Scraping (`lib/jobs/source.ts`)**: Scrapes active IT listings from Kariyer Kapısı in a single request. Filters IT relevancy locally in JavaScript using Turkish case-folding (`.toLocaleLowerCase("tr-TR")`) on title, department, and employment type.
+### C. Jobs Board (`/work` - HiringCafe Listings)
+- **Source Scraping (`lib/jobs/source-ozel.ts`)**: Fetches HiringCafe listings through the scrape.do API using the search URL from job settings.
 - **Safe Sync (`lib/jobs/sync.ts`)**:
   - Never wipe the database if the remote fetch returns empty or times out.
   - Delete stale listings (`lastSeenAt < startedAt`) ONLY when the fetch successfully returned active listings (`listings.length > 0`).

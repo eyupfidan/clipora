@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentUserId } from "@/lib/auth/current-user";
 import { consumeRateLimit } from "@/lib/jobs/rate-limit";
-import { syncJobListings, type JobSector } from "@/lib/jobs/sync";
+import { syncJobListings } from "@/lib/jobs/sync";
 import { getJobSettings } from "@/lib/jobs/settings";
 
 export const runtime = "nodejs";
@@ -15,8 +15,6 @@ export async function POST(request: Request) {
 
   const url = new URL(request.url);
   const force = url.searchParams.get("force") === "1";
-  const rawSector = url.searchParams.get("sector");
-  const sector: JobSector = rawSector === "ozel" ? "ozel" : "devlet";
 
   const settings = await getJobSettings();
   const limit = force ? settings.rateLimitForceMaxReq : settings.rateLimitAutoMaxReq;
@@ -24,7 +22,7 @@ export async function POST(request: Request) {
     (force ? settings.rateLimitForceWindowSec : settings.rateLimitAutoWindowSec) * 1000;
 
   const rateLimit = consumeRateLimit(
-    `jobs-sync:${sector}:${force ? "force" : "auto"}:${userId}`,
+    `jobs-sync:${force ? "force" : "auto"}:${userId}`,
     limit,
     windowMs
   );
@@ -37,7 +35,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const result = await syncJobListings(sector, { force });
+  const result = await syncJobListings({ force });
 
   return NextResponse.json(result);
 }

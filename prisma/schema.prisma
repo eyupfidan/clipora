@@ -166,12 +166,10 @@ model JobListing {
   endDate        DateTime?
   applyUrl       String    @default("")
   logoPath       String    @default("")
-  sector         String    @default("devlet")
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
   lastSeenAt     DateTime  @default(now())
 
-  @@index([sector])
   @@index([endDate])
   @@index([institution])
 }

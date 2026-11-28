@@ -11,15 +11,9 @@ export function startJobSyncScheduler(): void {
 
   const checkAndRun = async () => {
     try {
-      await syncJobListings("devlet");
+      await syncJobListings();
     } catch (error) {
-      console.error("[jobs] devlet sync failed", error);
-    }
-
-    try {
-      await syncJobListings("ozel");
-    } catch (error) {
-      console.error("[jobs] ozel sync failed", error);
+      console.error("[jobs] sync failed", error);
     }
   };
 
