@@ -250,5 +250,16 @@ export const zh = {
   accountErrCurrentPasswordRequired: "请输入当前密码。",
   accountErrInvalidCurrentPassword: "当前密码不正确。",
   accountErrEmailMismatch: "输入的邮箱与您的账户不匹配。",
-  accountErrGeneric: "无法完成操作，请重试。"
+  accountErrGeneric: "无法完成操作，请重试。",
+  accountSessionsTitle: "活跃的 API 会话",
+  accountSessionsDesc: "查看并撤销活跃的移动应用或 API 令牌会话。",
+  accountSessionsEmpty: "暂无活跃的 API 会话。",
+  accountSessionUnknownDevice: "API 客户端",
+  accountSessionLastUsed: "上次使用",
+  accountSessionCreated: "创建时间",
+  accountSessionExpires: "过期时间",
+  accountSessionRevoke: "撤销",
+  accountSessionRevokeAll: "全部撤销",
+  accountSessionRevoked: "会话已撤销。",
+  accountSessionAllRevoked: "所有 API 会话已撤销。"
 } satisfies TranslationDictionary;

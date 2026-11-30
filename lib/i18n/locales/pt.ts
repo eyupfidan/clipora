@@ -250,5 +250,16 @@ export const pt = {
   accountErrCurrentPasswordRequired: "Digite sua senha atual.",
   accountErrInvalidCurrentPassword: "A senha atual está incorreta.",
   accountErrEmailMismatch: "O e-mail digitado não corresponde à sua conta.",
-  accountErrGeneric: "Não foi possível concluir a ação. Tente novamente."
+  accountErrGeneric: "Não foi possível concluir a ação. Tente novamente.",
+  accountSessionsTitle: "Sessões de API Ativas",
+  accountSessionsDesc: "Visualize e revogue sessões ativas de aplicativo móvel ou token de API.",
+  accountSessionsEmpty: "Nenhuma sessão de API ativa.",
+  accountSessionUnknownDevice: "Cliente de API",
+  accountSessionLastUsed: "Último uso",
+  accountSessionCreated: "Criada",
+  accountSessionExpires: "Expira",
+  accountSessionRevoke: "Revogar",
+  accountSessionRevokeAll: "Revogar todas",
+  accountSessionRevoked: "Sessão revogada.",
+  accountSessionAllRevoked: "Todas as sessões de API foram revogadas."
 } satisfies TranslationDictionary;

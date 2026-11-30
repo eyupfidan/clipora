@@ -7,8 +7,10 @@ import {
   CheckCircle2,
   Chrome,
   KeyRound,
+  Laptop,
   LoaderCircle,
   ShieldCheck,
+  Smartphone,
   Trash2,
   Unlink,
   UserCircle
@@ -21,10 +23,21 @@ import {
   changePasswordAction,
   deleteAccountAction,
   disconnectGoogleAccountAction,
+  revokeAllMobileSessionsAction,
+  revokeMobileSessionAction,
   updateProfileAction
 } from "@/app/actions/account-actions";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import type { TranslationKey } from "@/lib/i18n";
+
+export type ActiveMobileSessionItem = {
+  id: string;
+  deviceName: string;
+  userAgent: string;
+  lastUsedAt: string;
+  createdAt: string;
+  expiresAt: string;
+};
 
 type AccountSettingsViewProps = {
   initialName: string;
@@ -33,6 +46,7 @@ type AccountSettingsViewProps = {
   hasPassword: boolean;
   initialGoogleConnected: boolean;
   isGoogleConfigured: boolean;
+  initialSessions: ActiveMobileSessionItem[];
 };
 
 const ERROR_KEY_MAP: Record<string, TranslationKey> = {
@@ -53,9 +67,10 @@ export function AccountSettingsView({
   initialImage,
   hasPassword: initialHasPassword,
   initialGoogleConnected,
-  isGoogleConfigured
+  isGoogleConfigured,
+  initialSessions
 }: AccountSettingsViewProps) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -80,6 +95,12 @@ export function AccountSettingsView({
   const [isGoogleConnected, setIsGoogleConnected] = useState(initialGoogleConnected);
   const [googleNotice, setGoogleNotice] = useState<{ error?: boolean; text: string } | null>(null);
   const [isUpdatingGoogle, startGoogleTransition] = useTransition();
+
+  // Active API Sessions state
+  const [sessions, setSessions] = useState<ActiveMobileSessionItem[]>(initialSessions);
+  const [sessionNotice, setSessionNotice] = useState<{ error?: boolean; text: string } | null>(null);
+  const [revokingId, setRevokingId] = useState<string | null>(null);
+  const [isRevokingAll, startRevokeAllTransition] = useTransition();
 
   // Delete account state
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
@@ -188,6 +209,47 @@ export function AccountSettingsView({
       setIsGoogleConnected(false);
       setGoogleNotice({ text: t("accountGoogleDisconnected") });
       router.refresh();
+    });
+  }
+
+  async function handleRevokeSession(sessionId: string) {
+    setSessionNotice(null);
+    setRevokingId(sessionId);
+    try {
+      const result = await revokeMobileSessionAction(sessionId);
+      if (!result.ok) {
+        setSessionNotice({ error: true, text: translateError(result.error) });
+        return;
+      }
+      setSessions((prev) => prev.filter((item) => item.id !== sessionId));
+      setSessionNotice({ text: t("accountSessionRevoked") });
+      router.refresh();
+    } finally {
+      setRevokingId(null);
+    }
+  }
+
+  function handleRevokeAllSessions() {
+    setSessionNotice(null);
+    startRevokeAllTransition(async () => {
+      const result = await revokeAllMobileSessionsAction();
+      if (!result.ok) {
+        setSessionNotice({ error: true, text: translateError(result.error) });
+        return;
+      }
+      setSessions([]);
+      setSessionNotice({ text: t("accountSessionAllRevoked") });
+      router.refresh();
+    });
+  }
+
+  function formatSessionDate(iso: string) {
+    return new Date(iso).toLocaleString(language, {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit"
     });
   }
 
@@ -540,7 +602,106 @@ export function AccountSettingsView({
         </div>
       </section>
 
-      {/* Section 4: Danger Zone */}
+      {/* Section 4: Active API Sessions */}
+      <section className="rounded-2xl border border-[#e0e0e0] bg-white p-5 shadow-sm sm:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex items-start gap-2.5">
+            <Smartphone size={18} className="mt-0.5 shrink-0 text-[#1a73e8]" />
+            <div>
+              <h2 className="text-base font-medium text-[#202124]">{t("accountSessionsTitle")}</h2>
+              <p className="mt-0.5 text-xs text-[#5f6368]">{t("accountSessionsDesc")}</p>
+            </div>
+          </div>
+
+          {sessions.length > 0 ? (
+            <button
+              type="button"
+              disabled={isRevokingAll}
+              onClick={handleRevokeAllSessions}
+              className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[#dadce0] px-3 text-xs font-medium text-[#c5221f] transition hover:bg-[#fce8e6] disabled:opacity-50"
+            >
+              {isRevokingAll ? <LoaderCircle size={13} className="animate-spin" /> : null}
+              <span>{t("accountSessionRevokeAll")}</span>
+            </button>
+          ) : null}
+        </div>
+
+        {sessionNotice ? (
+          <p
+            role="status"
+            className={[
+              "mt-3 rounded-lg px-3 py-2 text-xs",
+              sessionNotice.error
+                ? "bg-[#fce8e6] text-[#c5221f]"
+                : "bg-[#e6f4ea] text-[#137333]"
+            ].join(" ")}
+          >
+            {sessionNotice.text}
+          </p>
+        ) : null}
+
+        {sessions.length === 0 ? (
+          <p className="mt-4 rounded-xl border border-dashed border-[#dadce0] bg-[#f8fafd] px-4 py-5 text-center text-xs text-[#5f6368]">
+            {t("accountSessionsEmpty")}
+          </p>
+        ) : (
+          <ul className="mt-4 divide-y divide-[#e8eaed] rounded-xl border border-[#e8eaed]">
+            {sessions.map((item) => {
+              const isMobile = /iphone|ipad|ios|android/i.test(
+                `${item.deviceName} ${item.userAgent}`
+              );
+              const label = item.deviceName || t("accountSessionUnknownDevice");
+              const isBusy = revokingId === item.id || isRevokingAll;
+
+              return (
+                <li
+                  key={item.id}
+                  className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
+                >
+                  <div className="flex min-w-0 items-start gap-3">
+                    <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#e8f0fe] text-[#1a73e8]">
+                      {isMobile ? <Smartphone size={16} /> : <Laptop size={16} />}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium text-[#202124]">{label}</p>
+                      {item.userAgent ? (
+                        <p className="truncate text-[11px] text-[#5f6368]" title={item.userAgent}>
+                          {item.userAgent}
+                        </p>
+                      ) : null}
+                      <p className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-[#5f6368]">
+                        <span>
+                          {t("accountSessionLastUsed")}: {formatSessionDate(item.lastUsedAt)}
+                        </span>
+                        <span>
+                          {t("accountSessionCreated")}: {formatSessionDate(item.createdAt)}
+                        </span>
+                        <span>
+                          {t("accountSessionExpires")}: {formatSessionDate(item.expiresAt)}
+                        </span>
+                      </p>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    disabled={isBusy}
+                    onClick={() => handleRevokeSession(item.id)}
+                    className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-[#dadce0] px-3 text-xs font-medium text-[#c5221f] transition hover:bg-[#fce8e6] disabled:opacity-50"
+                  >
+                    {revokingId === item.id ? (
+                      <LoaderCircle size={13} className="animate-spin" />
+                    ) : null}
+                    <span>{t("accountSessionRevoke")}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+
+      {/* Section 5: Danger Zone */}
       <section className="rounded-2xl border border-[#f1c7c3] bg-white p-5 shadow-sm sm:p-6">
         <div className="flex items-start gap-2.5">
           <AlertTriangle size={18} className="mt-0.5 shrink-0 text-[#c5221f]" />

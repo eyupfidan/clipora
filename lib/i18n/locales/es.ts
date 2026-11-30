@@ -250,5 +250,16 @@ export const es = {
   accountErrCurrentPasswordRequired: "Introduce tu contraseña actual.",
   accountErrInvalidCurrentPassword: "La contraseña actual es incorrecta.",
   accountErrEmailMismatch: "El correo introducido no coincide con tu cuenta.",
-  accountErrGeneric: "No se pudo completar la acción. Inténtalo de nuevo."
+  accountErrGeneric: "No se pudo completar la acción. Inténtalo de nuevo.",
+  accountSessionsTitle: "Sesiones API activas",
+  accountSessionsDesc: "Consulta y revoca las sesiones activas de la app móvil o tokens API.",
+  accountSessionsEmpty: "No hay sesiones API activas.",
+  accountSessionUnknownDevice: "Cliente API",
+  accountSessionLastUsed: "Último uso",
+  accountSessionCreated: "Creada",
+  accountSessionExpires: "Expira",
+  accountSessionRevoke: "Revocar",
+  accountSessionRevokeAll: "Revocar todas",
+  accountSessionRevoked: "Sesión revocada.",
+  accountSessionAllRevoked: "Todas las sesiones API han sido revocadas."
 } satisfies TranslationDictionary;

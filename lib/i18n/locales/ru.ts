@@ -250,5 +250,16 @@ export const ru = {
   accountErrCurrentPasswordRequired: "Введите текущий пароль.",
   accountErrInvalidCurrentPassword: "Неверный текущий пароль.",
   accountErrEmailMismatch: "Введённый e-mail не совпадает с вашим аккаунтом.",
-  accountErrGeneric: "Не удалось выполнить действие. Попробуйте ещё раз."
+  accountErrGeneric: "Не удалось выполнить действие. Попробуйте ещё раз.",
+  accountSessionsTitle: "Активные API-сессии",
+  accountSessionsDesc: "Просмотр и отзыв активных сессий мобильного приложения или API-токенов.",
+  accountSessionsEmpty: "Нет активных API-сессий.",
+  accountSessionUnknownDevice: "API-клиент",
+  accountSessionLastUsed: "Последнее использование",
+  accountSessionCreated: "Создана",
+  accountSessionExpires: "Истекает",
+  accountSessionRevoke: "Отозвать",
+  accountSessionRevokeAll: "Отозвать все",
+  accountSessionRevoked: "Сессия отозвана.",
+  accountSessionAllRevoked: "Все API-сессии отозваны."
 } satisfies TranslationDictionary;

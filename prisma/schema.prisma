@@ -100,6 +100,8 @@ model MobileSession {
   id         String   @id @default(cuid())
   tokenHash  String   @unique
   userId     String
+  deviceName String   @default("")
+  userAgent  String   @default("")
   expiresAt  DateTime
   lastUsedAt DateTime @default(now())
   createdAt  DateTime @default(now())

@@ -250,5 +250,16 @@ export const hi = {
   accountErrCurrentPasswordRequired: "कृपया अपना वर्तमान पासवर्ड दर्ज करें।",
   accountErrInvalidCurrentPassword: "वर्तमान पासवर्ड गलत है।",
   accountErrEmailMismatch: "दर्ज किया गया ईमेल आपके खाते से मेल नहीं खाता।",
-  accountErrGeneric: "क्रिया पूरी नहीं हो सकी। कृपया पुनः प्रयास करें।"
+  accountErrGeneric: "क्रिया पूरी नहीं हो सकी। कृपया पुनः प्रयास करें।",
+  accountSessionsTitle: "सक्रिय API सत्र",
+  accountSessionsDesc: "सक्रिय मोबाइल ऐप या API टोकन सत्र देखें और रद्द करें।",
+  accountSessionsEmpty: "कोई सक्रिय API सत्र नहीं है।",
+  accountSessionUnknownDevice: "API क्लाइंट",
+  accountSessionLastUsed: "अंतिम उपयोग",
+  accountSessionCreated: "निर्मित",
+  accountSessionExpires: "समाप्ति",
+  accountSessionRevoke: "रद्द करें",
+  accountSessionRevokeAll: "सभी रद्द करें",
+  accountSessionRevoked: "सत्र रद्द किया गया।",
+  accountSessionAllRevoked: "सभी API सत्र रद्द कर दिए गए।"
 } satisfies TranslationDictionary;

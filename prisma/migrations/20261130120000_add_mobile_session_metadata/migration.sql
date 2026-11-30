@@ -1,0 +1,3 @@
+ALTER TABLE "MobileSession"
+  ADD COLUMN "deviceName" TEXT NOT NULL DEFAULT '',
+  ADD COLUMN "userAgent" TEXT NOT NULL DEFAULT '';

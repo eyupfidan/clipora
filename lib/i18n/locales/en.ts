@@ -304,5 +304,16 @@ export const en = {
   accountErrCurrentPasswordRequired: "Please enter your current password.",
   accountErrInvalidCurrentPassword: "Current password is incorrect.",
   accountErrEmailMismatch: "Entered email address does not match your account.",
-  accountErrGeneric: "Action could not be completed. Please try again."
+  accountErrGeneric: "Action could not be completed. Please try again.",
+  accountSessionsTitle: "Active API Sessions",
+  accountSessionsDesc: "View and revoke active mobile app or API token sessions.",
+  accountSessionsEmpty: "No active API sessions.",
+  accountSessionUnknownDevice: "API Client",
+  accountSessionLastUsed: "Last used",
+  accountSessionCreated: "Created",
+  accountSessionExpires: "Expires",
+  accountSessionRevoke: "Revoke",
+  accountSessionRevokeAll: "Revoke all",
+  accountSessionRevoked: "Session revoked.",
+  accountSessionAllRevoked: "All API sessions have been revoked."
 };

@@ -306,5 +306,16 @@ export const tr = {
   accountErrCurrentPasswordRequired: "Lütfen mevcut şifrenizi girin.",
   accountErrInvalidCurrentPassword: "Mevcut şifre hatalı.",
   accountErrEmailMismatch: "Girilen e-posta adresi hesabınızla eşleşmiyor.",
-  accountErrGeneric: "İşlem tamamlanamadı. Lütfen tekrar deneyin."
+  accountErrGeneric: "İşlem tamamlanamadı. Lütfen tekrar deneyin.",
+  accountSessionsTitle: "Aktif API Oturumları ve Tokenlar",
+  accountSessionsDesc: "Aktif mobil uygulama ve API token oturumlarını görüntüleyin veya iptal edin.",
+  accountSessionsEmpty: "Aktif API oturumu bulunmuyor.",
+  accountSessionUnknownDevice: "API İstemcisi",
+  accountSessionLastUsed: "Son kullanım",
+  accountSessionCreated: "Oluşturulma",
+  accountSessionExpires: "Bitiş",
+  accountSessionRevoke: "İptal et",
+  accountSessionRevokeAll: "Tümünü iptal et",
+  accountSessionRevoked: "Oturum iptal edildi.",
+  accountSessionAllRevoked: "Tüm API oturumları iptal edildi."
 } satisfies TranslationDictionary;

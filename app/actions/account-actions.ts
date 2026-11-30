@@ -172,6 +172,38 @@ export async function disconnectGoogleAccountAction(): Promise<AccountSecurityAc
   return { ok: true };
 }
 
+export async function revokeMobileSessionAction(
+  sessionId: string
+): Promise<AccountSecurityActionResult> {
+  const userId = await requireUserId();
+  const trimmedId = sessionId.trim();
+  if (!trimmedId) {
+    return { ok: false, error: "SESSION_NOT_FOUND" };
+  }
+
+  const deleted = await prisma.mobileSession.deleteMany({
+    where: { id: trimmedId, userId }
+  });
+
+  if (deleted.count === 0) {
+    return { ok: false, error: "SESSION_NOT_FOUND" };
+  }
+
+  revalidateAccountPaths();
+  return { ok: true };
+}
+
+export async function revokeAllMobileSessionsAction(): Promise<AccountSecurityActionResult> {
+  const userId = await requireUserId();
+
+  await prisma.mobileSession.deleteMany({
+    where: { userId }
+  });
+
+  revalidateAccountPaths();
+  return { ok: true };
+}
+
 export async function deleteAccountAction(input: {
   currentPassword?: string;
   confirmEmail?: string;

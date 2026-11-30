@@ -2,7 +2,7 @@ import bcrypt from "bcryptjs";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/database/prisma";
 import { consumeRateLimit } from "@/lib/jobs/rate-limit";
-import { apiError, createMobileSession } from "@/lib/mobile/auth";
+import { apiError, createMobileSession, extractMobileSessionMetadata } from "@/lib/mobile/auth";
 
 export async function POST(request: Request) {
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
@@ -14,7 +14,11 @@ export async function POST(request: Request) {
     );
   }
 
-  const body = await request.json().catch(() => null) as { email?: unknown; password?: unknown } | null;
+  const body = await request.json().catch(() => null) as {
+    email?: unknown;
+    password?: unknown;
+    deviceName?: unknown;
+  } | null;
   const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
   const password = typeof body?.password === "string" ? body.password : "";
   if (!email || !password) return apiError("INVALID_CREDENTIALS", 401);
@@ -24,7 +28,10 @@ export async function POST(request: Request) {
     return apiError("INVALID_CREDENTIALS", 401);
   }
 
-  const session = await createMobileSession(user.id);
+  const session = await createMobileSession(
+    user.id,
+    extractMobileSessionMetadata(request, body?.deviceName)
+  );
   return NextResponse.json({
     ...session,
     expiresAt: session.expiresAt.toISOString(),

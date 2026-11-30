@@ -250,5 +250,16 @@ export const fr = {
   accountErrCurrentPasswordRequired: "Veuillez saisir votre mot de passe actuel.",
   accountErrInvalidCurrentPassword: "Le mot de passe actuel est incorrect.",
   accountErrEmailMismatch: "L'adresse e-mail saisie ne correspond pas à votre compte.",
-  accountErrGeneric: "Impossible de terminer l'action. Veuillez réessayer."
+  accountErrGeneric: "Impossible de terminer l'action. Veuillez réessayer.",
+  accountSessionsTitle: "Sessions API actives",
+  accountSessionsDesc: "Consultez et révoquez les sessions d'application mobile ou de jeton API actives.",
+  accountSessionsEmpty: "Aucune session API active.",
+  accountSessionUnknownDevice: "Client API",
+  accountSessionLastUsed: "Dernière utilisation",
+  accountSessionCreated: "Créée",
+  accountSessionExpires: "Expire",
+  accountSessionRevoke: "Révoquer",
+  accountSessionRevokeAll: "Tout révoquer",
+  accountSessionRevoked: "Session révoquée.",
+  accountSessionAllRevoked: "Toutes les sessions API ont été révoquées."
 } satisfies TranslationDictionary;

@@ -250,5 +250,16 @@ export const ar = {
   accountErrCurrentPasswordRequired: "يرجى إدخال كلمة المرور الحالية.",
   accountErrInvalidCurrentPassword: "كلمة المرور الحالية غير صحيحة.",
   accountErrEmailMismatch: "البريد الإلكتروني المدخل لا يطابق حسابك.",
-  accountErrGeneric: "تعذر إكمال الإجراء. يرجى المحاولة مرة أخرى."
+  accountErrGeneric: "تعذر إكمال الإجراء. يرجى المحاولة مرة أخرى.",
+  accountSessionsTitle: "جلسات API النشطة",
+  accountSessionsDesc: "عرض وإلغاء جلسات تطبيق الهاتف أو رموز API النشطة.",
+  accountSessionsEmpty: "لا توجد جلسات API نشطة.",
+  accountSessionUnknownDevice: "عميل API",
+  accountSessionLastUsed: "آخر استخدام",
+  accountSessionCreated: "تاريخ الإنشاء",
+  accountSessionExpires: "تنتهي في",
+  accountSessionRevoke: "إلغاء",
+  accountSessionRevokeAll: "إلغاء الكل",
+  accountSessionRevoked: "تم إلغاء الجلسة.",
+  accountSessionAllRevoked: "تم إلغاء جميع جلسات API."
 } satisfies TranslationDictionary;
