@@ -1,10 +1,22 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
 import { keepFocusInside } from "@/components/ui/overlay-focus";
 import { useMobileOverlay } from "@/components/ui/use-mobile-overlay";
-import { Clock, Globe, LoaderCircle, RotateCcw, Sliders, X } from "lucide-react";
+import {
+  Clock,
+  ExternalLink,
+  Globe,
+  Info,
+  Link2,
+  LoaderCircle,
+  RotateCcw,
+  Search,
+  Sliders,
+  SlidersHorizontal,
+  X
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import {
   getJobSettingsAction,
@@ -12,6 +24,15 @@ import {
   updateJobSettingsAction
 } from "@/app/actions/job-settings-actions";
 import { useLanguage } from "@/components/providers/LanguageProvider";
+import {
+  buildHiringCafeUrl,
+  parseHiringCafeUrl,
+  type CommitmentTypeOption,
+  type DatePostedOption,
+  type HiringCafeFilters,
+  type SeniorityLevelOption,
+  type WorkplaceTypeOption
+} from "@/lib/jobs/hiringcafe-url";
 import { DEFAULT_JOB_SETTINGS, type JobSettingsData } from "@/lib/jobs/settings";
 
 type JobSettingsModalProps = {
@@ -23,6 +44,7 @@ export function JobSettingsModal({ isOpen, onClose }: JobSettingsModalProps) {
   const { t } = useLanguage();
   const router = useRouter();
   const [settings, setSettings] = useState<JobSettingsData>(DEFAULT_JOB_SETTINGS);
+  const [hiringCafeMode, setHiringCafeMode] = useState<"filters" | "url">("filters");
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [isError, setIsError] = useState(false);
@@ -32,6 +54,11 @@ export function JobSettingsModal({ isOpen, onClose }: JobSettingsModalProps) {
   const overlayRef = useRef<HTMLDivElement>(null);
   useMobileOverlay(overlayRef, modalRef, undefined, isOpen);
 
+  const parsedHiringCafe = useMemo(
+    () => parseHiringCafeUrl(settings.hiringCafeUrl),
+    [settings.hiringCafeUrl]
+  );
+
   useEffect(() => {
     if (!isOpen) return;
 
@@ -39,8 +66,14 @@ export function JobSettingsModal({ isOpen, onClose }: JobSettingsModalProps) {
     void getJobSettingsAction().then((result) => {
       if (!active) return;
       setLoading(false);
+      setMessage("");
+      setIsError(false);
       if (result.ok) {
         setSettings(result.settings);
+        const parsed = parseHiringCafeUrl(result.settings.hiringCafeUrl);
+        setHiringCafeMode(
+          parsed.isSupportedUrl || !result.settings.hiringCafeUrl.trim() ? "filters" : "url"
+        );
       } else {
         setIsError(true);
         setMessage(result.error);
@@ -71,13 +104,52 @@ export function JobSettingsModal({ isOpen, onClose }: JobSettingsModalProps) {
 
   if (!isOpen) return null;
 
+  function updateFilterField<K extends keyof HiringCafeFilters>(
+    field: K,
+    value: HiringCafeFilters[K]
+  ) {
+    const nextFilters: HiringCafeFilters = {
+      ...parsedHiringCafe.filters,
+      [field]: value
+    };
+    const nextUrl = buildHiringCafeUrl(nextFilters, parsedHiringCafe.extraState, field);
+    setSettings((prev) => ({ ...prev, hiringCafeUrl: nextUrl }));
+  }
+
+  function clearExtraFilters() {
+    const nextUrl = buildHiringCafeUrl(parsedHiringCafe.filters, {});
+    setSettings((prev) => ({ ...prev, hiringCafeUrl: nextUrl }));
+  }
+
   function handleSave(e: React.FormEvent) {
     e.preventDefault();
     setMessage("");
     setIsError(false);
 
+    const trimmedUrl = settings.hiringCafeUrl.trim();
+    if (!trimmedUrl.startsWith("http://") && !trimmedUrl.startsWith("https://")) {
+      setIsError(true);
+      setMessage(t("jobSettingsInvalidUrl"));
+      return;
+    }
+
+    const normalizedUrl = parsedHiringCafe.isSupportedUrl
+      ? buildHiringCafeUrl(
+          {
+            ...parsedHiringCafe.filters,
+            searchQuery: parsedHiringCafe.filters.searchQuery.trim()
+          },
+          parsedHiringCafe.extraState
+        )
+      : trimmedUrl;
+
+    const payload: JobSettingsData = {
+      ...settings,
+      hiringCafeUrl: normalizedUrl
+    };
+
     startSaveTransition(async () => {
-      const result = await updateJobSettingsAction(settings);
+      const result = await updateJobSettingsAction(payload);
       if (result.ok) {
         setSettings(result.settings);
         setMessage(t("jobSettingsSaved"));
@@ -97,6 +169,7 @@ export function JobSettingsModal({ isOpen, onClose }: JobSettingsModalProps) {
       const result = await resetJobSettingsAction();
       if (result.ok) {
         setSettings(result.settings);
+        setHiringCafeMode("filters");
         setMessage(t("jobSettingsResetSuccess"));
         router.refresh();
       } else {
@@ -182,40 +255,269 @@ export function JobSettingsModal({ isOpen, onClose }: JobSettingsModalProps) {
                 </div>
               </div>
 
-              {/* Section 2: HiringCafe Search URL */}
+              {/* Section 2: HiringCafe Job Filters & Search URL */}
               <div className="rounded-xl border border-[#e8eaed] bg-[#f8fafd] p-4">
-                <div className="flex items-center gap-2 text-sm font-medium text-[#202124]">
-                  <Globe size={16} className="text-[#1a73e8]" />
-                  <span>{t("jobSettingsHiringCafeTitle")}</span>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-sm font-medium text-[#202124]">
+                    <Globe size={16} className="shrink-0 text-[#1a73e8]" />
+                    <span>{t("jobSettingsHiringCafeTitle")}</span>
+                  </div>
+
+                  {/* Mode Switcher: Visual Filters vs Search URL */}
+                  <div
+                    role="tablist"
+                    aria-label={t("jobSettingsHiringCafeTitle")}
+                    className="inline-flex rounded-lg border border-[#dadce0] bg-white p-0.5"
+                  >
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={hiringCafeMode === "filters"}
+                      onClick={() => setHiringCafeMode("filters")}
+                      className={[
+                        "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition",
+                        hiringCafeMode === "filters"
+                          ? "bg-[#e8f0fe] text-[#1a73e8]"
+                          : "text-[#5f6368] hover:text-[#202124]"
+                      ].join(" ")}
+                    >
+                      <SlidersHorizontal size={12} aria-hidden />
+                      <span>{t("jobSettingsTabFilters")}</span>
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={hiringCafeMode === "url"}
+                      onClick={() => setHiringCafeMode("url")}
+                      className={[
+                        "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition",
+                        hiringCafeMode === "url"
+                          ? "bg-[#e8f0fe] text-[#1a73e8]"
+                          : "text-[#5f6368] hover:text-[#202124]"
+                      ].join(" ")}
+                    >
+                      <Link2 size={12} aria-hidden />
+                      <span>{t("jobSettingsTabSearchUrl")}</span>
+                    </button>
+                  </div>
                 </div>
-                <p className="mt-1 text-xs text-[#5f6368]">
+
+                <p className="mt-1.5 text-xs text-[#5f6368]">
                   {t("jobSettingsHiringCafeDesc")}
                 </p>
 
-                <div className="mt-3">
-                  <label
-                    htmlFor="hiringCafeUrl"
-                    className="block text-xs font-medium text-[#3c4043]"
-                  >
-                    {t("jobSettingsHiringCafeUrlLabel")}
-                  </label>
-                  <input
-                    id="hiringCafeUrl"
-                    type="url"
-                    value={settings.hiringCafeUrl}
-                    onChange={(e) =>
-                      setSettings((prev) => ({
-                        ...prev,
-                        hiringCafeUrl: e.target.value
-                      }))
-                    }
-                    placeholder="https://hiringcafe.com/?searchState=..."
-                    className="mt-1 w-full rounded-lg border border-[#dadce0] bg-white px-3 py-1.5 text-xs text-[#202124] focus:border-[#1a73e8] focus:outline-none focus:ring-1 focus:ring-[#1a73e8]"
-                  />
-                </div>
+                {hiringCafeMode === "filters" ? (
+                  <div className="mt-4 space-y-3">
+                    {/* Keyword / Role */}
+                    <div>
+                      <label
+                        htmlFor="hiringCafeKeyword"
+                        className="block text-xs font-medium text-[#3c4043]"
+                      >
+                        {t("jobSettingsKeywordLabel")}
+                      </label>
+                      <div className="relative mt-1">
+                        <Search
+                          size={14}
+                          aria-hidden
+                          className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[#5f6368]"
+                        />
+                        <input
+                          id="hiringCafeKeyword"
+                          type="text"
+                          value={parsedHiringCafe.filters.searchQuery}
+                          onChange={(e) => updateFilterField("searchQuery", e.target.value)}
+                          placeholder={t("jobSettingsKeywordPlaceholder")}
+                          className="w-full rounded-lg border border-[#dadce0] bg-white py-2 pr-8 pl-8 text-xs text-[#202124] focus:border-[#1a73e8] focus:outline-none focus:ring-1 focus:ring-[#1a73e8]"
+                        />
+                        {parsedHiringCafe.filters.searchQuery ? (
+                          <button
+                            type="button"
+                            onClick={() => updateFilterField("searchQuery", "")}
+                            aria-label={t("close")}
+                            className="absolute top-1/2 right-2 -translate-y-1/2 rounded-full p-0.5 text-[#5f6368] transition hover:bg-[#f1f3f4] hover:text-[#202124]"
+                          >
+                            <X size={13} />
+                          </button>
+                        ) : null}
+                      </div>
+                    </div>
+
+                    {/* Dropdown Filters */}
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      {/* Workplace */}
+                      <div>
+                        <label
+                          htmlFor="hiringCafeWorkplace"
+                          className="block text-xs font-medium text-[#3c4043]"
+                        >
+                          {t("jobSettingsWorkplaceLabel")}
+                        </label>
+                        <select
+                          id="hiringCafeWorkplace"
+                          value={parsedHiringCafe.filters.workplaceType}
+                          onChange={(e) =>
+                            updateFilterField(
+                              "workplaceType",
+                              e.target.value as WorkplaceTypeOption
+                            )
+                          }
+                          className="mt-1 w-full rounded-lg border border-[#dadce0] bg-white px-2.5 py-2 text-xs text-[#202124] focus:border-[#1a73e8] focus:outline-none focus:ring-1 focus:ring-[#1a73e8]"
+                        >
+                          <option value="">{t("jobSettingsFilterAll")}</option>
+                          <option value="Remote">{t("jobSettingsWorkplaceRemote")}</option>
+                          <option value="Hybrid">{t("jobSettingsWorkplaceHybrid")}</option>
+                          <option value="Onsite">{t("jobSettingsWorkplaceOnsite")}</option>
+                        </select>
+                      </div>
+
+                      {/* Job Type / Commitment */}
+                      <div>
+                        <label
+                          htmlFor="hiringCafeCommitment"
+                          className="block text-xs font-medium text-[#3c4043]"
+                        >
+                          {t("jobSettingsCommitmentLabel")}
+                        </label>
+                        <select
+                          id="hiringCafeCommitment"
+                          value={parsedHiringCafe.filters.commitmentType}
+                          onChange={(e) =>
+                            updateFilterField(
+                              "commitmentType",
+                              e.target.value as CommitmentTypeOption
+                            )
+                          }
+                          className="mt-1 w-full rounded-lg border border-[#dadce0] bg-white px-2.5 py-2 text-xs text-[#202124] focus:border-[#1a73e8] focus:outline-none focus:ring-1 focus:ring-[#1a73e8]"
+                        >
+                          <option value="">{t("jobSettingsFilterAll")}</option>
+                          <option value="Full Time">{t("jobSettingsCommitmentFullTime")}</option>
+                          <option value="Part Time">{t("jobSettingsCommitmentPartTime")}</option>
+                          <option value="Contract">{t("jobSettingsCommitmentContract")}</option>
+                          <option value="Internship">{t("jobSettingsCommitmentInternship")}</option>
+                        </select>
+                      </div>
+
+                      {/* Experience Level */}
+                      <div>
+                        <label
+                          htmlFor="hiringCafeSeniority"
+                          className="block text-xs font-medium text-[#3c4043]"
+                        >
+                          {t("jobSettingsSeniorityLabel")}
+                        </label>
+                        <select
+                          id="hiringCafeSeniority"
+                          value={parsedHiringCafe.filters.seniorityLevel}
+                          onChange={(e) =>
+                            updateFilterField(
+                              "seniorityLevel",
+                              e.target.value as SeniorityLevelOption
+                            )
+                          }
+                          className="mt-1 w-full rounded-lg border border-[#dadce0] bg-white px-2.5 py-2 text-xs text-[#202124] focus:border-[#1a73e8] focus:outline-none focus:ring-1 focus:ring-[#1a73e8]"
+                        >
+                          <option value="">{t("jobSettingsFilterAll")}</option>
+                          <option value="No Prior Experience Required">
+                            {t("jobSettingsSeniorityNoExp")}
+                          </option>
+                          <option value="Entry Level">{t("jobSettingsSeniorityEntry")}</option>
+                          <option value="Mid Level">{t("jobSettingsSeniorityMid")}</option>
+                          <option value="Senior Level">{t("jobSettingsSenioritySenior")}</option>
+                        </select>
+                      </div>
+
+                      {/* Date Posted */}
+                      <div>
+                        <label
+                          htmlFor="hiringCafeDatePosted"
+                          className="block text-xs font-medium text-[#3c4043]"
+                        >
+                          {t("jobSettingsDatePostedLabel")}
+                        </label>
+                        <select
+                          id="hiringCafeDatePosted"
+                          value={parsedHiringCafe.filters.dateFetchedPastNDays}
+                          onChange={(e) =>
+                            updateFilterField(
+                              "dateFetchedPastNDays",
+                              e.target.value as DatePostedOption
+                            )
+                          }
+                          className="mt-1 w-full rounded-lg border border-[#dadce0] bg-white px-2.5 py-2 text-xs text-[#202124] focus:border-[#1a73e8] focus:outline-none focus:ring-1 focus:ring-[#1a73e8]"
+                        >
+                          <option value="">{t("jobSettingsFilterAnytime")}</option>
+                          <option value="1">{t("jobSettingsDate24h")}</option>
+                          <option value="3">{t("jobSettingsDate3d")}</option>
+                          <option value="7">{t("jobSettingsDate7d")}</option>
+                          <option value="14">{t("jobSettingsDate14d")}</option>
+                          <option value="30">{t("jobSettingsDate30d")}</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    {/* Preserved Custom Filters Notice */}
+                    {parsedHiringCafe.hasExtraFilters ? (
+                      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#d2e3fc] bg-[#e8f0fe]/60 px-3 py-2 text-[11px] text-[#1967d2]">
+                        <span className="inline-flex items-center gap-1.5">
+                          <Info size={13} className="shrink-0" aria-hidden />
+                          <span>{t("jobSettingsExtraFiltersActive")}</span>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={clearExtraFilters}
+                          className="font-medium underline-offset-2 hover:underline"
+                        >
+                          {t("jobSettingsClearExtraFilters")}
+                        </button>
+                      </div>
+                    ) : null}
+                  </div>
+                ) : (
+                  <div className="mt-3 space-y-2">
+                    <label
+                      htmlFor="hiringCafeUrl"
+                      className="block text-xs font-medium text-[#3c4043]"
+                    >
+                      {t("jobSettingsHiringCafeUrlLabel")}
+                    </label>
+                    <input
+                      id="hiringCafeUrl"
+                      type="url"
+                      value={settings.hiringCafeUrl}
+                      onChange={(e) =>
+                        setSettings((prev) => ({
+                          ...prev,
+                          hiringCafeUrl: e.target.value
+                        }))
+                      }
+                      placeholder="https://hiringcafe.com/?searchState=..."
+                      className="w-full rounded-lg border border-[#dadce0] bg-white px-3 py-2 text-xs text-[#202124] focus:border-[#1a73e8] focus:outline-none focus:ring-1 focus:ring-[#1a73e8]"
+                    />
+                    <p className="text-[11px] text-[#5f6368]">
+                      {t("jobSettingsUrlHelper")}
+                    </p>
+                  </div>
+                )}
+
+                {/* Preview Link */}
+                {settings.hiringCafeUrl.trim().startsWith("http://") ||
+                settings.hiringCafeUrl.trim().startsWith("https://") ? (
+                  <div className="mt-3 flex justify-end border-t border-[#e8eaed] pt-2.5">
+                    <a
+                      href={settings.hiringCafeUrl}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      className="inline-flex items-center gap-1.5 text-xs font-medium text-[#1a73e8] transition hover:text-[#1557b0] hover:underline"
+                    >
+                      <span>{t("jobSettingsPreviewOnHiringCafe")}</span>
+                      <ExternalLink size={13} aria-hidden />
+                    </a>
+                  </div>
+                ) : null}
               </div>
 
-              {/* Section 2: Rate Limits */}
+              {/* Section 3: Rate Limits */}
               <div className="space-y-4">
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-[#5f6368]">
                   {t("jobSettingsRateLimitsTitle")}
