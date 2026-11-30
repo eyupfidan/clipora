@@ -4,6 +4,7 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import { AppShell } from "@/components/layout/AppShell";
 import { getCurrentSession } from "@/lib/auth/current-user";
+import { prisma } from "@/lib/database/prisma";
 import { DEFAULT_LANGUAGE, LANGUAGES, loadTranslations, type LanguageCode } from "@/lib/i18n";
 import { getLabelsForUser } from "@/lib/notes/queries";
 import { DEFAULT_DESCRIPTION, getSiteUrl, SITE_NAME } from "@/lib/seo/site";
@@ -56,7 +57,24 @@ export default async function RootLayout({
     getCurrentSession(),
     loadTranslations(initialLanguage)
   ]);
-  const labels = session?.user?.id ? await getLabelsForUser(session.user.id) : [];
+  const [labels, dbUser] = session?.user?.id
+    ? await Promise.all([
+        getLabelsForUser(session.user.id),
+        prisma.user.findUnique({
+          where: { id: session.user.id },
+          select: { id: true, name: true, email: true, image: true }
+        })
+      ])
+    : [[], null];
+  const currentUser = dbUser
+    ? {
+        ...session?.user,
+        id: dbUser.id,
+        name: dbUser.name,
+        email: dbUser.email,
+        image: dbUser.image
+      }
+    : null;
 
   return (
     <html
@@ -79,7 +97,7 @@ export default async function RootLayout({
           initialTranslations={initialTranslations}
           initialSidebarCollapsed={initialSidebarCollapsed}
           initialTheme={initialTheme}
-          user={session?.user ?? null}
+          user={currentUser}
         >
           {children}
         </AppShell>

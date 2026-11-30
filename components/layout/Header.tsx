@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowLeft, Grid2X2, List, LogOut, Menu, Search, UserCircle, X } from "lucide-react";
+import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { signOut } from "next-auth/react";
 import type { Session } from "next-auth";
@@ -225,10 +226,23 @@ export function Header({ onMenuClick, mobileMenuOpen, user }: HeaderProps) {
             <List size={20} />
           </button>
         </div> : null}
-        <div className="hidden min-w-0 items-center gap-2 border-l border-[#e0e0e0] pl-3 text-sm text-[#3c4043] lg:flex">
-          <UserCircle size={20} className="shrink-0 text-[#5f6368]" />
+        <Link
+          href="/settings/account"
+          title={t("accountSettingsMenuLink")}
+          className="hidden min-w-0 items-center gap-2 rounded-full border-l border-[#e0e0e0] py-1.5 pl-3 pr-2.5 text-sm text-[#3c4043] transition hover:bg-[#f1f3f4] lg:flex"
+        >
+          {user?.image ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={user.image}
+              alt=""
+              className="h-6 w-6 shrink-0 rounded-full object-cover"
+            />
+          ) : (
+            <UserCircle size={20} className="shrink-0 text-[#5f6368]" />
+          )}
           <span className="max-w-36 truncate">{user?.name || user?.email}</span>
-        </div>
+        </Link>
         <button
           type="button"
           aria-label={t("signOut")}

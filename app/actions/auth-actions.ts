@@ -5,6 +5,7 @@ import { randomBytes, createHash } from "crypto";
 import { redirect } from "next/navigation";
 import { Prisma } from "@prisma/client";
 import { transferLegacyDataToUser } from "@/lib/auth/legacy-data";
+import { isRegistrationAllowed } from "@/lib/auth/registration";
 import { prisma } from "@/lib/database/prisma";
 import { initializeDefaultLabels } from "@/lib/notes/default-labels";
 
@@ -30,6 +31,10 @@ export async function registerUser(
   _state: AuthActionState,
   formData: FormData
 ): Promise<AuthActionState> {
+  if (!(await isRegistrationAllowed())) {
+    return { error: "Registration is disabled on this server." };
+  }
+
   const name = normalizeString(formData.get("name"));
   const email = normalizeEmail(formData.get("email"));
   const password = String(formData.get("password") ?? "");

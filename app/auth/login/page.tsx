@@ -5,17 +5,24 @@ import { LoginForm } from "@/components/auth/forms/LoginForm";
 import { AuthPanel } from "@/components/auth/ui/AuthPanel";
 import { GoogleSignInButton } from "@/components/auth/ui/GoogleSignInButton";
 import { authOptions, isGoogleAuthConfigured } from "@/lib/auth/config";
+import { isRegistrationAllowed } from "@/lib/auth/registration";
+
+export const dynamic = "force-dynamic";
 
 type LoginPageProps = {
   searchParams?: Promise<{
     registered?: string;
     reset?: string;
+    error?: string;
   }>;
 };
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
-  const session = await getServerSession(authOptions);
-  const params = await searchParams;
+  const [session, params, registrationAllowed] = await Promise.all([
+    getServerSession(authOptions),
+    searchParams,
+    isRegistrationAllowed()
+  ]);
   const isGoogleEnabled = isGoogleAuthConfigured();
 
   if (session?.user) {
@@ -26,10 +33,15 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
     <AuthPanel
       title="Sign in"
       description="Access your private Clipora notes with email and password or Google."
-      footerText="No account yet?"
-      footerHref="/auth/register"
-      footerLinkText="Create one"
+      footerText={registrationAllowed ? "No account yet?" : undefined}
+      footerHref={registrationAllowed ? "/auth/register" : undefined}
+      footerLinkText={registrationAllowed ? "Create one" : undefined}
     >
+      {params?.error === "RegistrationDisabled" ? (
+        <p className="mb-5 rounded-xl border border-[#f1c7c3] bg-[#fce8e6] p-3.5 text-sm text-[#b3261e]">
+          New account registration is disabled on this server.
+        </p>
+      ) : null}
       {params?.registered ? (
         <p className="mb-5 rounded-xl border border-[#cde7d8] bg-[#f1fbf5] p-3.5 text-sm text-[#137333]">
           Account created. You can sign in now.

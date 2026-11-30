@@ -1,6 +1,7 @@
 "use client";
 
-import { Check, LoaderCircle, LogOut, Monitor, Moon, RotateCcw, Settings, Sun } from "lucide-react";
+import { Check, LoaderCircle, LogOut, Monitor, Moon, RotateCcw, Settings, ShieldCheck, Sun } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { restoreDefaultLabels } from "@/app/actions/note-actions";
@@ -90,6 +91,15 @@ export function SettingsMenu({ onSignOut }: { onSignOut: () => void }) {
           aria-label={t("settings")}
           className="absolute right-0 top-[calc(100%+0.5rem)] z-50 max-h-[calc(100vh-5rem)] max-sm:left-2 max-sm:right-2 max-sm:max-h-[calc(100dvh-5rem-env(safe-area-inset-bottom))] sm:w-72 overscroll-contain overflow-y-auto rounded-2xl border border-[#dadce0] bg-white p-2 shadow-[0_8px_28px_rgba(60,64,67,0.24)] animate-page-in"
         >
+          <Link
+            href="/settings/account"
+            onClick={() => setIsOpen(false)}
+            className="mb-1 flex min-h-11 sm:min-h-0 w-full items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-[#3c4043] transition hover:bg-[#f1f3f4]"
+          >
+            <ShieldCheck size={17} className="shrink-0 text-[#1a73e8]" aria-hidden />
+            <span>{t("accountSettingsMenuLink")}</span>
+          </Link>
+          <div className="my-1.5 border-t border-[#e0e0e0]" />
           <p className="px-3 pb-2 pt-1 text-xs font-semibold uppercase tracking-wide text-[#5f6368]">
             {t("appearance")}
           </p>

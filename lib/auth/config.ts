@@ -4,6 +4,7 @@ import type { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import GoogleProvider from "next-auth/providers/google";
 import { transferLegacyDataToUser } from "@/lib/auth/legacy-data";
+import { isRegistrationAllowed } from "@/lib/auth/registration";
 import { prisma } from "@/lib/database/prisma";
 import { initializeDefaultLabels } from "@/lib/notes/default-labels";
 
@@ -66,6 +67,34 @@ export const authOptions: NextAuthOptions = {
     })
   ],
   callbacks: {
+    async signIn({ user, account }) {
+      if (account?.provider === "google") {
+        const existingAccount = await prisma.account.findUnique({
+          where: {
+            provider_providerAccountId: {
+              provider: account.provider,
+              providerAccountId: account.providerAccountId
+            }
+          },
+          select: { userId: true }
+        });
+        if (existingAccount) return true;
+
+        const normalizedEmail = user.email?.trim().toLowerCase();
+        if (normalizedEmail) {
+          const existingUser = await prisma.user.findUnique({
+            where: { email: normalizedEmail },
+            select: { id: true }
+          });
+          if (existingUser) return true;
+        }
+
+        if (!(await isRegistrationAllowed())) {
+          return "/auth/login?error=RegistrationDisabled";
+        }
+      }
+      return true;
+    },
     async jwt({ token, user }) {
       if (user?.id) {
         token.id = user.id;

@@ -12,6 +12,7 @@ export const config = {
     "/trash/:path*",
     "/work/:path*",
     "/labels/:path*",
+    "/settings/:path*",
     "/api/link-previews/:path*",
     "/api/jobs/:path*"
   ]
