@@ -25,6 +25,10 @@ export async function transferLegacyDataToUser(userId: string) {
       where: { userId: legacyUserId },
       data: { userId }
     }),
+    prisma.journalEntry.updateMany({
+      where: { userId: legacyUserId },
+      data: { userId }
+    }),
     prisma.user.delete({
       where: { id: legacyUserId }
     })

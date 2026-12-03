@@ -125,7 +125,7 @@ export function JobsBoard({
         </div>
       </div>
 
-      {lastError && lastError.length > 0 && jobs.length === 0 ? (
+      {lastError ? (
         <p className="mb-4 rounded-lg bg-[#fce8e6] px-4 py-3 text-sm text-[#c5221f]">{lastError}</p>
       ) : null}
 

@@ -29,7 +29,8 @@ export async function GET(request: Request, { params }: ImageRouteProps) {
     return new Response(new Uint8Array(file), {
       headers: {
         "Content-Type": thumbnail ? "image/webp" : image.mimeType,
-        "Cache-Control": "private, max-age=31536000, immutable"
+        "Cache-Control": "private, max-age=31536000, immutable",
+        "X-Content-Type-Options": "nosniff"
       }
     });
   } catch {

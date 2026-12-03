@@ -23,7 +23,8 @@ export async function GET(request: Request, { params }: AvatarRouteProps) {
     return new Response(new Uint8Array(buffer), {
       headers: {
         "Content-Type": "image/webp",
-        "Cache-Control": "private, max-age=31536000, immutable"
+        "Cache-Control": "private, max-age=31536000, immutable",
+        "X-Content-Type-Options": "nosniff"
       }
     });
   } catch {
