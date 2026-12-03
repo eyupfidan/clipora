@@ -16,6 +16,7 @@ import {
 import { clsx } from "clsx";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
+import { createPortal } from "react-dom";
 import {
   bulkHardDeleteNotes,
   bulkUpdateNotes,
@@ -90,7 +91,7 @@ export function BulkActionBar({ page, selectedNotes, labels, onClear }: BulkActi
   const buttonClass =
     "grid h-10 w-10 shrink-0 place-items-center rounded-full text-white/85 transition hover:bg-white/15 hover:text-white disabled:opacity-50";
 
-  return (
+  return createPortal(
     <div className="pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-3">
       <div
         ref={barRef}
@@ -215,6 +216,7 @@ export function BulkActionBar({ page, selectedNotes, labels, onClear }: BulkActi
           </p>
         ) : null}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
