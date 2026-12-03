@@ -77,6 +77,7 @@ export async function createJournalEntry(
     await deleteStoredImages(stagedImages.map((image) => image.storageName));
     await deleteStoredAttachments(stagedAttachments.map((attachment) => attachment.storageName));
     if (isDuplicateDateError(error)) return { ok: false, error: "DUPLICATE_DATE" };
+    console.error("[journal] Failed to save entry", error);
     return { ok: false, error: "SAVE_FAILED" };
   }
 }
@@ -155,6 +156,7 @@ export async function updateJournalEntry(
     await deleteStoredImages(stagedImages.map((image) => image.storageName));
     await deleteStoredAttachments(stagedAttachments.map((attachment) => attachment.storageName));
     if (isDuplicateDateError(error)) return { ok: false, error: "DUPLICATE_DATE" };
+    console.error("[journal] Failed to save entry", error);
     return { ok: false, error: "SAVE_FAILED" };
   }
 

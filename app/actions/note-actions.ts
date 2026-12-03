@@ -117,7 +117,8 @@ export async function createNote(input: NoteMutationInput, imageFormData?: FormD
 
     revalidateAll();
     return { ok: true, noteId: note.id };
-  } catch {
+  } catch (error) {
+    console.error("[notes] Failed to save files", error);
     await deleteStoredImages(stagedImages.map((image) => image.storageName));
     await deleteStoredAttachments(stagedAttachments.map((attachment) => attachment.storageName));
     return { ok: false, error: "Files could not be saved." };
@@ -170,7 +171,8 @@ export async function updateNote(id: string, input: NoteMutationInput, imageForm
   try {
     stagedImages = await stageNoteImages(imageFiles);
     stagedAttachments = await stageNoteAttachments(attachmentFiles);
-  } catch {
+  } catch (error) {
+    console.error("[notes] Failed to save files", error);
     await deleteStoredImages(stagedImages.map((image) => image.storageName));
     await deleteStoredAttachments(stagedAttachments.map((attachment) => attachment.storageName));
     return { ok: false, error: "Files could not be saved." };
