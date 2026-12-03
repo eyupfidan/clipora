@@ -1,5 +1,6 @@
 "use client";
 
+import { Check } from "lucide-react";
 import { useRouter } from "next/navigation";
 import {
   useEffect,
@@ -16,11 +17,13 @@ import {
   setNotePinned,
 } from "@/app/actions/note-actions";
 import { NoteAttachmentList } from "@/components/notes/attachments/NoteAttachmentList";
+import { useNoteSelection } from "@/components/notes/board/NoteSelectionContext";
 import { LinkPreviewList } from "@/components/notes/cards/LinkPreviewList";
 import { HighlightedText } from "@/components/notes/cards/HighlightedText";
 import { NoteContentPreview } from "@/components/notes/cards/NoteContentPreview";
 import { NoteToolbar } from "@/components/notes/controls/NoteToolbar";
 import { NoteImageGrid } from "@/components/notes/images/NoteImageGrid";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import {
   parseChecklistItems,
   serializeChecklistItems,
@@ -44,6 +47,10 @@ export function NoteCard({
   searchQuery,
 }: NoteCardProps) {
   const router = useRouter();
+  const { t } = useLanguage();
+  const selection = useNoteSelection();
+  const isSelected = selection?.selectedIds.has(note.id) ?? false;
+  const isSelecting = selection?.isSelecting ?? false;
   const [hidden, setHidden] = useState(false);
   const [isRemoving, setIsRemoving] = useState(false);
   const [content, setOptimisticContent] = useOptimistic(note.content);
@@ -110,16 +117,50 @@ export function NoteCard({
           ? "scale-[1.015] rotate-[0.35deg] shadow-[0_14px_32px_rgba(60,64,67,0.28)] ring-1 ring-black/5"
           : "",
         isRemoving ? "scale-95 opacity-0" : "scale-100 opacity-100",
+        isSelected ? "border-[#202124] ring-2 ring-[#202124]" : "",
       ].join(" ")}
       style={{ backgroundColor: note.color }}
-      onClick={() => onOpen(note)}
+      aria-pressed={isSelecting ? isSelected : undefined}
+      onMouseDown={(event) => {
+        if (event.shiftKey && selection) event.preventDefault();
+      }}
+      onClick={(event) => {
+        if (selection && (isSelecting || event.shiftKey)) {
+          selection.toggle(note.id, event.shiftKey);
+          return;
+        }
+        onOpen(note);
+      }}
       onKeyDown={(event) => {
         if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) {
           event.preventDefault();
-          onOpen(note);
+          if (selection && isSelecting) selection.toggle(note.id, event.shiftKey);
+          else onOpen(note);
         }
       }}
     >
+      {selection ? (
+        <button
+          type="button"
+          aria-label={t("selectNote")}
+          aria-pressed={isSelected}
+          title={t("selectNote")}
+          className={[
+            "absolute left-2 top-2 z-20 grid h-7 w-7 place-items-center rounded-full border-2 shadow-sm transition max-sm:h-9 max-sm:w-9",
+            isSelected
+              ? "border-[#202124] bg-[#202124] text-white opacity-100"
+              : "border-[#5f6368]/70 bg-white/90 text-transparent hover:border-[#202124] hover:text-[#5f6368]",
+            isSelected || isSelecting ? "opacity-100" : "opacity-100 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100",
+          ].join(" ")}
+          onClick={(event) => {
+            event.stopPropagation();
+            selection.toggle(note.id, event.shiftKey);
+          }}
+          onPointerDown={(event) => event.stopPropagation()}
+        >
+          <Check size={16} strokeWidth={3} />
+        </button>
+      ) : null}
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
         <NoteImageGrid
           className="shrink-0"
@@ -207,6 +248,7 @@ export function NoteCard({
         className={[
           "z-10 w-fit rounded-full bg-white/90 opacity-100 shadow-sm transition md:opacity-0 md:group-hover:opacity-100",
           "absolute right-2 top-2",
+          isSelecting ? "hidden" : "",
         ].join(" ")}
       >
         <NoteToolbar

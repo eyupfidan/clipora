@@ -21,6 +21,7 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import { useRef, useState } from "react";
 import { reorderNotes } from "@/app/actions/note-actions";
+import { useNoteSelection } from "@/components/notes/board/NoteSelectionContext";
 import { NoteCard } from "@/components/notes/cards/NoteCard";
 import { MasonryGrid } from "@/components/ui/MasonryGrid";
 import type { NotesViewMode, NoteCardSummary, NotesScope } from "@/types/note";
@@ -46,6 +47,7 @@ function SortableNote({
   onOpen: (note: NoteCardSummary) => void;
   searchQuery?: string;
 }) {
+  const selection = useNoteSelection();
   const {
     attributes,
     listeners,
@@ -53,7 +55,7 @@ function SortableNote({
     transform,
     transition,
     isDragging,
-  } = useSortable({ id: note.id });
+  } = useSortable({ id: note.id, disabled: selection?.isSelecting ?? false });
 
   const dragTransform = transform
     ? {

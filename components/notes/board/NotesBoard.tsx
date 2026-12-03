@@ -3,11 +3,13 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getNoteDetails } from "@/app/actions/note-actions";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { NoteEditor } from "@/components/notes/editor/NoteEditor";
+import { BulkActionBar } from "@/components/notes/board/BulkActionBar";
+import { NoteSelectionContext, type NoteSelection } from "@/components/notes/board/NoteSelectionContext";
 import { SortableNotesGrid } from "@/components/notes/board/SortableNotesGrid";
 import type { TranslationKey } from "@/lib/i18n";
 import type { LabelSummary, NoteCardSummary, NotesViewMode, NoteWithLabels } from "@/types/note";
@@ -68,9 +70,60 @@ export function NotesBoard({
 
   const pinnedNotes = notes.filter((note) => note.isPinned && page === "active");
   const otherNotes = page === "active" ? notes.filter((note) => !note.isPinned) : notes;
+  const visibleIds = useMemo(
+    () => page === "active"
+      ? [...notes.filter((note) => note.isPinned), ...notes.filter((note) => !note.isPinned)].map((note) => note.id)
+      : notes.map((note) => note.id),
+    [notes, page]
+  );
+
+  const [rawSelectedIds, setSelectedIds] = useState<ReadonlySet<string>>(() => new Set());
+  const lastToggledId = useRef<string | null>(null);
+  const selectedIds = useMemo(
+    () => new Set([...rawSelectedIds].filter((id) => visibleIds.includes(id))),
+    [rawSelectedIds, visibleIds]
+  );
+  const selectedNotes = notes.filter((note) => selectedIds.has(note.id));
+
+  const clearSelection = useCallback(() => {
+    setSelectedIds(new Set());
+    lastToggledId.current = null;
+  }, []);
+
+  const toggle = useCallback((id: string, extendRange: boolean) => {
+    setSelectedIds((current) => {
+      const next = new Set(current);
+      const anchor = lastToggledId.current;
+      if (extendRange && anchor && anchor !== id && visibleIds.includes(anchor)) {
+        const [from, to] = [visibleIds.indexOf(anchor), visibleIds.indexOf(id)].sort((a, b) => a - b);
+        visibleIds.slice(from, to + 1).forEach((rangeId) => next.add(rangeId));
+      } else if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+      }
+      return next;
+    });
+    lastToggledId.current = id;
+  }, [visibleIds]);
+
+  useEffect(() => {
+    if (selectedIds.size === 0) return;
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape" && !document.querySelector("[role='dialog']")) clearSelection();
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [selectedIds.size, clearSelection]);
+
+  const selection = useMemo<NoteSelection>(
+    () => ({ selectedIds, isSelecting: selectedIds.size > 0, toggle }),
+    [selectedIds, toggle]
+  );
 
   return (
-    <div>
+    <NoteSelectionContext.Provider value={selection}>
+    <div className={selectedNotes.length > 0 ? "pb-20" : undefined}>
       {page === "active" ? <NoteEditor labels={labels} /> : null}
       {heading || headingKey ? (
         <h1 className="mb-6 text-xl font-medium text-[#3c4043]">
@@ -144,6 +197,10 @@ export function NotesBoard({
       {selectedNote ? (
         <NoteModal key={selectedNote.id} note={selectedNote} labels={labels} onClose={() => setSelectedNote(null)} />
       ) : null}
+      {selectedNotes.length > 0 ? (
+        <BulkActionBar page={page} selectedNotes={selectedNotes} labels={labels} onClear={clearSelection} />
+      ) : null}
     </div>
+    </NoteSelectionContext.Provider>
   );
 }
