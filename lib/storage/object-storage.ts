@@ -87,6 +87,17 @@ export async function getObject(key: string) {
   return Buffer.from(await response.Body.transformToByteArray());
 }
 
+export async function getObjectStream(key: string, range?: string) {
+  const { bucket, client } = getStorageConfig();
+  const response = await client.send(new GetObjectCommand({ Bucket: bucket, Key: key, Range: range }));
+  if (!response.Body) throw new Error(`Stored object has no body: ${key}`);
+  return {
+    body: response.Body.transformToWebStream(),
+    contentLength: response.ContentLength,
+    contentRange: response.ContentRange
+  };
+}
+
 export async function deleteObjects(keys: string[]) {
   if (keys.length === 0) return;
   const { bucket, client } = getStorageConfig();

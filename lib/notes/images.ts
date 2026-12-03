@@ -9,12 +9,14 @@ import {
   MAX_NOTE_IMAGES,
   MAX_NOTE_IMAGE_SIZE
 } from "@/lib/notes/image-constants";
+import { stripImageMetadata } from "@/lib/notes/image-metadata";
 import {
   deleteObjects,
   getObject,
   putObject,
   usesObjectStorage
 } from "@/lib/storage/object-storage";
+import { openStoredFile } from "@/lib/storage/stored-file";
 
 const extensionByMimeType: Record<string, string> = {
   "image/jpeg": ".jpg",
@@ -110,7 +112,7 @@ export async function stageNoteImages(files: File[]): Promise<StagedNoteImage[]>
   try {
     for (const file of files) {
       const storageName = `${randomUUID()}${extensionByMimeType[file.type]}`;
-      const body = Buffer.from(await file.arrayBuffer());
+      const body = await stripImageMetadata(Buffer.from(await file.arrayBuffer()), file.type);
       if (usesObjectStorage()) {
         await putObject(getImageObjectKey(storageName), body, file.type);
       } else {
@@ -120,7 +122,7 @@ export async function stageNoteImages(files: File[]): Promise<StagedNoteImage[]>
         storageName,
         originalName: file.name.slice(0, 255) || "image",
         mimeType: file.type,
-        size: file.size
+        size: body.length
       });
       await createStoredImageThumbnail(storageName, body);
     }
@@ -130,6 +132,13 @@ export async function stageNoteImages(files: File[]): Promise<StagedNoteImage[]>
   }
 
   return staged;
+}
+
+export function openStoredImage(storageName: string, range?: string | null) {
+  return openStoredFile(
+    { objectKey: getImageObjectKey(storageName), localPath: getStoredImagePath(storageName) },
+    range
+  );
 }
 
 export async function readStoredImage(storageName: string) {

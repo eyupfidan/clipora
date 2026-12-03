@@ -1,7 +1,8 @@
 import { apiError, requireMobileUser, unauthorized } from "@/lib/mobile/auth";
 import { prisma } from "@/lib/database/prisma";
-import { readStoredAttachment } from "@/lib/notes/attachments";
-import { readStoredImage, readStoredImageThumbnail } from "@/lib/notes/images";
+import { openStoredAttachment } from "@/lib/notes/attachments";
+import { openStoredImage, readStoredImageThumbnail } from "@/lib/notes/images";
+import { storedFileResponse } from "@/lib/storage/stored-file";
 
 type Context = { params: Promise<{ id: string }> };
 
@@ -18,8 +19,9 @@ export async function GET(request: Request, { params }: Context) {
     if (!image) return apiError("NOT_FOUND", 404);
     try {
       const thumbnail = url.searchParams.get("variant") === "thumbnail" ? await readStoredImageThumbnail(image.storageName) : null;
-      const data = thumbnail ?? await readStoredImage(image.storageName);
-      return new Response(new Uint8Array(data), { headers: { "Content-Type": thumbnail ? "image/webp" : image.mimeType, "Cache-Control": "private, max-age=3600", "X-Content-Type-Options": "nosniff" } });
+      const headers = { "Content-Type": thumbnail ? "image/webp" : image.mimeType, "Cache-Control": "private, max-age=3600", "X-Content-Type-Options": "nosniff" };
+      if (thumbnail) return new Response(new Uint8Array(thumbnail), { headers });
+      return storedFileResponse(await openStoredImage(image.storageName, request.headers.get("range")), headers);
     } catch { return apiError("NOT_FOUND", 404); }
   }
 
@@ -29,12 +31,11 @@ export async function GET(request: Request, { params }: Context) {
       : await prisma.journalEntryAttachment.findFirst({ where: { id, journalEntry: { userId: user.id } }, select: { storageName: true, originalName: true, mimeType: true, size: true } });
     if (!file) return apiError("NOT_FOUND", 404);
     try {
-      const data = await readStoredAttachment(file.storageName);
-      return new Response(new Uint8Array(data), { headers: {
-        "Content-Type": file.mimeType, "Content-Length": String(file.size),
+      return storedFileResponse(await openStoredAttachment(file.storageName, request.headers.get("range")), {
+        "Content-Type": file.mimeType,
         "Content-Disposition": `attachment; filename*=UTF-8''${encodeURIComponent(file.originalName)}`,
         "Cache-Control": "private, max-age=3600", "X-Content-Type-Options": "nosniff"
-      } });
+      });
     } catch { return apiError("NOT_FOUND", 404); }
   }
 

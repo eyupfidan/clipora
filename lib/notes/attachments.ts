@@ -1,7 +1,7 @@
 import "server-only";
 
 import { randomUUID } from "node:crypto";
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import {
   BLOCKED_NOTE_ATTACHMENT_EXTENSIONS,
@@ -11,10 +11,10 @@ import {
 } from "@/lib/notes/attachment-constants";
 import {
   deleteObjects,
-  getObject,
   putObject,
   usesObjectStorage
 } from "@/lib/storage/object-storage";
+import { openStoredFile } from "@/lib/storage/stored-file";
 
 const attachmentDirectory = path.join(process.cwd(), "data", "attachments");
 
@@ -88,15 +88,11 @@ export async function stageNoteAttachments(files: File[]): Promise<StagedNoteAtt
   return staged;
 }
 
-export async function readStoredAttachment(storageName: string) {
-  if (usesObjectStorage()) {
-    try {
-      return await getObject(getAttachmentObjectKey(storageName));
-    } catch {
-      // Keep locally stored uploads readable after switching to S3.
-    }
-  }
-  return readFile(getStoredAttachmentPath(storageName));
+export function openStoredAttachment(storageName: string, range?: string | null) {
+  return openStoredFile(
+    { objectKey: getAttachmentObjectKey(storageName), localPath: getStoredAttachmentPath(storageName) },
+    range
+  );
 }
 
 export async function deleteStoredAttachments(storageNames: string[]) {
