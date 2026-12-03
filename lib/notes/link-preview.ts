@@ -3,6 +3,7 @@ import {
   getYouTubeThumbnail,
   type LinkPreview
 } from "@/lib/notes/note-content";
+import { fetchPublicText } from "@/lib/security/public-fetch";
 
 const previewCache = new Map<string, { expiresAt: number; preview: LinkPreview | null }>();
 const previewCacheTtlMs = 1000 * 60 * 60 * 24;
@@ -53,20 +54,17 @@ async function buildLinkPreview(url: string): Promise<LinkPreview | null> {
 
   try {
     const hostname = getHostname(url);
-    const response = await fetch(url, {
-      headers: {
-        accept: "text/html,application/xhtml+xml",
-        "user-agent": "Clipora link preview bot"
-      },
-      signal: AbortSignal.timeout(5000)
+    const response = await fetchPublicText(url, {
+      accept: "text/html,application/xhtml+xml",
+      "user-agent": "Clipora link preview bot"
     });
 
-    if (!response.ok) {
+    if (!response.ok || !/html/i.test(response.contentType)) {
       previewCache.set(url, { expiresAt: Date.now() + previewCacheTtlMs, preview: null });
       return null;
     }
 
-    const html = await response.text();
+    const html = response.body;
     const title = decodeHtml(
       readMetaTag(html, "og:title") || readMetaTag(html, "twitter:title") || readTitle(html)
     );
