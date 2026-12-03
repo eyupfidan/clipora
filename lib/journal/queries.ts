@@ -1,12 +1,17 @@
 import { prisma } from "@/lib/database/prisma";
 import { requireUserId } from "@/lib/auth/current-user";
 import { getNextMonth, isValidMonth } from "@/lib/journal/date";
+import { getSearchVariations } from "@/lib/utils/search";
 import type { JournalEntrySummary, JournalMonthSummary } from "@/types/journal";
 
-export async function getJournalEntries(month?: string): Promise<JournalEntrySummary[]> {
+const maxSearchResults = 100;
+
+export async function getJournalEntries(month?: string, query?: string): Promise<JournalEntrySummary[]> {
   const userId = await requireUserId();
 
   if (month && !isValidMonth(month)) return [];
+
+  const variations = query ? getSearchVariations(query) : [];
 
   return prisma.journalEntry.findMany({
     where: {
@@ -18,8 +23,17 @@ export async function getJournalEntries(month?: string): Promise<JournalEntrySum
               lt: `${getNextMonth(month)}-01`
             }
           }
+        : {}),
+      ...(variations.length > 0
+        ? {
+            OR: variations.flatMap((variation) => [
+              { title: { contains: variation, mode: "insensitive" as const } },
+              { content: { contains: variation, mode: "insensitive" as const } }
+            ])
+          }
         : {})
     },
+    ...(variations.length > 0 && !month ? { take: maxSearchResults } : {}),
     select: {
       id: true,
       entryDate: true,

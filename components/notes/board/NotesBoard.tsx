@@ -77,6 +77,9 @@ export function NotesBoard({
           {headingKey ? t(headingKey) : heading}
         </h1>
       ) : null}
+      {page === "trash" ? (
+        <p className="-mt-4 mb-6 text-sm text-[#5f6368]">{t("trashAutoDeleteNotice")}</p>
+      ) : null}
       {notes.length === 0 ? (
         <EmptyState title={t(emptyTextKey)} />
       ) : (

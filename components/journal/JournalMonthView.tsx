@@ -20,19 +20,21 @@ import { useLanguage } from "@/components/providers/LanguageProvider";
 import { useConfirmDialog } from "@/components/ui/ConfirmDialog";
 import type { JournalEntrySummary } from "@/types/journal";
 
-function getInitialDate(month: string) {
+function getInitialDate(month?: string) {
   const now = new Date();
   const offset = now.getTimezoneOffset() * 60_000;
   const today = new Date(now.getTime() - offset).toISOString().slice(0, 10);
-  return today.startsWith(month) ? today : `${month}-01`;
+  return !month || today.startsWith(month) ? today : `${month}-01`;
 }
 
 export function JournalMonthView({
   month,
   entries,
+  searchQuery,
 }: {
-  month: string;
+  month?: string;
   entries: JournalEntrySummary[];
+  searchQuery?: string;
 }) {
   const router = useRouter();
   const { language, t } = useLanguage();
@@ -43,11 +45,13 @@ export function JournalMonthView({
   const [deleteError, setDeleteError] = useState("");
   const [deletingEntryId, setDeletingEntryId] = useState<string | null>(null);
   const [isDeleting, startDeleteTransition] = useTransition();
-  const monthTitle = new Intl.DateTimeFormat(language, {
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(`${month}-01T00:00:00Z`));
+  const monthTitle = month
+    ? new Intl.DateTimeFormat(language, {
+        month: "long",
+        year: "numeric",
+        timeZone: "UTC",
+      }).format(new Date(`${month}-01T00:00:00Z`))
+    : t("journalSearchResults");
 
   function getDeleteErrorMessage(errorCode?: string) {
     if (errorCode === "NOT_FOUND") return t("journalEntryNotFound");
@@ -84,6 +88,7 @@ export function JournalMonthView({
       day: "numeric",
       month: "long",
       weekday: "long",
+      ...(month ? {} : { year: "numeric" as const }),
       timeZone: "UTC",
     }).format(new Date(`${entryDate}T00:00:00Z`));
   }
@@ -105,6 +110,9 @@ export function JournalMonthView({
           <h1 className="mt-1 text-2xl font-medium capitalize text-[#202124]">
             {monthTitle}
           </h1>
+          {searchQuery ? (
+            <p className="mt-1 text-sm text-[#5f6368]">“{searchQuery}”</p>
+          ) : null}
         </div>
         <button
           type="button"
@@ -130,7 +138,7 @@ export function JournalMonthView({
               size={88}
               strokeWidth={1.2}
             />
-            <p className="text-xl">{t("journalMonthEmpty")}</p>
+            <p className="text-xl">{t(searchQuery ? "journalSearchEmpty" : "journalMonthEmpty")}</p>
           </div>
         </div>
       ) : (

@@ -5,12 +5,14 @@ import { getJournalEntries } from "@/lib/journal/queries";
 
 type JournalMonthPageProps = {
   params: Promise<{ month: string }>;
+  searchParams: Promise<{ q?: string }>;
 };
 
-export default async function JournalMonthPage({ params }: JournalMonthPageProps) {
+export default async function JournalMonthPage({ params, searchParams }: JournalMonthPageProps) {
   const { month } = await params;
   if (!isValidMonth(month)) notFound();
 
-  const entries = await getJournalEntries(month);
-  return <JournalMonthView month={month} entries={entries} />;
+  const query = (await searchParams).q?.trim();
+  const entries = await getJournalEntries(month, query);
+  return <JournalMonthView month={month} entries={entries} searchQuery={query} />;
 }

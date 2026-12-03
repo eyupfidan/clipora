@@ -126,7 +126,7 @@ export function Header({ onMenuClick, mobileMenuOpen, user }: HeaderProps) {
   }
 
   return (
-    <header inert={mobileMenuOpen} data-mobile-search={isMobileSearchOpen && !isJournalPage} className="keep-app-header sticky top-0 z-40 flex h-16 items-center gap-1 border-b border-[#e0e0e0] bg-white/95 px-2 backdrop-blur sm:gap-3 sm:px-4 md:px-6">
+    <header inert={mobileMenuOpen} data-mobile-search={isMobileSearchOpen} className="keep-app-header sticky top-0 z-40 flex h-16 items-center gap-1 border-b border-[#e0e0e0] bg-white/95 px-2 backdrop-blur sm:gap-3 sm:px-4 md:px-6">
       <button
         type="button"
         id="mobile-navigation-trigger"
@@ -147,8 +147,7 @@ export function Header({ onMenuClick, mobileMenuOpen, user }: HeaderProps) {
         />
       </div>
       <div className={clsx(
-        "relative mx-auto max-w-3xl flex-1 items-center",
-        isJournalPage ? "hidden" : "hidden sm:flex"
+        "relative mx-auto hidden max-w-3xl flex-1 items-center sm:flex"
       )}>
         <Search className="pointer-events-none absolute left-4 text-[#5f6368]" size={20} />
         <input
@@ -176,22 +175,19 @@ export function Header({ onMenuClick, mobileMenuOpen, user }: HeaderProps) {
           <span className="absolute right-3 text-xs text-[#5f6368]">{t("loading")}</span>
         ) : null}
       </div>
-      {isJournalPage ? <div className="flex-1" /> : null}
       <div data-search-background className="ml-auto flex shrink-0 items-center gap-0.5 sm:ml-0 sm:gap-2 md:gap-3">
-        {!isJournalPage ? (
-          <button
-            type="button"
-            ref={mobileSearchTriggerRef}
-            aria-label={t("search")}
-            className={clsx(
-              "flex h-11 w-11 items-center justify-center rounded-full text-[#5f6368] hover:bg-[#f1f3f4] sm:hidden",
-              urlQuery && "bg-[#e8f0fe] text-[#1a73e8]"
-            )}
-            onClick={() => setIsMobileSearchOpen(true)}
-          >
-            <Search size={21} />
-          </button>
-        ) : null}
+        <button
+          type="button"
+          ref={mobileSearchTriggerRef}
+          aria-label={t("search")}
+          className={clsx(
+            "flex h-11 w-11 items-center justify-center rounded-full text-[#5f6368] hover:bg-[#f1f3f4] sm:hidden",
+            urlQuery && "bg-[#e8f0fe] text-[#1a73e8]"
+          )}
+          onClick={() => setIsMobileSearchOpen(true)}
+        >
+          <Search size={21} />
+        </button>
         <SettingsMenu onSignOut={() => signOut({ callbackUrl: "/auth/login" })} />
         {!isJournalPage ? <div className="relative flex items-center rounded-full">
           <span
@@ -253,7 +249,7 @@ export function Header({ onMenuClick, mobileMenuOpen, user }: HeaderProps) {
           <LogOut size={20} />
         </button>
       </div>
-      {isMobileSearchOpen && !isJournalPage ? (
+      {isMobileSearchOpen ? (
         <div className="absolute inset-0 z-20 flex items-center gap-1 bg-white px-2 sm:hidden">
           <button
             type="button"
