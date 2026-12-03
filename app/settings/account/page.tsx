@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { AccountSettingsView } from "@/components/account/AccountSettingsView";
 import { isGoogleAuthConfigured } from "@/lib/auth/config";
-import { requireUserId } from "@/lib/auth/current-user";
+import { getCurrentSession, requireUserId } from "@/lib/auth/current-user";
 import { prisma } from "@/lib/database/prisma";
 import { getStorageUsage } from "@/lib/storage/usage";
 
@@ -23,6 +23,17 @@ export default async function AccountSettingsPage() {
         where: { provider: "google" },
         select: { id: true }
       },
+      webSessions: {
+        where: { expiresAt: { gt: now } },
+        orderBy: { lastUsedAt: "desc" },
+        select: {
+          id: true,
+          userAgent: true,
+          ipAddress: true,
+          lastUsedAt: true,
+          createdAt: true
+        }
+      },
       mobileSessions: {
         where: { expiresAt: { gt: now } },
         orderBy: { lastUsedAt: "desc" },
@@ -43,6 +54,17 @@ export default async function AccountSettingsPage() {
   }
 
   const storageUsage = await storageUsagePromise;
+  const currentSessionId = (await getCurrentSession())?.sessionId;
+  const webSessions = user.webSessions
+    .map((session) => ({
+      id: session.id,
+      userAgent: session.userAgent,
+      ipAddress: session.ipAddress,
+      lastUsedAt: session.lastUsedAt.toISOString(),
+      createdAt: session.createdAt.toISOString(),
+      isCurrent: session.id === currentSessionId
+    }))
+    .sort((a, b) => Number(b.isCurrent) - Number(a.isCurrent));
 
   return (
     <AccountSettingsView
@@ -53,6 +75,7 @@ export default async function AccountSettingsPage() {
       initialGoogleConnected={user.accounts.length > 0}
       isGoogleConfigured={isGoogleAuthConfigured()}
       storageUsage={storageUsage}
+      initialWebSessions={webSessions}
       initialSessions={user.mobileSessions.map((session) => ({
         id: session.id,
         deviceName: session.deviceName,

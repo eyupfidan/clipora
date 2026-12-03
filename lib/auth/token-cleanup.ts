@@ -6,13 +6,14 @@ export type TokenCleanupResult = {
   mobileSessionsDeleted: number;
   passwordResetTokensDeleted: number;
   verificationTokensDeleted: number;
+  webSessionsDeleted: number;
 };
 
 /**
- * Removes expired MobileSession, PasswordResetToken, and VerificationToken records.
+ * Removes expired MobileSession, WebSession, PasswordResetToken, and VerificationToken records.
  */
 export async function cleanupExpiredTokens(now = new Date()): Promise<TokenCleanupResult> {
-  const [mobileRes, resetRes, verificationRes] = await Promise.all([
+  const [mobileRes, resetRes, verificationRes, webRes] = await Promise.all([
     prisma.mobileSession.deleteMany({
       where: { expiresAt: { lt: now } }
     }),
@@ -21,12 +22,16 @@ export async function cleanupExpiredTokens(now = new Date()): Promise<TokenClean
     }),
     prisma.verificationToken.deleteMany({
       where: { expires: { lt: now } }
+    }),
+    prisma.webSession.deleteMany({
+      where: { expiresAt: { lt: now } }
     })
   ]);
 
   return {
     mobileSessionsDeleted: mobileRes.count,
     passwordResetTokensDeleted: resetRes.count,
-    verificationTokensDeleted: verificationRes.count
+    verificationTokensDeleted: verificationRes.count,
+    webSessionsDeleted: webRes.count
   };
 }

@@ -7,6 +7,7 @@ import {
   Camera,
   CheckCircle2,
   Chrome,
+  Globe,
   KeyRound,
   Laptop,
   LoaderCircle,
@@ -30,6 +31,7 @@ import {
 } from "@/app/actions/account-actions";
 import { AccountSettingsNav } from "@/components/account/AccountSettingsNav";
 import { StorageUsageSection } from "@/components/account/StorageUsageSection";
+import { WebSessionsSection, type WebSessionItem } from "@/components/account/WebSessionsSection";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import type { StorageUsage } from "@/lib/storage/usage";
 import type { TranslationKey } from "@/lib/i18n";
@@ -52,6 +54,7 @@ type AccountSettingsViewProps = {
   isGoogleConfigured: boolean;
   initialSessions: ActiveMobileSessionItem[];
   storageUsage: StorageUsage;
+  initialWebSessions: WebSessionItem[];
 };
 
 const ERROR_KEY_MAP: Record<string, TranslationKey> = {
@@ -74,7 +77,8 @@ export function AccountSettingsView({
   initialGoogleConnected,
   isGoogleConfigured,
   initialSessions,
-  storageUsage
+  storageUsage,
+  initialWebSessions
 }: AccountSettingsViewProps) {
   const { t, language } = useLanguage();
   const router = useRouter();
@@ -284,6 +288,7 @@ export function AccountSettingsView({
     { id: "profile", label: t("accountProfileTitle"), icon: UserCircle },
     { id: "password", label: t("accountPasswordTitle"), icon: KeyRound },
     { id: "google", label: t("accountGoogleTitle"), icon: Chrome },
+    { id: "web-sessions", label: t("accountWebSessionsTitle"), icon: Globe },
     { id: "sessions", label: t("accountSessionsTitle"), icon: Smartphone },
     { id: "storage", label: t("accountStorageTitle"), icon: HardDrive },
     { id: "danger", label: t("accountDangerTitle"), icon: AlertTriangle, tone: "danger" as const }
@@ -619,6 +624,13 @@ export function AccountSettingsView({
           ) : null}
         </div>
       </section>
+
+      <WebSessionsSection
+        id="web-sessions"
+        initialSessions={initialWebSessions}
+        formatDate={formatSessionDate}
+        translateError={translateError}
+      />
 
       {/* Section 4: Active API Sessions */}
       <section id="sessions" className="scroll-mt-32 lg:scroll-mt-24 rounded-2xl border border-[#e0e0e0] bg-white p-5 shadow-sm sm:p-6">

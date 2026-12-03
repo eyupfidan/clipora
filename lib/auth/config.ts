@@ -6,6 +6,13 @@ import GoogleProvider from "next-auth/providers/google";
 import { transferLegacyDataToUser } from "@/lib/auth/legacy-data";
 import { consumeAuthAttempt, getClientIp } from "@/lib/auth/rate-limit";
 import { isRegistrationAllowed } from "@/lib/auth/registration";
+import {
+  createWebSession,
+  deleteWebSession,
+  isWebSessionActive,
+  WEB_SESSION_MAX_AGE_SECONDS,
+  WEB_SESSION_REVOKED
+} from "@/lib/auth/web-session";
 import { prisma } from "@/lib/database/prisma";
 import { initializeDefaultLabels } from "@/lib/notes/default-labels";
 
@@ -15,7 +22,15 @@ const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET;
 export const authOptions: NextAuthOptions = {
   adapter: PrismaAdapter(prisma),
   session: {
-    strategy: "jwt"
+    strategy: "jwt",
+    maxAge: WEB_SESSION_MAX_AGE_SECONDS
+  },
+  logger: {
+    error(code, metadata) {
+      const error = metadata instanceof Error ? metadata : metadata?.error;
+      if (code === "JWT_SESSION_ERROR" && error?.message === WEB_SESSION_REVOKED) return;
+      console.error(`[next-auth][error][${code}]`, metadata);
+    }
   },
   pages: {
     signIn: "/auth/login"
@@ -103,6 +118,12 @@ export const authOptions: NextAuthOptions = {
     async jwt({ token, user }) {
       if (user?.id) {
         token.id = user.id;
+        token.sid = await createWebSession(user.id);
+        return token;
+      }
+
+      if (!token.id || !token.sid || !(await isWebSessionActive(token.sid, token.id))) {
+        throw new Error(WEB_SESSION_REVOKED);
       }
       return token;
     },
@@ -110,10 +131,14 @@ export const authOptions: NextAuthOptions = {
       if (session.user && token.id) {
         session.user.id = String(token.id);
       }
+      session.sessionId = token.sid;
       return session;
     }
   },
   events: {
+    async signOut({ token }) {
+      if (token?.sid) await deleteWebSession(token.sid);
+    },
     async createUser({ user }) {
       if (user.id) {
         await transferLegacyDataToUser(user.id);

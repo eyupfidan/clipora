@@ -15,7 +15,8 @@ export function startTokenCleanupScheduler(): void {
       const total =
         result.mobileSessionsDeleted +
         result.passwordResetTokensDeleted +
-        result.verificationTokensDeleted;
+        result.verificationTokensDeleted +
+        result.webSessionsDeleted;
 
       if (total > 0) {
         console.info("[auth] cleaned up expired tokens:", result);

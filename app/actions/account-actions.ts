@@ -7,7 +7,7 @@ import {
   storeAvatarFile,
   validateAvatarFile
 } from "@/lib/auth/avatar";
-import { requireUserId } from "@/lib/auth/current-user";
+import { getCurrentSession, requireUserId } from "@/lib/auth/current-user";
 import { prisma } from "@/lib/database/prisma";
 import { deleteStoredAttachments } from "@/lib/notes/attachments";
 import { deleteStoredImages } from "@/lib/notes/images";
@@ -198,6 +198,40 @@ export async function revokeAllMobileSessionsAction(): Promise<AccountSecurityAc
 
   await prisma.mobileSession.deleteMany({
     where: { userId }
+  });
+
+  revalidateAccountPaths();
+  return { ok: true };
+}
+
+export async function revokeWebSessionAction(
+  sessionId: string
+): Promise<AccountSecurityActionResult> {
+  const userId = await requireUserId();
+  const currentSessionId = (await getCurrentSession())?.sessionId;
+  const trimmedId = sessionId.trim();
+  if (!trimmedId || trimmedId === currentSessionId) {
+    return { ok: false, error: "SESSION_NOT_FOUND" };
+  }
+
+  const deleted = await prisma.webSession.deleteMany({
+    where: { id: trimmedId, userId }
+  });
+
+  if (deleted.count === 0) {
+    return { ok: false, error: "SESSION_NOT_FOUND" };
+  }
+
+  revalidateAccountPaths();
+  return { ok: true };
+}
+
+export async function revokeOtherWebSessionsAction(): Promise<AccountSecurityActionResult> {
+  const userId = await requireUserId();
+  const currentSessionId = (await getCurrentSession())?.sessionId;
+
+  await prisma.webSession.deleteMany({
+    where: { userId, ...(currentSessionId ? { id: { not: currentSessionId } } : {}) }
   });
 
   revalidateAccountPaths();

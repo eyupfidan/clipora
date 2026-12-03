@@ -96,6 +96,7 @@ model User {
   journalEntries           JournalEntry[]
   passwordResetTokens      PasswordResetToken[]
   mobileSessions           MobileSession[]
+  webSessions              WebSession[]
 }
 
 model MobileSession {
@@ -104,6 +105,20 @@ model MobileSession {
   userId     String
   deviceName String   @default("")
   userAgent  String   @default("")
+  expiresAt  DateTime
+  lastUsedAt DateTime @default(now())
+  createdAt  DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model WebSession {
+  id         String   @id @default(cuid())
+  userId     String
+  userAgent  String   @default("")
+  ipAddress  String   @default("")
   expiresAt  DateTime
   lastUsedAt DateTime @default(now())
   createdAt  DateTime @default(now())
