@@ -3,6 +3,7 @@ import { AccountSettingsView } from "@/components/account/AccountSettingsView";
 import { isGoogleAuthConfigured } from "@/lib/auth/config";
 import { requireUserId } from "@/lib/auth/current-user";
 import { prisma } from "@/lib/database/prisma";
+import { getStorageUsage } from "@/lib/storage/usage";
 
 export const dynamic = "force-dynamic";
 
@@ -10,6 +11,7 @@ export default async function AccountSettingsPage() {
   const userId = await requireUserId();
 
   const now = new Date();
+  const storageUsagePromise = getStorageUsage(userId);
   const user = await prisma.user.findUnique({
     where: { id: userId },
     select: {
@@ -40,6 +42,8 @@ export default async function AccountSettingsPage() {
     redirect("/auth/login");
   }
 
+  const storageUsage = await storageUsagePromise;
+
   return (
     <AccountSettingsView
       initialName={user.name ?? ""}
@@ -48,6 +52,7 @@ export default async function AccountSettingsPage() {
       hasPassword={Boolean(user.passwordHash)}
       initialGoogleConnected={user.accounts.length > 0}
       isGoogleConfigured={isGoogleAuthConfigured()}
+      storageUsage={storageUsage}
       initialSessions={user.mobileSessions.map((session) => ({
         id: session.id,
         deviceName: session.deviceName,

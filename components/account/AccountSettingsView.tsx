@@ -3,6 +3,7 @@
 import {
   AlertTriangle,
   ArrowLeft,
+  HardDrive,
   Camera,
   CheckCircle2,
   Chrome,
@@ -27,7 +28,10 @@ import {
   revokeMobileSessionAction,
   updateProfileAction
 } from "@/app/actions/account-actions";
+import { AccountSettingsNav } from "@/components/account/AccountSettingsNav";
+import { StorageUsageSection } from "@/components/account/StorageUsageSection";
 import { useLanguage } from "@/components/providers/LanguageProvider";
+import type { StorageUsage } from "@/lib/storage/usage";
 import type { TranslationKey } from "@/lib/i18n";
 
 export type ActiveMobileSessionItem = {
@@ -47,6 +51,7 @@ type AccountSettingsViewProps = {
   initialGoogleConnected: boolean;
   isGoogleConfigured: boolean;
   initialSessions: ActiveMobileSessionItem[];
+  storageUsage: StorageUsage;
 };
 
 const ERROR_KEY_MAP: Record<string, TranslationKey> = {
@@ -68,7 +73,8 @@ export function AccountSettingsView({
   hasPassword: initialHasPassword,
   initialGoogleConnected,
   isGoogleConfigured,
-  initialSessions
+  initialSessions,
+  storageUsage
 }: AccountSettingsViewProps) {
   const { t, language } = useLanguage();
   const router = useRouter();
@@ -274,8 +280,17 @@ export function AccountSettingsView({
 
   const displayedAvatar = removeAvatar ? null : previewUrl ?? savedImage;
 
+  const navItems = [
+    { id: "profile", label: t("accountProfileTitle"), icon: UserCircle },
+    { id: "password", label: t("accountPasswordTitle"), icon: KeyRound },
+    { id: "google", label: t("accountGoogleTitle"), icon: Chrome },
+    { id: "sessions", label: t("accountSessionsTitle"), icon: Smartphone },
+    { id: "storage", label: t("accountStorageTitle"), icon: HardDrive },
+    { id: "danger", label: t("accountDangerTitle"), icon: AlertTriangle, tone: "danger" as const }
+  ];
+
   return (
-    <div className="mx-auto max-w-2xl space-y-6 pb-10">
+    <div className="mx-auto max-w-5xl pb-10">
       {/* Header */}
       <div className="flex items-start gap-3">
         <Link
@@ -300,8 +315,11 @@ export function AccountSettingsView({
         </div>
       </div>
 
+      <div className="mt-6 lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-8">
+      <AccountSettingsNav items={navItems} label={t("accountSettingsTitle")} />
+      <div className="min-w-0 max-w-2xl space-y-6">
       {/* Section 1: Profile */}
-      <section className="rounded-2xl border border-[#e0e0e0] bg-white p-5 shadow-sm sm:p-6">
+      <section id="profile" className="scroll-mt-32 lg:scroll-mt-24 rounded-2xl border border-[#e0e0e0] bg-white p-5 shadow-sm sm:p-6">
         <h2 className="text-base font-medium text-[#202124]">{t("accountProfileTitle")}</h2>
         <p className="mt-0.5 text-xs text-[#5f6368]">{t("accountProfileDesc")}</p>
 
@@ -421,7 +439,7 @@ export function AccountSettingsView({
       </section>
 
       {/* Section 2: Password */}
-      <section className="rounded-2xl border border-[#e0e0e0] bg-white p-5 shadow-sm sm:p-6">
+      <section id="password" className="scroll-mt-32 lg:scroll-mt-24 rounded-2xl border border-[#e0e0e0] bg-white p-5 shadow-sm sm:p-6">
         <div className="flex items-center gap-2">
           <KeyRound size={17} className="text-[#1a73e8]" />
           <h2 className="text-base font-medium text-[#202124]">{t("accountPasswordTitle")}</h2>
@@ -523,7 +541,7 @@ export function AccountSettingsView({
       </section>
 
       {/* Section 3: Google OAuth */}
-      <section className="rounded-2xl border border-[#e0e0e0] bg-white p-5 shadow-sm sm:p-6">
+      <section id="google" className="scroll-mt-32 lg:scroll-mt-24 rounded-2xl border border-[#e0e0e0] bg-white p-5 shadow-sm sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-start gap-2.5">
             <Chrome size={18} className="mt-0.5 shrink-0 text-[#1a73e8]" />
@@ -603,7 +621,7 @@ export function AccountSettingsView({
       </section>
 
       {/* Section 4: Active API Sessions */}
-      <section className="rounded-2xl border border-[#e0e0e0] bg-white p-5 shadow-sm sm:p-6">
+      <section id="sessions" className="scroll-mt-32 lg:scroll-mt-24 rounded-2xl border border-[#e0e0e0] bg-white p-5 shadow-sm sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-start gap-2.5">
             <Smartphone size={18} className="mt-0.5 shrink-0 text-[#1a73e8]" />
@@ -701,8 +719,10 @@ export function AccountSettingsView({
         )}
       </section>
 
+      <StorageUsageSection id="storage" usage={storageUsage} />
+
       {/* Section 5: Danger Zone */}
-      <section className="rounded-2xl border border-[#f1c7c3] bg-white p-5 shadow-sm sm:p-6">
+      <section id="danger" className="scroll-mt-32 lg:scroll-mt-24 rounded-2xl border border-[#f1c7c3] bg-white p-5 shadow-sm sm:p-6">
         <div className="flex items-start gap-2.5">
           <AlertTriangle size={18} className="mt-0.5 shrink-0 text-[#c5221f]" />
           <div>
@@ -786,6 +806,8 @@ export function AccountSettingsView({
           </form>
         )}
       </section>
+      </div>
+      </div>
     </div>
   );
 }
