@@ -55,6 +55,7 @@ async function ensureBucket() {
         const statusCode = typeof error === "object" && error && "$metadata" in error
           ? (error.$metadata as { httpStatusCode?: number }).httpStatusCode
           : undefined;
+        if (statusCode === 403) return;
         if (statusCode !== 404) throw error;
         await client.send(new CreateBucketCommand({ Bucket: bucket }));
       }

@@ -67,8 +67,8 @@ NEXTAUTH_SECRET="change-this-secret"
 GOOGLE_CLIENT_ID=""
 GOOGLE_CLIENT_SECRET=""
 STORAGE_DRIVER="local"
-S3_ENDPOINT="https://s3.example.com"
-S3_REGION="us-east-1"
+S3_ENDPOINT="https://<ACCOUNT_ID>.r2.cloudflarestorage.com"
+S3_REGION="auto"
 S3_BUCKET="clipora"
 S3_ACCESS_KEY_ID=""
 S3_SECRET_ACCESS_KEY=""
@@ -77,7 +77,7 @@ S3_FORCE_PATH_STYLE="true"
 
 Google OAuth is optional. If `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are empty, Google sign-in is disabled.
 
-Uploads use local storage by default. Set `STORAGE_DRIVER="s3"` and configure the `S3_*` values to store note and journal images, generated thumbnails, and file attachments in an S3-compatible service such as RustFS. The bucket is created automatically when the credentials permit it.
+Uploads use local storage by default. Set `STORAGE_DRIVER="s3"` and configure the `S3_*` values to store note and journal images, generated thumbnails, and file attachments in an S3-compatible service such as Cloudflare R2, MinIO, or RustFS. For Cloudflare R2, use the account endpoint without the bucket name, `S3_REGION="auto"`, and an API token with Object Read & Write access scoped to the bucket. Keep the bucket private: media is served through authenticated routes. The bucket is created automatically when the credentials permit it.
 
 ## Local Development
 
