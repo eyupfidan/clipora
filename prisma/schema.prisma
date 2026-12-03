@@ -16,6 +16,9 @@ model Note {
   isArchived     Boolean          @default(false)
   isDeleted      Boolean          @default(false)
   deletedAt      DateTime?
+  version        Int              @default(0)
+  shareToken     String?          @unique
+  shareExpiresAt DateTime?
   showOnHomepage Boolean          @default(true)
   position       Int              @default(0)
   userId         String
@@ -97,6 +100,7 @@ model User {
   passwordResetTokens      PasswordResetToken[]
   mobileSessions           MobileSession[]
   webSessions              WebSession[]
+  jobApplications          JobApplication[]
 }
 
 model MobileSession {
@@ -134,6 +138,7 @@ model JournalEntry {
   title       String                   @default("")
   content     String                   @default("")
   color       String                   @default("#fffdf7")
+  mood        Int?
   userId      String
   createdAt   DateTime                 @default(now())
   updatedAt   DateTime                 @updatedAt
@@ -172,22 +177,23 @@ model JournalEntryAttachment {
 }
 
 model JobListing {
-  id             String    @id @default(cuid())
-  externalId     String    @unique
+  id             String           @id @default(cuid())
+  externalId     String           @unique
   title          String
   institution    String
-  department     String    @default("")
-  employmentType String    @default("")
-  listingType    Int       @default(1)
-  status         String    @default("")
-  keyword        String    @default("")
+  department     String           @default("")
+  employmentType String           @default("")
+  listingType    Int              @default(1)
+  status         String           @default("")
+  keyword        String           @default("")
   startDate      DateTime?
   endDate        DateTime?
-  applyUrl       String    @default("")
-  logoPath       String    @default("")
-  createdAt      DateTime  @default(now())
-  updatedAt      DateTime  @updatedAt
-  lastSeenAt     DateTime  @default(now())
+  applyUrl       String           @default("")
+  logoPath       String           @default("")
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  lastSeenAt     DateTime         @default(now())
+  applications   JobApplication[]
 
   @@index([endDate])
   @@index([institution])
@@ -199,6 +205,26 @@ model JobSyncState {
   lastStatus   String    @default("")
   lastError    String    @default("")
   updatedAt    DateTime  @updatedAt
+}
+
+model JobApplication {
+  id           String      @id @default(cuid())
+  userId       String
+  jobListingId String?
+  externalId   String
+  status       String      @default("saved")
+  note         String      @default("")
+  title        String
+  institution  String      @default("")
+  applyUrl     String      @default("")
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  user         User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  jobListing   JobListing? @relation(fields: [jobListingId], references: [id], onDelete: SetNull)
+
+  @@unique([userId, externalId])
+  @@index([userId, status])
+  @@index([jobListingId])
 }
 
 model JobSettings {

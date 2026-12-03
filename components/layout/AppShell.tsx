@@ -84,7 +84,7 @@ export function AppShell({
     setIsMobileSidebarOpen((value) => !value);
   }
 
-  const isPublicPage = pathname === "/pricing" || pathname.startsWith("/docs");
+  const isPublicPage = pathname === "/pricing" || pathname.startsWith("/docs") || pathname.startsWith("/s/");
 
   return (
     <ThemeProvider initialTheme={initialTheme}>

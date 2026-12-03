@@ -6,6 +6,7 @@ export type JournalEntrySummary = {
   title: string;
   content: string;
   color: string;
+  mood: number | null;
   createdAt: Date;
   updatedAt: Date;
   images: NoteImageSummary[];
@@ -27,6 +28,7 @@ export type JournalEntryInput = {
   title?: string;
   content?: string;
   color?: string;
+  mood?: number | null;
   imageIds?: string[];
   attachmentIds?: string[];
 };

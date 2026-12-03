@@ -24,6 +24,7 @@ import { ChecklistEditor } from "@/components/notes/editor/ChecklistEditor";
 import { NoteImageGrid } from "@/components/notes/images/NoteImageGrid";
 import { NoteTimestamp } from "@/components/notes/editor/NoteTimestamp";
 import { useNoteImageDraft, type NoteImageDraftError } from "@/components/notes/images/useNoteImageDraft";
+import { ShareNoteButton } from "@/components/notes/share/ShareNoteButton";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { ACCEPTED_NOTE_IMAGE_TYPES, NOTE_IMAGE_ACCEPT } from "@/lib/notes/image-constants";
 import {
@@ -56,6 +57,8 @@ export function NoteModal({ note, labels, onClose }: NoteModalProps) {
   const lastSavedDraftRef = useRef<string | null>(null);
   const saveLatestDraftRef = useRef<() => Promise<void>>(async () => {});
   const requestCloseRef = useRef<() => void>(() => {});
+  const versionRef = useRef(note.version ?? 0);
+  const [conflictVersion, setConflictVersion] = useState<number | null>(null);
   const [title, setTitle] = useState(note.title);
   const [content, setContent] = useState(note.content);
   const [isChecklist, setIsChecklist] = useState(hasChecklistContent(note.content));
@@ -202,14 +205,21 @@ export function NoteModal({ note, labels, onClose }: NoteModalProps) {
         showOnHomepage,
         labelNames,
         imageIds: storedImages.map((image) => image.id),
-        attachmentIds: storedAttachments.map((attachment) => attachment.id)
+        attachmentIds: storedAttachments.map((attachment) => attachment.id),
+        expectedVersion: versionRef.current
       }, createImageFormData(), createAttachmentFormData());
 
-      if (!result.ok || !result.images || !result.attachments) {
+      if (!result.ok && result.error === "CONFLICT") {
+        resetAttachmentUploadProgress();
+        closeAfterSaveRef.current = false;
+        setConflictVersion(typeof result.currentVersion === "number" ? result.currentVersion : versionRef.current);
+      } else if (!result.ok || !result.images || !result.attachments) {
         resetAttachmentUploadProgress();
         setError(result.error ?? t("updateError"));
       } else {
         lastSavedDraftRef.current = draftKey;
+        if (typeof result.version === "number") versionRef.current = result.version;
+        setConflictVersion(null);
         syncSavedImages(result.images, savedPendingImageIds);
         syncSavedAttachments(result.attachments, savedPendingAttachmentIds);
         setLastEditedAt(result.updatedAt ?? new Date());
@@ -463,6 +473,35 @@ export function NoteModal({ note, labels, onClose }: NoteModalProps) {
           <ColorPicker value={color} onChange={setColor} />
         </div>
         {error ? <p role="alert" className="mt-3 text-sm text-red-600">{error}</p> : null}
+        {conflictVersion !== null ? (
+          <div role="alert" className="mt-3 rounded-lg border border-[#fde293] bg-[#fef7e0] px-3 py-2.5 text-sm text-[#7a4f01]">
+            <p>{t("noteConflictMessage")}</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <button
+                type="button"
+                className="rounded-full border border-[#dadce0] bg-white px-3 py-1.5 text-xs font-medium text-[#3c4043] hover:bg-[#f1f3f4]"
+                onClick={() => {
+                  if (autosaveTimerRef.current) window.clearTimeout(autosaveTimerRef.current);
+                  onClose();
+                  router.refresh();
+                }}
+              >
+                {t("noteConflictReload")}
+              </button>
+              <button
+                type="button"
+                className="rounded-full bg-[#202124] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#3c4043]"
+                onClick={() => {
+                  versionRef.current = conflictVersion;
+                  setConflictVersion(null);
+                  void saveLatestDraftRef.current();
+                }}
+              >
+                {t("noteConflictKeepMine")}
+              </button>
+            </div>
+          </div>
+        ) : null}
         <div className="mt-3 flex justify-end pr-2">
           <NoteTimestamp
             createdAt={note.createdAt}
@@ -516,6 +555,7 @@ export function NoteModal({ note, labels, onClose }: NoteModalProps) {
             >
               <ListChecks size={18} />
             </button>
+            {!note.isDeleted ? <ShareNoteButton noteId={note.id} disabled={isActionPending} /> : null}
           </div>
           <div className="flex items-center gap-3">
             {isSaving ? (

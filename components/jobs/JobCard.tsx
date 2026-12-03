@@ -1,11 +1,18 @@
 "use client";
 
 import { Building2, CalendarClock, ExternalLink } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { setJobListingStatus } from "@/app/actions/job-application-actions";
+import { JobStatusSelect } from "@/components/jobs/JobStatusSelect";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import type { JobListItem } from "@/types/jobs";
 
 export function JobCard({ job, index = 0 }: { job: JobListItem; index?: number }) {
   const { t, language } = useLanguage();
+  const router = useRouter();
+  const [status, setStatus] = useState(job.applicationStatus ?? null);
+  const [isPending, startTransition] = useTransition();
   const deadline = job.endDate
     ? new Date(job.endDate).toLocaleDateString(language, {
         day: "2-digit",
@@ -59,7 +66,21 @@ export function JobCard({ job, index = 0 }: { job: JobListItem; index?: number }
         ) : null}
       </div>
 
-      <div className="mt-auto pt-4">
+      <div className="mt-auto space-y-2 pt-4">
+        <JobStatusSelect
+          className="w-full"
+          value={status}
+          disabled={isPending}
+          onChange={(next) => {
+            const previous = status;
+            setStatus(next);
+            startTransition(async () => {
+              const result = await setJobListingStatus(job.id, next).catch(() => null);
+              if (!result?.ok) setStatus(previous);
+              else router.refresh();
+            });
+          }}
+        />
         {job.applyUrl ? (
           <a
             href={job.applyUrl}

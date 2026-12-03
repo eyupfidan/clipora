@@ -1,6 +1,6 @@
 import { JournalMonthView } from "@/components/journal/JournalMonthView";
 import { JournalOverview } from "@/components/journal/JournalOverview";
-import { getJournalEntries, getJournalMonths } from "@/lib/journal/queries";
+import { getJournalEntries, getJournalInsights, getJournalMonths } from "@/lib/journal/queries";
 
 type JournalPageProps = {
   searchParams: Promise<{ q?: string }>;
@@ -13,6 +13,6 @@ export default async function JournalPage({ searchParams }: JournalPageProps) {
     return <JournalMonthView entries={entries} searchQuery={query} />;
   }
 
-  const months = await getJournalMonths();
-  return <JournalOverview months={months} />;
+  const [months, insights] = await Promise.all([getJournalMonths(), getJournalInsights()]);
+  return <JournalOverview months={months} insights={insights} />;
 }

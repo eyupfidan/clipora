@@ -136,6 +136,7 @@ export async function updateNote(id: string, input: NoteMutationInput, imageForm
     where: { id, userId },
     select: {
       id: true,
+      version: true,
       images: { select: { id: true, storageName: true } },
       attachments: { select: { id: true, storageName: true } }
     }
@@ -143,6 +144,11 @@ export async function updateNote(id: string, input: NoteMutationInput, imageForm
 
   if (!note) {
     return { ok: false, error: "Note not found." };
+  }
+
+  const expectedVersion = Number.isInteger(input.expectedVersion) ? input.expectedVersion : undefined;
+  if (expectedVersion !== undefined && note.version !== expectedVersion) {
+    return { ok: false, error: "CONFLICT", currentVersion: note.version };
   }
 
   const requestedImageIds = input.imageIds ?? note.images.map((image) => image.id);
@@ -184,6 +190,7 @@ export async function updateNote(id: string, input: NoteMutationInput, imageForm
     isPinned: input.isPinned,
     isArchived: input.isArchived,
     isDeleted: input.isDeleted,
+    version: { increment: 1 },
     showOnHomepage: labels.length === 0 ? true : input.showOnHomepage,
     labels: {
       deleteMany: {},
@@ -206,10 +213,11 @@ export async function updateNote(id: string, input: NoteMutationInput, imageForm
   let updatedNote;
   try {
     updatedNote = await prisma.note.update({
-      where: { id },
+      where: { id, ...(expectedVersion !== undefined ? { version: expectedVersion } : {}) },
       data,
       select: {
         updatedAt: true,
+        version: true,
         images: {
           select: { id: true, originalName: true, mimeType: true, size: true, createdAt: true },
           orderBy: { createdAt: "asc" }
@@ -223,6 +231,10 @@ export async function updateNote(id: string, input: NoteMutationInput, imageForm
   } catch (error) {
     await deleteStoredImages(stagedImages.map((image) => image.storageName));
     await deleteStoredAttachments(stagedAttachments.map((attachment) => attachment.storageName));
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
+      const latest = await prisma.note.findUnique({ where: { id }, select: { version: true } });
+      return { ok: false, error: "CONFLICT", currentVersion: latest?.version };
+    }
     throw error;
   }
 
@@ -233,6 +245,7 @@ export async function updateNote(id: string, input: NoteMutationInput, imageForm
   return {
     ok: true,
     updatedAt: updatedNote.updatedAt,
+    version: updatedNote.version,
     images: updatedNote.images,
     attachments: updatedNote.attachments,
   };
@@ -398,7 +411,7 @@ export async function setNoteContent(id: string, content: string) {
 
   await prisma.note.update({
     where: { id },
-    data: { content }
+    data: { content, version: { increment: 1 } }
   });
 
   revalidateAll();

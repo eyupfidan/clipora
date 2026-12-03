@@ -10,11 +10,13 @@ import {
 import Link from "next/link";
 import { useState } from "react";
 import { JournalEntryModal } from "@/components/journal/JournalEntryModal";
+import { JournalInsightsPanel } from "@/components/journal/JournalInsightsPanel";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import {
   hasChecklistContent,
   parseChecklistItems,
 } from "@/lib/notes/note-content";
+import type { JournalInsights } from "@/lib/journal/queries";
 import type { JournalMonthSummary } from "@/types/journal";
 
 function getLocalDate() {
@@ -23,7 +25,7 @@ function getLocalDate() {
   return new Date(now.getTime() - offset).toISOString().slice(0, 10);
 }
 
-export function JournalOverview({ months }: { months: JournalMonthSummary[] }) {
+export function JournalOverview({ months, insights }: { months: JournalMonthSummary[]; insights: JournalInsights }) {
   const { language, t } = useLanguage();
   const [isCreating, setIsCreating] = useState(false);
 
@@ -65,6 +67,8 @@ export function JournalOverview({ months }: { months: JournalMonthSummary[] }) {
           {t("addJournalEntry")}
         </button>
       </div>
+
+      {months.length > 0 ? <JournalInsightsPanel insights={insights} /> : null}
 
       {months.length === 0 ? (
         <div className="grid min-h-[360px] place-items-center text-center text-[#5f6368]">

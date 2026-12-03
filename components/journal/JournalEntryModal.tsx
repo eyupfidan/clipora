@@ -33,6 +33,7 @@ import {
   type NoteImageDraftError,
 } from "@/components/notes/images/useNoteImageDraft";
 import { JournalDatePicker } from "@/components/journal/JournalDatePicker";
+import { MoodPicker } from "@/components/journal/MoodPicker";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { useConfirmDialog } from "@/components/ui/ConfirmDialog";
 import type { TranslationKey } from "@/lib/i18n";
@@ -76,6 +77,7 @@ export function JournalEntryModal({
   const [title, setTitle] = useState(entry?.title ?? "");
   const [content, setContent] = useState(initialContent);
   const [color, setColor] = useState(entry?.color ?? "#fffdf7");
+  const [mood, setMood] = useState<number | null>(entry?.mood ?? null);
   const [isChecklist, setIsChecklist] = useState(
     hasChecklistContent(initialContent),
   );
@@ -171,6 +173,7 @@ export function JournalEntryModal({
       title,
       content: nextContent,
       color,
+      mood,
       imageIds: storedImages.map((image) => image.id),
       attachmentIds: storedAttachments.map((attachment) => attachment.id),
     };
@@ -424,7 +427,8 @@ export function JournalEntryModal({
             )}
           </div>
           <LinkPreviewList content={editorContent} />
-          <div className="mt-5">
+          <div className="mt-5 space-y-4">
+            <MoodPicker value={mood} onChange={setMood} />
             <ColorPicker value={color} onChange={setColor} />
           </div>
           {error ? <p role="alert" className="mt-3 text-sm text-red-600">{error}</p> : null}

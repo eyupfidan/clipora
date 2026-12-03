@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { requireUserId } from "@/lib/auth/current-user";
 import { prisma } from "@/lib/database/prisma";
 import { isValidEntryDate } from "@/lib/journal/date";
+import { normalizeMood } from "@/lib/journal/mood";
 import {
   deleteStoredAttachments,
   getAttachmentFiles,
@@ -26,7 +27,8 @@ function normalizeEntry(input: JournalEntryInput) {
     entryDate: input.entryDate.trim(),
     title: input.title?.trim() ?? "",
     content: input.content?.trim() ?? "",
-    color: input.color || DEFAULT_JOURNAL_COLOR
+    color: input.color || DEFAULT_JOURNAL_COLOR,
+    mood: normalizeMood(input.mood)
   };
 }
 

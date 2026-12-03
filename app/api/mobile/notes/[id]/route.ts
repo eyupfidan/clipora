@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/database/prisma";
 import { apiError, requireMobileUser, unauthorized } from "@/lib/mobile/auth";
@@ -9,6 +10,7 @@ import { deleteStoredImages, getImageFiles, stageNoteImages, validateImageFiles 
 type NotePayload = {
   title?: unknown; content?: unknown; color?: unknown; isPinned?: unknown; isArchived?: unknown;
   isDeleted?: unknown; showOnHomepage?: unknown; labelIds?: unknown; imageIds?: unknown; attachmentIds?: unknown;
+  expectedVersion?: unknown;
 };
 type Context = { params: Promise<{ id: string }> };
 
@@ -26,6 +28,8 @@ export async function PATCH(request: Request, { params }: Context) {
   if (!current) return apiError("NOT_FOUND", 404);
   const { payload, formData } = await parseMobilePayload<NotePayload>(request);
   if (!payload) return apiError("INVALID_PAYLOAD");
+  const expectedVersion = typeof payload.expectedVersion === "number" && Number.isInteger(payload.expectedVersion) ? payload.expectedVersion : undefined;
+  if (expectedVersion !== undefined && current.version !== expectedVersion) return apiError("CONFLICT", 409);
 
   const title = typeof payload.title === "string" ? payload.title.trim() : current.title;
   const content = typeof payload.content === "string" ? payload.content.trim() : current.content;
@@ -53,7 +57,8 @@ export async function PATCH(request: Request, { params }: Context) {
     if (payload.isArchived === true) nextPinned = false;
     if (nextDeleted) { nextPinned = false; nextArchived = false; }
     const note = await prisma.note.update({
-      where: { id }, data: {
+      where: { id, ...(expectedVersion !== undefined ? { version: expectedVersion } : {}) }, data: {
+        version: { increment: 1 },
         title, content,
         color: typeof payload.color === "string" ? payload.color : current.color,
         isPinned: nextPinned,
@@ -71,6 +76,7 @@ export async function PATCH(request: Request, { params }: Context) {
   } catch (error) {
     await deleteStoredImages(stagedImages.map((item) => item.storageName));
     await deleteStoredAttachments(stagedAttachments.map((item) => item.storageName));
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") return apiError("CONFLICT", 409);
     throw error;
   }
 }

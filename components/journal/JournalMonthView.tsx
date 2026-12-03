@@ -18,6 +18,7 @@ import { NoteContentPreview } from "@/components/notes/cards/NoteContentPreview"
 import { NoteImageGrid } from "@/components/notes/images/NoteImageGrid";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { useConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { getMoodEmoji } from "@/lib/journal/mood";
 import type { JournalEntrySummary } from "@/types/journal";
 
 function getInitialDate(month?: string) {
@@ -201,6 +202,11 @@ export function JournalMonthView({
                     >
                       {formatDay(entry.entryDate)}
                     </time>
+                    {entry.mood ? (
+                      <span className="ml-1.5 text-sm" role="img" aria-label={t("journalMood")}>
+                        {getMoodEmoji(entry.mood)}
+                      </span>
+                    ) : null}
                     {entry.title ? (
                       <h2 className="mt-1 line-clamp-1 text-base font-semibold text-[#202124]">
                         {entry.title}

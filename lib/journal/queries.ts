@@ -2,6 +2,7 @@ import { prisma } from "@/lib/database/prisma";
 import { requireUserId } from "@/lib/auth/current-user";
 import { getNextMonth, isValidMonth } from "@/lib/journal/date";
 import { getSearchVariations } from "@/lib/utils/search";
+import { addDays, computeStreaks, getOnThisDayDates } from "@/lib/journal/insights";
 import type { JournalEntrySummary, JournalMonthSummary } from "@/types/journal";
 
 const maxSearchResults = 100;
@@ -40,6 +41,7 @@ export async function getJournalEntries(month?: string, query?: string): Promise
       title: true,
       content: true,
       color: true,
+      mood: true,
       createdAt: true,
       updatedAt: true,
       images: {
@@ -119,4 +121,46 @@ export async function getJournalMonths(): Promise<JournalMonthSummary[]> {
       attachmentCount
     }
   }));
+}
+
+export type JournalInsights = {
+  today: string;
+  currentStreak: number;
+  longestStreak: number;
+  totalEntries: number;
+  activity: Array<{ date: string; mood: number | null }>;
+  onThisDay: Array<{ id: string; entryDate: string; title: string; content: string; mood: number | null }>;
+};
+
+export async function getJournalInsights(): Promise<JournalInsights> {
+  const userId = await requireUserId();
+  const today = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  const entries = await prisma.journalEntry.findMany({
+    where: { userId },
+    select: { id: true, entryDate: true, mood: true },
+    orderBy: { entryDate: "asc" }
+  });
+
+  const entryDates = entries.map((entry) => entry.entryDate);
+  const { current, longest } = computeStreaks(entryDates, today);
+  const activityStart = addDays(today, -371);
+  const onThisDayDates = getOnThisDayDates(today, entryDates).slice(0, 5);
+  const onThisDay = onThisDayDates.length
+    ? await prisma.journalEntry.findMany({
+        where: { userId, entryDate: { in: onThisDayDates } },
+        select: { id: true, entryDate: true, title: true, content: true, mood: true },
+        orderBy: { entryDate: "desc" }
+      })
+    : [];
+
+  return {
+    today,
+    currentStreak: current,
+    longestStreak: longest,
+    totalEntries: entries.length,
+    activity: entries
+      .filter((entry) => entry.entryDate >= activityStart && entry.entryDate <= today)
+      .map((entry) => ({ date: entry.entryDate, mood: entry.mood })),
+    onThisDay: onThisDay.map((entry) => ({ ...entry, content: entry.content.slice(0, 280) }))
+  };
 }

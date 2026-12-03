@@ -36,6 +36,7 @@ export type NoteWithLabels = {
   isDeleted: boolean;
   showOnHomepage: boolean;
   position: number;
+  version?: number;
   createdAt: Date;
   updatedAt: Date;
   labels: LabelSummary[];
@@ -54,6 +55,7 @@ export type NoteMutationInput = {
   labelNames?: string[];
   imageIds?: string[];
   attachmentIds?: string[];
+  expectedVersion?: number;
 };
 
 export type NotesViewMode = "grid" | "list";

@@ -1,6 +1,6 @@
 "use client";
 
-import { HardDrive, ImageIcon, Paperclip } from "lucide-react";
+import { Download, HardDrive, ImageIcon, Paperclip } from "lucide-react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import type { StorageUsage } from "@/lib/storage/usage";
 
@@ -80,6 +80,21 @@ export function StorageUsageSection({ id, usage }: { id?: string; usage: Storage
           </li>
         ))}
       </ul>
+
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#e8eaed] bg-[#f8fafd] px-4 py-3">
+        <div className="min-w-0">
+          <p className="text-sm font-medium text-[#202124]">{t("accountBackupTitle")}</p>
+          <p className="mt-0.5 text-xs text-[#5f6368]">{t("accountBackupDesc")}</p>
+        </div>
+        <a
+          href="/api/export"
+          download
+          className="inline-flex h-9 shrink-0 items-center gap-2 rounded-full bg-[#202124] px-4 text-sm font-medium text-white transition hover:bg-[#3c4043]"
+        >
+          <Download size={16} aria-hidden />
+          {t("accountBackupDownload")}
+        </a>
+      </div>
     </section>
   );
 }
