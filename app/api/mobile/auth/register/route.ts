@@ -2,15 +2,14 @@ import bcrypt from "bcryptjs";
 import { Prisma } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { transferLegacyDataToUser } from "@/lib/auth/legacy-data";
+import { consumeAuthAttempt, getClientIp } from "@/lib/auth/rate-limit";
 import { isRegistrationAllowed } from "@/lib/auth/registration";
 import { prisma } from "@/lib/database/prisma";
-import { consumeRateLimit } from "@/lib/jobs/rate-limit";
 import { apiError, createMobileSession, extractMobileSessionMetadata } from "@/lib/mobile/auth";
 import { initializeDefaultLabels } from "@/lib/notes/default-labels";
 
 export async function POST(request: Request) {
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-  const limit = consumeRateLimit(`mobile-register:${ip}`, 5, 60 * 60 * 1000);
+  const limit = consumeAuthAttempt("register", getClientIp(request.headers));
   if (!limit.allowed) return apiError("TOO_MANY_ATTEMPTS", 429);
 
   if (!(await isRegistrationAllowed())) {

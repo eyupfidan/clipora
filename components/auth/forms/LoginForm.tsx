@@ -29,7 +29,11 @@ export function LoginForm() {
         return;
       }
 
-      setError("Email or password is incorrect.");
+      setError(
+        result?.error === "TooManyAttempts"
+          ? "Too many sign-in attempts. Please try again in a few minutes."
+          : "Email or password is incorrect."
+      );
     });
   }
 

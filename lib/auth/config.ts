@@ -4,6 +4,7 @@ import type { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import GoogleProvider from "next-auth/providers/google";
 import { transferLegacyDataToUser } from "@/lib/auth/legacy-data";
+import { consumeAuthAttempt, getClientIp } from "@/lib/auth/rate-limit";
 import { isRegistrationAllowed } from "@/lib/auth/registration";
 import { prisma } from "@/lib/database/prisma";
 import { initializeDefaultLabels } from "@/lib/notes/default-labels";
@@ -35,12 +36,16 @@ export const authOptions: NextAuthOptions = {
         email: { label: "Email", type: "email" },
         password: { label: "Password", type: "password" }
       },
-      async authorize(credentials) {
+      async authorize(credentials, req) {
         const email = credentials?.email?.trim().toLowerCase();
         const password = credentials?.password ?? "";
 
         if (!email || !password) {
           return null;
+        }
+
+        if (!consumeAuthAttempt("login", getClientIp(req?.headers), email).allowed) {
+          throw new Error("TooManyAttempts");
         }
 
         const user = await prisma.user.findUnique({

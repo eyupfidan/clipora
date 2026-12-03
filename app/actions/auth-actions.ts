@@ -2,9 +2,11 @@
 
 import bcrypt from "bcryptjs";
 import { randomBytes, createHash } from "crypto";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { Prisma } from "@prisma/client";
 import { transferLegacyDataToUser } from "@/lib/auth/legacy-data";
+import { consumeAuthAttempt, getClientIp } from "@/lib/auth/rate-limit";
 import { isRegistrationAllowed } from "@/lib/auth/registration";
 import { prisma } from "@/lib/database/prisma";
 import { initializeDefaultLabels } from "@/lib/notes/default-labels";
@@ -47,6 +49,10 @@ export async function registerUser(
     return { error: "Password must be at least 8 characters." };
   }
 
+  if (!consumeAuthAttempt("register", getClientIp(await headers())).allowed) {
+    return { error: "Too many attempts. Please try again later." };
+  }
+
   const passwordHash = await bcrypt.hash(password, 12);
 
   try {
@@ -77,6 +83,10 @@ export async function requestPasswordReset(
 
   if (!email) {
     return { error: "Please enter your email address." };
+  }
+
+  if (!consumeAuthAttempt("password-reset", getClientIp(await headers()), email).allowed) {
+    return { error: "Too many attempts. Please try again later." };
   }
 
   const user = await prisma.user.findUnique({
